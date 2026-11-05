@@ -160,14 +160,10 @@ crashlytics-build.properties
 /[Aa]ssets/Ciathyza/Gridbox Prototype Materials/
 /[Aa]ssets/Ciathyza/Gridbox Prototype Materials.meta
 
-# Keep third-party packages that require additional notices out of this repo.
-# Restore these packages locally from their original distributions.
-/[Aa]ssets/Plugins/Demigiant/DOTween/
-/[Aa]ssets/Plugins/Demigiant/DOTween.meta
+# Exclude the paid DOTween Pro package only.
 /[Aa]ssets/**/DOTweenPro/
 /[Aa]ssets/**/DOTweenPro.meta
-/[Aa]ssets/PSXHorrorUIFree/
-/[Aa]ssets/PSXHorrorUIFree.meta
+# Restore TextMesh Pro resources locally from Unity.
 /[Aa]ssets/TextMesh Pro/
 /[Aa]ssets/TextMesh Pro.meta
 

@@ -1,0 +1,309 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ab45f1d950740e62d5c0dea592654a, type: 3}
+  m_Name: DA_Fog
+  m_EditorClassIdentifier: HeyHeyThere.PSXHorrorUIFree::HeyHeyThere.PSXHorrorUIFree.PixelTheme
+  names:
+  - Panel
+  - Window
+  - InsetPanel
+  - ItemSlot
+  - ItemSlotSelected
+  - ItemSlotEquipped
+  - ExaminePanel
+  - DialoguePanel
+  - MonitorPanel
+  - DocumentPanel
+  - MapRoom
+  - MapRoomItems
+  - MapRoomCurrent
+  - MapRoomUnknown
+  - Label
+  - Title
+  - Ink
+  - Heading
+  - Hint
+  - Headline
+  - Count
+  - Steady
+  - Hurt
+  - Critical
+  - Poison
+  - Button
+  - MenuItem
+  - SaveSlot
+  - Checkbox
+  - Radio
+  - Slider
+  - Bar
+  - SteadyBar
+  - HurtBar
+  - CriticalBar
+  - PoisonBar
+  - Scrollbar
+  - ScrollView
+  - InputField
+  - Dropdown
+  - Tabs
+  - Tooltip
+  - Separator
+  - Marks/you
+  - Marks/door
+  - Marks/door_locked
+  - Marks/save
+  - Marks/item
+  - Marks/next
+  - Marks/pointer
+  prefabs:
+  - {fileID: 4024352625317940231, guid: 456b7597178d8ae3ddcde81cd1caed79, type: 3}
+  - {fileID: 6869629929921502484, guid: ec7d414c01810a90ce41b3e1a25ae12e, type: 3}
+  - {fileID: 9090637173403820348, guid: 24a78a464d6ed12cd79386d505adb954, type: 3}
+  - {fileID: 8139658593892968198, guid: 6e367fe710db17a82b982f3cd928b5dd, type: 3}
+  - {fileID: 1023539765119660875, guid: 5e562a6bbb4b19ba21062fbec3c9ccea, type: 3}
+  - {fileID: 1128461630458177295, guid: b8bf0f526c168a91c793a3cfbf67ec30, type: 3}
+  - {fileID: 7548187033999389969, guid: aef69830ec54c41e78cb2cc9a7bc54d0, type: 3}
+  - {fileID: 4079201739895802271, guid: 9afe72f3106b86f6aa9e5c83274a675f, type: 3}
+  - {fileID: 8245941583097894539, guid: e806dc95c2e9e56fb298d77e40ebbb80, type: 3}
+  - {fileID: 3936945830423076458, guid: 43eb9592f6f96dc671bdd12c3f5f2716, type: 3}
+  - {fileID: 1465555776480557268, guid: 12f1da451fca74f60ac3a88db8350cf1, type: 3}
+  - {fileID: 3423182203357460669, guid: ae01569de32aa967b751cda54a930aca, type: 3}
+  - {fileID: 3291418161641251358, guid: e031f3a0243eea8f058393d57f985a3d, type: 3}
+  - {fileID: 7139271180234242611, guid: b28fd611512f55d882f5291779868c9a, type: 3}
+  - {fileID: 4051904212847571217, guid: 6ef8981a2aa29593e0e3e835dfa1b992, type: 3}
+  - {fileID: 5691241332413114227, guid: cb25cd430b663444724bf6c06db2a6f8, type: 3}
+  - {fileID: 6343918987736132631, guid: 1fbd2086027ee352f77531cc31cded60, type: 3}
+  - {fileID: 3389191355956900106, guid: efc1d389a95ac198ea3c1db9bda81579, type: 3}
+  - {fileID: 8896779044900936263, guid: 6da628c134fec555182468982ad6d712, type: 3}
+  - {fileID: 4931520429746146780, guid: 0ec9cddf16e144e5d8ddcc129161f7e3, type: 3}
+  - {fileID: 2104054175693936733, guid: a1093f72ef7077e8b477e70a43f795b8, type: 3}
+  - {fileID: 2422774311906654195, guid: ee5307cfae0b73bfb8f922f938bd5bcb, type: 3}
+  - {fileID: 3029677799961827229, guid: 97ed664444508c695f02beb81af7bc11, type: 3}
+  - {fileID: 255496887813346320, guid: 9ae708e8c019265ac656a3c96f9b8b6b, type: 3}
+  - {fileID: 6781242465650318984, guid: a2cb50de686149575569971680f23a5a, type: 3}
+  - {fileID: 512036307357754268, guid: b392d7500caef453defae05b673c8065, type: 3}
+  - {fileID: 230937704673125131, guid: 2ea5ab1f863043391fefcbfa58091ded, type: 3}
+  - {fileID: 337262658308098568, guid: 24902ca36a0b9c632cb6f101efff05f8, type: 3}
+  - {fileID: 2517954363898041387, guid: 044164c11ba32f65904496792745b284, type: 3}
+  - {fileID: 7047581293891177868, guid: eb0ee61e39b51e5c11548e8649852d66, type: 3}
+  - {fileID: 6057288845364369415, guid: 9d51fb8692cd55c6cacfde559b1b4eb0, type: 3}
+  - {fileID: 6014862828854535755, guid: a2c50e631e2f9229dd1161f95c27041a, type: 3}
+  - {fileID: 3012266485780995280, guid: cf25dcd81339d5c661730ec5e8f790f0, type: 3}
+  - {fileID: 2546895783029260675, guid: 8b03584c1bffccb65ff9e11da4f17cb3, type: 3}
+  - {fileID: 4722422480535647065, guid: 817e1b511fdb9e99e8cddbff0f48a7bb, type: 3}
+  - {fileID: 4940339844028922274, guid: 062bc7ef55d6b2cfb058601f8c257a3e, type: 3}
+  - {fileID: 227735912016253213, guid: aa0e8a35217994081c2eacd1b9ab9510, type: 3}
+  - {fileID: 3987247023355248641, guid: b00c34bf4c072bcfccc9fc8cb8a4a1c8, type: 3}
+  - {fileID: 8514252026063187115, guid: 322bb6f0e791ef9dc53b33c5ecf22cf8, type: 3}
+  - {fileID: 4523474759834076858, guid: 1867f928bc453cb5cc858ca51d81e358, type: 3}
+  - {fileID: 4486384497991282736, guid: 4d6be036971fcff9c76c00b81a267619, type: 3}
+  - {fileID: 5659214526390258891, guid: 8923f46bb0757d327c08aa464cf5cef0, type: 3}
+  - {fileID: 7596688098188373928, guid: 51fb1e236cee3ff9b9667e4244b00c87, type: 3}
+  - {fileID: 4518796988385740869, guid: 644438e9a11aa37d56f14a12e15675bb, type: 3}
+  - {fileID: 5984445568511861398, guid: 75bb6c9403ae7ae23b4b76e8fc2d5b33, type: 3}
+  - {fileID: 2509776947540579621, guid: e1f9f83d2647ab134ed9dc5b573c8740, type: 3}
+  - {fileID: 428840190025659692, guid: 7aec90f99751a0c3f8576586286a43f5, type: 3}
+  - {fileID: 4489278966588718139, guid: dc3f8b6cd4ef966687bdf6837b8a97d8, type: 3}
+  - {fileID: 4108175358351909288, guid: bcae346b11bad94833c769f23d312b06, type: 3}
+  - {fileID: 7479158371111311370, guid: dc777273c97d6f1fa676b2309e86be4c, type: 3}
+  iconColor: {r: 1, g: 1, b: 1, a: 1}
+  colorNames:
+  - Button/font_color
+  - Button/font_hover_color
+  - Button/font_pressed_color
+  - Button/font_hover_pressed_color
+  - Button/font_focus_color
+  - Button/font_disabled_color
+  - Button/font_shadow_color
+  - Button/icon_normal_color
+  - Button/icon_hover_color
+  - Button/icon_pressed_color
+  - Button/icon_hover_pressed_color
+  - Button/icon_focus_color
+  - Button/icon_disabled_color
+  - OptionButton/font_color
+  - OptionButton/font_hover_color
+  - OptionButton/font_pressed_color
+  - OptionButton/font_hover_pressed_color
+  - OptionButton/font_focus_color
+  - OptionButton/font_disabled_color
+  - OptionButton/font_shadow_color
+  - OptionButton/icon_normal_color
+  - OptionButton/icon_hover_color
+  - OptionButton/icon_pressed_color
+  - OptionButton/icon_hover_pressed_color
+  - OptionButton/icon_focus_color
+  - OptionButton/icon_disabled_color
+  - MenuItem/font_color
+  - MenuItem/font_hover_color
+  - MenuItem/font_pressed_color
+  - MenuItem/font_hover_pressed_color
+  - MenuItem/font_focus_color
+  - MenuItem/font_disabled_color
+  - MenuItem/font_shadow_color
+  - MenuItem/icon_normal_color
+  - MenuItem/icon_hover_color
+  - MenuItem/icon_pressed_color
+  - MenuItem/icon_hover_pressed_color
+  - MenuItem/icon_focus_color
+  - MenuItem/icon_disabled_color
+  - SaveSlot/font_color
+  - SaveSlot/font_hover_color
+  - SaveSlot/font_pressed_color
+  - SaveSlot/font_hover_pressed_color
+  - SaveSlot/font_focus_color
+  - SaveSlot/font_disabled_color
+  - SaveSlot/font_shadow_color
+  - SaveSlot/icon_normal_color
+  - SaveSlot/icon_hover_color
+  - SaveSlot/icon_pressed_color
+  - SaveSlot/icon_hover_pressed_color
+  - SaveSlot/icon_focus_color
+  - SaveSlot/icon_disabled_color
+  - Label/font_color
+  - Label/font_shadow_color
+  - CheckBox/font_color
+  - CheckBox/font_hover_color
+  - CheckBox/font_pressed_color
+  - CheckBox/font_hover_pressed_color
+  - CheckBox/font_focus_color
+  - CheckBox/font_shadow_color
+  - ProgressBar/font_color
+  - ProgressBar/font_outline_color
+  - LineEdit/font_color
+  - LineEdit/font_placeholder_color
+  - LineEdit/caret_color
+  - LineEdit/selection_color
+  - TooltipLabel/font_color
+  - PopupMenu/font_color
+  - PopupMenu/font_hover_color
+  - Title/font_color
+  - Title/font_shadow_color
+  - Ink/font_color
+  - Ink/font_shadow_color
+  - Heading/font_color
+  - Heading/font_shadow_color
+  - Hint/font_color
+  - Hint/font_shadow_color
+  - Headline/font_color
+  - Headline/font_shadow_color
+  - Count/font_color
+  - Count/font_shadow_color
+  - Steady/font_color
+  - Steady/font_shadow_color
+  - Hurt/font_color
+  - Hurt/font_shadow_color
+  - Critical/font_color
+  - Critical/font_shadow_color
+  - Poison/font_color
+  - Poison/font_shadow_color
+  - TabContainer/font_selected_color
+  - TabContainer/font_unselected_color
+  - TabContainer/font_hovered_color
+  - TabBar/font_selected_color
+  - TabBar/font_unselected_color
+  - TabBar/font_hovered_color
+  colors:
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.573, g: 0.573, b: 0.596, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 0.4}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.573, g: 0.573, b: 0.596, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 0.4}
+  - {r: 0.541, g: 0.522, b: 0.486, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.573, g: 0.573, b: 0.596, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 1, g: 1, b: 1, a: 0}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 0}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.573, g: 0.573, b: 0.596, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 0.4}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.541, g: 0.522, b: 0.486, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.396, g: 0.153, b: 0.122, a: 1}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.831, g: 0.808, b: 0.753, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.173, g: 0.133, b: 0.118, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.541, g: 0.522, b: 0.486, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0, g: 0, b: 0, a: 1}
+  - {r: 0.282, g: 0.91, b: 0.376, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.949, g: 0.792, b: 0.188, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.957, g: 0.22, b: 0.173, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.722, g: 0.337, b: 0.925, a: 1}
+  - {r: 0.039, g: 0.039, b: 0.035, a: 0.85}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.541, g: 0.522, b: 0.486, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
+  - {r: 0.89, g: 0.875, b: 0.839, a: 1}
+  - {r: 0.541, g: 0.522, b: 0.486, a: 1}
+  - {r: 0.839, g: 0.243, b: 0.173, a: 1}
