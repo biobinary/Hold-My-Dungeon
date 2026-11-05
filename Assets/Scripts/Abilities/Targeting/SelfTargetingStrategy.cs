@@ -10,7 +10,7 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 	public override IAbilityTargetingSession CreateSession(
 		Unit caster, 
 		TargetingPreviewPresenter previewPresenter, 
-		AbilityInstance abilityDefinition) {
+		AbilityDefinition abilityDefinition) {
 
 		return new Session(
 			caster,
@@ -27,12 +27,12 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 
 		private readonly Unit m_caster;
 		private readonly TargetingPreviewPresenter m_previewPresenter;
-		private readonly AbilityInstance m_abilityDefinition;
+		private readonly AbilityDefinition m_abilityDefinition;
 
 		public Session(
 			Unit caster, 
 			TargetingPreviewPresenter previewPresenter, 
-			AbilityInstance abilityDefinition) {
+			AbilityDefinition abilityDefinition) {
 			
 			m_caster = caster;
 			m_previewPresenter = previewPresenter;

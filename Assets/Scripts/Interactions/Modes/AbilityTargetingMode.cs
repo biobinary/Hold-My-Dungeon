@@ -38,7 +38,7 @@ public class AbilityTargetingMode : IInteractionMode {
 			m_targetingSession = targetingStrategy.CreateSession(
 				m_caster,
 				m_previewPresenter,
-				m_abilityInstance
+				definition
 			);
 
 			m_targetingSession.OnComplete += OnTargetingSessionCompleted;
