@@ -1,0 +1,57 @@
+.health-bar {
+    --health-bar-text: rgb(242, 244, 248);
+    flex-grow: 1;
+    flex-shrink: 0;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    height: 24px;
+}
+
+.health-bar .unity-progress-bar__container {
+    flex-grow: 1;
+}
+
+.health-bar .unity-progress-bar__background {
+    margin: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_progress_bg.png?fileID=21300000&guid=09c1606eb99ed6be151fbbf943716e1c&type=3#T_progress_bg");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-type: sliced;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 2px;
+    border-width: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.health-bar .unity-progress-bar__progress {
+    margin: 0;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/status/T_bar_steady.png?fileID=21300000&guid=2a32dd0ebd2bb26cd6b7e24f21141e10&type=3#T_bar_steady");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-type: sliced;
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 2;
+    -unity-slice-bottom: 2;
+    -unity-slice-scale: 2px;
+    border-width: 0;
+    border-radius: 0;
+}
+
+.health-bar .unity-progress-bar__title {
+    margin: 0;
+    color: var(--health-bar-text);
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}

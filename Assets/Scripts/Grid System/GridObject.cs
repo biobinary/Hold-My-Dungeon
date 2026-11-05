@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+public class GridObject {
+
+    public event Action OnUnitsChanged;
+
+    private readonly GridMap m_gridSystem;
+    private readonly Vector2Int m_gridPosition;
+    private readonly HashSet<Unit> m_units;
+
+    public GridMap gridSystem => m_gridSystem;
+    public Vector2Int gridPosition => m_gridPosition;
+
+    public GridObject(
+        GridMap gridSystem, 
+        Vector2Int position) {
+        
+        m_gridSystem = gridSystem;
+        m_gridPosition = position;
+        m_units = new HashSet<Unit>();
+
+    }
+
+	public override string ToString() {
+        
+        StringBuilder sb = new StringBuilder();
+        sb.Append($"{m_gridPosition.x}, {m_gridPosition.y}");
+
+        foreach (Unit unit in m_units) {
+			sb.AppendLine();
+			sb.Append(unit.ToString());
+        }
+
+		return sb.ToString();
+
+	}
+
+    public bool AddUnit(Unit unit) {
+
+        if (unit == null)
+            return false;
+
+        if (!m_units.Add(unit))
+            return false;
+
+        OnUnitsChanged?.Invoke();
+        return true;
+
+    }
+
+    public bool RemoveUnit(Unit unit) {
+
+        if (!m_units.Remove(unit))
+            return false;
+
+        OnUnitsChanged?.Invoke();
+        return true;
+
+    }
+
+    public bool ContainsUnit(Unit unit) => m_units.Contains(unit);
+
+    public bool HasOtherUnit(Unit actor) {
+
+        foreach (Unit unit in m_units) {
+            if (unit != null && unit != actor && unit.isActiveAndEnabled)
+                return true;
+        }
+
+        return false;
+
+    }
+
+}

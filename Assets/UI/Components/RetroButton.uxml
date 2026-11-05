@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Components/RetroButton.uss?fileID=7433441132597879392&amp;guid=c699573d3898c08f38231ffe5e8daf05&amp;type=3#RetroButton"/>
+    <ui:Button text="" name="RetroButton" class="ability-nav-option-button retro-button">
+        <ui:Image source="project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_pointer.png?fileID=2800000&amp;guid=e1da646c2990d6709649e0d956fd8cc7&amp;type=3#T_pointer" scale-mode="ScaleToFit"/>
+        <ui:Label name="ButtonLabel" text="Lorem Ipsum"/>
+    </ui:Button>
+</ui:UXML>

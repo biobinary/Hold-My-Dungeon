@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Components/RetroButtonFlat.uss?fileID=7433441132597879392&amp;guid=a94ad19762a6bb94ab8def2a270b09a4&amp;type=3#RetroButtonFlat"/>
+    <ui:Button text="" name="RetroButtonFlat" class="retro-button-flat">
+        <ui:Label name="ButtonLabel" text="Lorem Ipsum"/>
+    </ui:Button>
+</ui:UXML>

@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="HealthBar.uss"/>
+    <ui:ProgressBar low-value="0" high-value="30" value="12" title="12 / 30" name="HealthBar" class="health-bar"/>
+</ui:UXML>

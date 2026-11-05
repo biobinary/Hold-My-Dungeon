@@ -1,0 +1,174 @@
+using System;
+using UnityEngine;
+using Sisus.Init;
+
+[Service]
+public sealed class GridSystem {
+
+    private GridMap m_activeGridMap = null;
+    public GridMap GridMap => m_activeGridMap;
+
+	public bool HasActiveGrid => m_activeGridMap != null && m_activeGridMap.IsInitialized;
+
+    public GridMap RegisterNewGridMap(Transform owner, GridMapDefinition gridMapData) {
+
+		if (gridMapData == null)
+			throw new ArgumentNullException(nameof(gridMapData));
+
+		GridMap newGridMap = new GridMap(
+			owner,
+			gridMapData.Width,
+			gridMapData.Height,
+			gridMapData.CellSize,
+			gridMapData.GridDebugPreview
+		);
+
+		newGridMap.Initialize();
+
+		ClearGridMap();
+		m_activeGridMap = newGridMap;
+		return newGridMap;
+
+    }
+
+	public void ClearGridMap() {
+		m_activeGridMap?.ClearDebugPreview();
+		m_activeGridMap = null;
+	}
+
+	public bool ClearGridMap(GridMap expectedGridMap) {
+
+		if (expectedGridMap == null || !ReferenceEquals(m_activeGridMap, expectedGridMap))
+			return false;
+
+		ClearGridMap();
+		return true;
+
+	}
+
+	public bool TryAddUnitAtGridPosition(Vector2Int position, Unit unit) {
+
+		if (!TryGetGridObject(position, out GridObject gridObject))
+			return false;
+
+		if (gridObject == null)
+			return false;
+
+		return gridObject.AddUnit(unit);
+
+	}
+
+	public bool TryRemoveUnitAtGridPosition(Vector2Int position, Unit unit) {
+
+		if (!TryGetGridObject(position, out GridObject gridObject))
+			return false;
+
+		if (gridObject == null)
+			return false;
+
+		return gridObject.RemoveUnit(unit);
+
+	}
+
+	public bool TryUnitMovedGridPosition(Unit unit, Vector2Int from, Vector2Int to) {
+
+		if (unit == null ||
+			!TryGetGridObject(from, out GridObject source) ||
+			!TryGetGridObject(to, out GridObject destination))
+			return false;
+
+		if (from == to)
+			return source.ContainsUnit(unit);
+
+		if (!source.ContainsUnit(unit) || destination.ContainsUnit(unit))
+			return false;
+
+		if (!source.RemoveUnit(unit))
+			return false;
+
+		if (destination.AddUnit(unit))
+			return true;
+
+		source.AddUnit(unit);
+		return false;
+
+	}
+
+	public int GetWidth() {
+
+		if (!HasActiveGrid)
+			return 0;
+
+		return m_activeGridMap.Width;
+
+	}
+
+	public int GetHeight() {
+
+		if (!HasActiveGrid)
+			return 0;
+
+		return m_activeGridMap.Height;
+
+	}
+
+	public int GetCellSize() {
+
+		if (!HasActiveGrid)
+			return 0;
+
+		return m_activeGridMap.CellSize;
+
+	}
+
+	public bool TryGetGridObject(Vector2Int position, out GridObject gridObject) {
+		gridObject = null;
+		return HasActiveGrid && m_activeGridMap.TryGetGridObject(position, out gridObject);
+	}
+
+	public bool TryGetWorldPosition(Vector2Int position, out Vector3 worldPosition) {
+
+		worldPosition = default;
+
+		if (!IsValidGridPosition(position))
+			return false;
+
+		worldPosition = m_activeGridMap.GridToWorld(position.x, position.y);
+		return true;
+
+	}
+
+	public bool TryGetGridPosition(Vector3 worldPosition, out Vector2Int gridPosition) {
+
+		gridPosition = default;
+
+		if (!HasActiveGrid)
+			return false;
+
+		gridPosition = m_activeGridMap.WorldToGrid(worldPosition);
+		return true;
+
+	}
+
+	public bool IsValidGridPosition(Vector2Int position) =>
+		HasActiveGrid && m_activeGridMap.IsValidGridPosition(position);
+
+	public void ShowDebugPreview() {
+
+		if (!HasActiveGrid)
+			return;
+
+		m_activeGridMap.ShowDebugPreview();
+
+	}
+
+	public void HideDebugPreview() {
+
+		if (!HasActiveGrid)
+			return;
+
+		m_activeGridMap.HideDebugPreview();
+
+	}
+
+}

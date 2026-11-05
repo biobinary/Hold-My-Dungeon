@@ -1,0 +1,130 @@
+.hud-root {
+    --hud-surface: rgba(20, 24, 32, 0.94);
+    --hud-border: rgb(64, 76, 94);
+    --hud-text: rgb(242, 244, 248);
+    --hud-accent: rgb(125, 192, 230);
+    flex-grow: 1;
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    padding: 24px;
+    color: var(--hud-text);
+}
+
+.hud-dock {
+    max-width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.unit-hud {
+    justify-content: center;
+    align-items: center;
+}
+
+.hud-header {
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: -8px;
+    padding: 48px 24px 18px;
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_window.png?fileID=21300000&guid=5f4c6e3f63abcfad6a4f5df7d101be09&type=3#T_window");
+    -unity-slice-scale: 2px;
+    -unity-slice-type: tiled;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 18;
+    -unity-slice-bottom: 5;
+    padding-bottom: 20px;
+    background-color: rgb(18, 15, 28);
+}
+
+.unit-status {
+    flex-shrink: 0;
+    width: 360px;
+    align-items: center;
+    background-image: none;
+    padding: 0;
+}
+
+.ability-points {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    background-color: var(--hud-surface);
+    border-width: 1px;
+    border-color: var(--hud-border);
+    border-radius: 6px;
+}
+
+.ability-point {
+    width: 24px;
+    height: 8px;
+    margin: 0 3px;
+    background-color: var(--hud-accent);
+    border-radius: 2px;
+}
+
+.health-bar-slot {
+    flex-grow: 1;
+    flex-shrink: 0;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    height: 24px;
+}
+
+.ability-bar-container {
+    flex-direction: row;
+    align-items: center;
+}
+
+.ability-bar {
+    min-width: auto;
+    flex-direction: row;
+    padding: 8px;
+    background-color: rgb(18, 15, 28);
+    border-width: 0;
+    border-color: var(--hud-border);
+    border-radius: 0;
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_panel.png?fileID=21300000&guid=b24b2f997aaad9f7043cd8c80fe989d7&type=3#T_panel");
+    -unity-slice-scale: 2px;
+}
+
+.ability-nav-options {
+    flex-grow: 1;
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_panel.png?fileID=21300000&guid=b24b2f997aaad9f7043cd8c80fe989d7&type=3#T_panel");
+    -unity-slice-scale: 2px;
+    width: auto;
+    height: 100%;
+    flex-direction: column;
+    padding: 12px 10px 12px 12px;
+    justify-content: center;
+    background-color: rgb(18, 15, 28);
+}
+
+.busy-overlay {
+    position: absolute;
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_panel.png?fileID=21300000&guid=b24b2f997aaad9f7043cd8c80fe989d7&type=3#T_panel");
+    width: 100%;
+    height: 100%;
+    -unity-slice-type: sliced;
+    -unity-slice-scale: 2px;
+    -unity-background-scale-mode: stretch-to-fill;
+    background-color: rgb(18, 15, 28);
+    align-items: center;
+    justify-content: center;
+    display: none;
+    padding-top: 12px;
+    padding-right: 12px;
+    padding-bottom: 12px;
+    padding-left: 12px;
+}
+
+.busy-overlay > Label {
+    font-size: 32px;
+    color: rgb(214, 62, 44);
+}

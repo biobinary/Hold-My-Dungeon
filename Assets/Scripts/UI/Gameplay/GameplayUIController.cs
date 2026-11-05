@@ -1,0 +1,131 @@
+using Sisus.Init;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+public class GameplayUIController : MonoBehaviour<
+	UnitSelectionController, PlayerInteractionController, ActionExecutor> {
+
+	[SerializeField] private PanelRenderer m_panelRenderer;
+	private UnitSelectionController m_selectionController;
+	private PlayerInteractionController m_interactionController;
+	private ActionExecutor m_actionExecutor;
+
+	private VisualElement m_root;
+
+	private AbilityHotbarPresenter m_abilityHotbarPresenter;
+
+	protected override void Init(
+		UnitSelectionController selectionController,
+		PlayerInteractionController interactionController, 
+		ActionExecutor actionExecutor) {
+
+		m_selectionController = selectionController;
+		m_interactionController = interactionController;
+		m_actionExecutor = actionExecutor;
+
+	}
+
+	private void OnEnable() {
+
+		if (m_panelRenderer != null)
+			m_panelRenderer.RegisterUIReloadCallback(OnUIReaload);
+
+	}
+
+	private void OnDisable() {
+
+		if (m_panelRenderer != null)
+			m_panelRenderer.UnregisterUIReloadCallback(OnUIReaload);
+
+		DisposePresenters();
+
+	}
+
+	private void InitializeAbilityHotbar(VisualElement root) {
+
+		if (root == null || m_selectionController == null || m_interactionController == null)
+			return;
+
+		VisualElement abilityBarRoot = root.Q<VisualElement>(
+			"AbilityBar"
+		);
+
+		VisualElement nextButtonRoot = root.Q<VisualElement>(
+			"NextButton"
+		);
+		
+		VisualElement previousButtonRoot = root.Q<VisualElement>(
+			"PreviousButton"
+		);
+
+		VisualElement busyOverlay = root.Q<VisualElement>(
+			"BusyOverlay"
+		);
+
+		Button nextButton = nextButtonRoot as Button ?? nextButtonRoot?.Q<Button>();
+		Button prevButton = previousButtonRoot as Button ?? previousButtonRoot?.Q<Button>();
+
+		if (abilityBarRoot == null || 
+			nextButton == null || 
+			prevButton == null ||
+			busyOverlay == null) {
+			
+			Debug.LogError("Ability hotbar requires AbilityBar, NextButton and PreviousButton.", this);
+			return;
+
+		}
+
+		AbilityHotbarView abilityHotbarView = new AbilityHotbarView(
+			abilityBarRoot,
+			nextButton, 
+			prevButton,
+			busyOverlay
+		);
+
+		m_abilityHotbarPresenter = new AbilityHotbarPresenter(
+			m_selectionController, 
+			m_interactionController,
+			m_actionExecutor,
+			abilityHotbarView
+		);
+		
+		m_abilityHotbarPresenter.OnAbilitySelected += OnAbilitySelected;
+		m_abilityHotbarPresenter.SetSelectedAbility(m_interactionController.ActiveAbility);
+
+	}
+
+	private void DisposePresenters() {
+		
+		if (m_abilityHotbarPresenter != null)
+			m_abilityHotbarPresenter.OnAbilitySelected -= OnAbilitySelected;
+
+		m_abilityHotbarPresenter?.Dispose();
+		m_abilityHotbarPresenter = null;
+
+	}
+
+	private void OnAbilitySelected(AbilityInstance abilityInstance) {
+		
+		if (m_interactionController != null && m_interactionController.isActiveAndEnabled)
+			m_interactionController.SetActiveAbility(abilityInstance);
+
+	}
+
+	private void OnUIReaload(
+		PanelRenderer renderer,
+		VisualElement root,
+		int version) {
+
+		DisposePresenters();
+		m_root = root;
+
+		if (root == null)
+			return;
+
+		root.pickingMode = PickingMode.Ignore;
+		if (isActiveAndEnabled)
+			InitializeAbilityHotbar(root);
+
+	}
+
+}

@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Components/AbilitySlot.uss?fileID=7433441132597879392&amp;guid=4cae56aaf0734d50b2ac5db18f0277fc&amp;type=3#AbilitySlot"/>
+    <ui:Button name="AbilitySlot" text="" enabled="true" class="ability-slot">
+        <ui:Image name="AbilitySlotIcon" class="ability-slot-icon"/>
+    </ui:Button>
+</ui:UXML>

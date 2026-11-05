@@ -1,0 +1,86 @@
+using UnityEngine;
+using Sisus.Init;
+
+public class Unit : MonoBehaviour<GridSystem> {
+
+	[Header("Dependencies")]
+	[SerializeField] private UnitAbilitySet m_unitAbilitySet;
+	[SerializeField] private ActionPoints m_actionPoints;
+
+	[Header("Unit Settings")]
+	[SerializeField] private UnitFaction m_unitFaction;
+
+	[Min(0.01f)]
+	[Tooltip("Grid distance covered by one AP. Each move rounds its total AP cost up.")]
+	[SerializeField] private float m_movementDistancePerAP = 1.0f;
+
+	public UnitAbilitySet UnitAbilitySet => m_unitAbilitySet;
+	public ActionPoints ActionPoints => m_actionPoints;
+
+	public UnitFaction UnitFaction => m_unitFaction;
+	public float MovementDistancePerAP => Mathf.Max(0.01f, m_movementDistancePerAP);
+	public GridSystem GridSystem => m_gridSystem;
+	public Vector2Int GridPosition => m_gridPosition;
+	public bool IsOnGrid => m_isRegistered && m_gridSystem != null &&
+		m_gridSystem.HasActiveGrid && ReferenceEquals(m_registeredGridMap, m_gridSystem.GridMap);
+	
+	private GridSystem m_gridSystem;
+	private GridMap m_registeredGridMap;
+
+	private Vector2Int m_gridPosition;
+	private bool m_isRegistered;
+
+	protected override void Init(GridSystem gridSystem) {
+		m_gridSystem = gridSystem;
+	}
+
+	private void Start() {
+		TryRegisterGridPosition();
+	}
+
+	private void OnDisable() {
+		
+		if (IsOnGrid)
+			m_gridSystem.TryRemoveUnitAtGridPosition(m_gridPosition, this);
+
+		m_isRegistered = false;
+		m_registeredGridMap = null;
+	
+	}
+
+	private void Update() {
+
+		if (!IsOnGrid) {
+			m_isRegistered = false;
+			m_registeredGridMap = null;
+			TryRegisterGridPosition();
+			return;
+		}
+
+		if (!m_gridSystem.TryGetGridPosition(transform.position, out Vector2Int newGridPosition))
+			return;
+		
+		if (newGridPosition != m_gridPosition &&
+			m_gridSystem.TryUnitMovedGridPosition(this, m_gridPosition, newGridPosition)) {
+			m_gridPosition = newGridPosition;
+		}
+
+	}
+
+	private void TryRegisterGridPosition() {
+
+		if (m_isRegistered || m_gridSystem == null || !m_gridSystem.HasActiveGrid)
+			return;
+
+		if (!m_gridSystem.TryGetGridPosition(transform.position, out Vector2Int position))
+			return;
+
+		if (m_gridSystem.TryAddUnitAtGridPosition(position, this)) {
+			m_gridPosition = position;
+			m_registeredGridMap = m_gridSystem.GridMap;
+			m_isRegistered = true;
+		}
+
+	}
+
+}

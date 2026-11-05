@@ -1,0 +1,119 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+public class AbilitySlotUI : IDisposable {
+
+	private readonly VisualElement m_root;
+	private readonly Button m_button;
+	private readonly Image m_icon;
+
+	private Action<AbilityInstance> m_onClicked;
+	private bool m_isDisposed;
+
+	private AbilityInstance m_abilityInstance;
+	public AbilityDefinition AbilityDefinition => m_abilityInstance?.Definition;
+
+	public AbilitySlotUI(VisualElement root, int index) {
+
+		if (root == null)
+			throw new ArgumentNullException(nameof(root));
+		
+		if (index < 0)
+			throw new ArgumentOutOfRangeException(nameof(index));
+
+		m_root = root;
+
+		m_button = m_root as Button ?? m_root.Q<Button>(
+			"AbilitySlot"
+		);
+
+		if (m_button == null)
+			throw new ArgumentException(
+				"Ability slot must contain an AbilitySlot Button.", 
+				nameof(root)
+			);
+
+		m_icon = m_button.Q<Image>(
+			"AbilitySlotIcon"
+		);
+
+		if (m_icon == null)
+			throw new ArgumentException(
+				"Ability slot must contain an AbilitySlotIcon Image.", 
+				nameof(root)
+			);
+
+		if (!ReferenceEquals(m_root, m_button))
+			m_root.pickingMode = PickingMode.Ignore;
+
+		m_button.pickingMode = PickingMode.Position;
+		m_icon.pickingMode = PickingMode.Ignore;
+		
+		m_button.clicked += HandleClicked;
+		Bind(null, false, null);
+
+	}
+
+	public void SetSelected(bool isSelected) {
+		m_button.EnableInClassList("ability-slot--selected", isSelected);
+	}
+
+	public void Bind(
+		AbilityInstance ability,
+		bool isEnabled,
+		Action<AbilityInstance> onClicked
+	) {
+
+		if (m_isDisposed)
+			return;
+
+		SetSelected(false);
+		AbilityDefinition definition = ability?.Definition;
+
+		m_abilityInstance = ability;
+		m_onClicked = ability != null ? onClicked : null;
+
+		if (definition == null) {
+			m_icon.sprite = null;
+			m_button.tooltip = string.Empty;
+			m_button.SetEnabled(false);
+			return;
+		}
+
+		string displayName = string.IsNullOrWhiteSpace(definition.AbilityID)
+			? definition.name
+			: definition.AbilityID;
+
+		string tooltip = ability.IsReady
+			? displayName
+			: $"{displayName}\n({ability.CooldownRemaining})";
+
+		m_icon.sprite = definition.Icon;
+		m_button.tooltip = tooltip;
+		m_button.SetEnabled(isEnabled);
+	
+	}
+
+	private void HandleClicked() {
+		
+		if (!m_isDisposed && m_button.enabledInHierarchy)
+			m_onClicked?.Invoke(m_abilityInstance);
+
+	}
+
+	public void Dispose() {
+
+		if (m_isDisposed)
+			return;
+
+		Bind(null, false, null);
+		
+		m_button.clicked -= HandleClicked;
+		
+		m_onClicked = null;
+		m_isDisposed = true;
+
+	}
+
+}
