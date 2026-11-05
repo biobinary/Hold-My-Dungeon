@@ -120,6 +120,20 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 		
 		try {
 			m_combatManager.ReleaseAction(actionTicket);
+
+			bool stillInCombatAndValid = (
+				m_combatManager.IsInCombat &&
+				actor != null &&
+				actor.UnitFaction == UnitFaction.Player
+			);
+
+			bool hasDrainedAP = (
+				actor.ActionPoints != null && 
+				actor.ActionPoints.Current <= 0
+			);
+
+			if (stillInCombatAndValid && hasDrainedAP)
+				m_combatManager.EndTurnUnit(actor);
 		
 		} finally {
 		
