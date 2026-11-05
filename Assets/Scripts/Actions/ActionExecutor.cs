@@ -1,11 +1,12 @@
-using UnityEngine;
 using Sisus.Init;
+using System;
 using System.Collections;
+using UnityEngine;
 
 [Service(LoadScene = "PreloadScene")]
 public class ActionExecutor : MonoBehaviour<CombatManager> {
 
-	public System.Action<bool> OnBusyChanged;
+	public System.Action OnBusyChanged;
 
 	private CombatManager m_combatManager;
 	private Coroutine m_executionCoroutine;
@@ -23,10 +24,11 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 
 	public bool TryExecute(IUnitAction action) {
 		
-		if (!isActiveAndEnabled || m_isExecuting || m_isChangingState ||
-			action == null || m_combatManager == null)
+		if(!isActiveAndEnabled || m_combatManager == null) 
 			return false;
 
+		if (m_isExecuting || m_isChangingState || action == null)
+			return false;
 		
 		Unit actor = action.Actor;
 		if (!m_combatManager.TryReserveAction(actor, out m_actionTicket, out bool usesAP))
@@ -39,7 +41,7 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 		
 		try {
 		
-			OnBusyChanged?.Invoke(true);
+			OnBusyChanged?.Invoke();
 			if (!action.TryPrepare())
 				return false;
 
@@ -124,7 +126,7 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 			m_isExecuting = false;
 			
 			try {
-				OnBusyChanged?.Invoke(false);
+				OnBusyChanged?.Invoke();
 			
 			} finally {
 				m_isChangingState = wasChangingState;

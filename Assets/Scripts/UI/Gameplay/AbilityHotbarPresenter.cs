@@ -9,6 +9,7 @@ public class AbilityHotbarPresenter : IDisposable {
 	private readonly UnitSelectionController m_selectionController;
 	private readonly PlayerInteractionController m_interactionController;
 	private readonly ActionExecutor m_executor;
+	private readonly CombatManager m_combatManager;
 	private readonly AbilityHotbarView m_view;
 
 	private UnitAbilitySet m_currentAbilitySet = null;
@@ -27,10 +28,18 @@ public class AbilityHotbarPresenter : IDisposable {
 			? (AbilityCount - 1) / m_view.SlotCount() + 1
 			: 0;
 
+	private bool CanTakeAction =>
+		m_currentUnit != null &&
+		m_currentUnit.isActiveAndEnabled &&
+		m_currentUnit.UnitFaction == UnitFaction.Player &&
+		!m_executor.IsExecuting &&
+		m_combatManager.CanAct(m_currentUnit);
+
 	public AbilityHotbarPresenter(
 		UnitSelectionController unitSelectionController,
 		PlayerInteractionController interactionController,
 		ActionExecutor executor,
+		CombatManager combatManager,
 		AbilityHotbarView view
 	) {
 		
@@ -43,22 +52,29 @@ public class AbilityHotbarPresenter : IDisposable {
 		if(executor == null)
 			throw new ArgumentNullException(nameof(executor));
 
+		if(combatManager == null)
+			throw new ArgumentNullException(nameof(combatManager));
+
 		if (view == null)
 			throw new ArgumentNullException(nameof(view));
 
 		m_selectionController = unitSelectionController;
 		m_interactionController = interactionController;
 		m_executor = executor;
+		m_combatManager = combatManager;
 		m_view = view;
 
 		m_selectionController.OnSelectionChanged += OnUnitSelectionChanged;
 		m_interactionController.OnActiveAbilityChanged += SetSelectedAbility;
+		m_executor.OnBusyChanged += Refresh;
+		m_combatManager.CombatStarted += Refresh;
+		m_combatManager.CombatEnded += Refresh;
+		m_combatManager.TurnChanged += Refresh;
 
 		m_view.OnNextPageRequested += OnNextPageRequested;
 		m_view.OnPreviousPageRequested += OnPreviousPageRequested;
-		m_executor.OnBusyChanged += OnBusyChanged;
+		m_view.OnEndTurnRequested += OnEndTurnRequested;
 
-		OnBusyChanged(m_executor.IsExecuting);
 		OnUnitSelectionChanged(null, m_selectionController.SelectedUnit);
 
 	}
@@ -82,10 +98,14 @@ public class AbilityHotbarPresenter : IDisposable {
 		
 		m_selectionController.OnSelectionChanged -= OnUnitSelectionChanged;
 		m_interactionController.OnActiveAbilityChanged -= SetSelectedAbility;
-		m_executor.OnBusyChanged -= OnBusyChanged;
+		m_executor.OnBusyChanged -= Refresh;
+		m_combatManager.CombatStarted -= Refresh;
+		m_combatManager.CombatEnded -= Refresh;
+		m_combatManager.TurnChanged -= Refresh;
 
 		m_view.OnNextPageRequested -= OnNextPageRequested;
 		m_view.OnPreviousPageRequested -= OnPreviousPageRequested;
+		m_view.OnEndTurnRequested -= OnEndTurnRequested;
 		
 		DetachAbilitySet();
 		
@@ -112,16 +132,6 @@ public class AbilityHotbarPresenter : IDisposable {
 			m_currentAbilitySet.OnAbilitiesChanged += OnAbilitiesChanged;
 
 		OnAbilitiesChanged();
-
-	}
-
-	private void OnBusyChanged(bool isBusy) {
-
-		if (m_isDisposed)
-			return;
-
-		m_view.SetBusyOverlay(isBusy);
-		Refresh();
 
 	}
 
@@ -185,12 +195,28 @@ public class AbilityHotbarPresenter : IDisposable {
 
 	}
 
+	private void OnEndTurnRequested() {
+
+		if (m_isDisposed || !m_combatManager.IsInCombat || !CanTakeAction)
+			return;
+
+		Unit unit = m_currentUnit;
+		m_interactionController.ReturnToDefault();
+		m_combatManager.EndTurnUnit(unit);
+		
+		Refresh();
+
+	}
+
 	private void OnSlotClicked(AbilityInstance abilityInstance) {
 
-		if (abilityInstance == null || 
-			!abilityInstance.IsReady || 
+		if (m_isDisposed || !CanTakeAction)
+			return;
+
+		if(abilityInstance == null ||
+			!abilityInstance.IsReady ||
 			abilityInstance.Definition == null ||
-			abilityInstance.Definition.TargetingStrategy == null)
+			abilityInstance.Definition.TargetingStrategy == null) 
 			return;
 
 		OnAbilitySelected?.Invoke(abilityInstance);
@@ -210,8 +236,7 @@ public class AbilityHotbarPresenter : IDisposable {
 		);
 
 		int startIndex = m_currentPage * slotCount;
-		bool canUseAbilities = m_currentUnit != null &&
-			m_currentUnit.isActiveAndEnabled && m_currentUnit.UnitFaction == UnitFaction.Player;
+		bool canTakeAction = CanTakeAction;
 
 		for (int i = 0; i < slotCount; i++) {
 
@@ -226,10 +251,9 @@ public class AbilityHotbarPresenter : IDisposable {
 			}
 
 			bool isAbilityReady = (
-				canUseAbilities && 
+				canTakeAction && 
 				ability.IsReady && 
-				definition.TargetingStrategy != null &&
-				!m_executor.IsExecuting
+				definition.TargetingStrategy != null
 			);
 
 			m_view.BindSlot(
@@ -243,6 +267,9 @@ public class AbilityHotbarPresenter : IDisposable {
 
 		m_view.SetPageNavigation(m_currentPage > 0, m_currentPage + 1 < PageCount);
 		m_view.SetSelectedAbilitySlot(m_selectedAbility);
+
+		bool enabledEndTurnButton = m_combatManager.IsInCombat && canTakeAction;
+		m_view.SetEndTurnEnabled(enabledEndTurnButton);
 
 	}
 

@@ -3,12 +3,16 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 public class GameplayUIController : MonoBehaviour<
-	UnitSelectionController, PlayerInteractionController, ActionExecutor> {
+	UnitSelectionController, 
+	PlayerInteractionController, 
+	ActionExecutor,
+	CombatManager> {
 
 	[SerializeField] private PanelRenderer m_panelRenderer;
 	private UnitSelectionController m_selectionController;
 	private PlayerInteractionController m_interactionController;
 	private ActionExecutor m_actionExecutor;
+	private CombatManager m_combatManager;
 
 	private VisualElement m_root;
 
@@ -17,11 +21,13 @@ public class GameplayUIController : MonoBehaviour<
 	protected override void Init(
 		UnitSelectionController selectionController,
 		PlayerInteractionController interactionController, 
-		ActionExecutor actionExecutor) {
+		ActionExecutor actionExecutor,
+		CombatManager combatManager) {
 
 		m_selectionController = selectionController;
 		m_interactionController = interactionController;
 		m_actionExecutor = actionExecutor;
+		m_combatManager = combatManager;
 
 	}
 
@@ -43,7 +49,8 @@ public class GameplayUIController : MonoBehaviour<
 
 	private void InitializeAbilityHotbar(VisualElement root) {
 
-		if (root == null || m_selectionController == null || m_interactionController == null)
+		if (root == null || m_selectionController == null || m_interactionController == null ||
+			m_actionExecutor == null || m_combatManager == null)
 			return;
 
 		VisualElement abilityBarRoot = root.Q<VisualElement>(
@@ -58,19 +65,20 @@ public class GameplayUIController : MonoBehaviour<
 			"PreviousButton"
 		);
 
-		VisualElement busyOverlay = root.Q<VisualElement>(
-			"BusyOverlay"
+		VisualElement endTurnButtonRoot = root.Q<VisualElement>(
+			"EndTurnButton"
 		);
 
 		Button nextButton = nextButtonRoot as Button ?? nextButtonRoot?.Q<Button>();
 		Button prevButton = previousButtonRoot as Button ?? previousButtonRoot?.Q<Button>();
+		Button endTurnButton = endTurnButtonRoot as Button ?? endTurnButtonRoot?.Q<Button>();
 
 		if (abilityBarRoot == null || 
 			nextButton == null || 
 			prevButton == null ||
-			busyOverlay == null) {
+			endTurnButton == null) {
 			
-			Debug.LogError("Ability hotbar requires AbilityBar, NextButton and PreviousButton.", this);
+			Debug.LogError("Ability hotbar requires AbilityBar, NextButton, PreviousButton and EndTurnButton.", this);
 			return;
 
 		}
@@ -79,13 +87,14 @@ public class GameplayUIController : MonoBehaviour<
 			abilityBarRoot,
 			nextButton, 
 			prevButton,
-			busyOverlay
+			endTurnButton
 		);
 
 		m_abilityHotbarPresenter = new AbilityHotbarPresenter(
 			m_selectionController, 
 			m_interactionController,
 			m_actionExecutor,
+			m_combatManager,
 			abilityHotbarView
 		);
 		

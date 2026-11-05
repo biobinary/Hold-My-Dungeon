@@ -5,10 +5,11 @@ public class AbilityHotbarView : IDisposable {
 
 	public event Action OnNextPageRequested;
 	public event Action OnPreviousPageRequested;
+	public event Action OnEndTurnRequested;
 
 	private readonly Button m_nextButton;
 	private readonly Button m_previousButton;
-	private readonly VisualElement m_busyOverlay;
+	private readonly Button m_endTurnButton;
 	
 	private readonly AbilitySlotUI[] m_abilitySlotUI;
 
@@ -18,7 +19,7 @@ public class AbilityHotbarView : IDisposable {
 		VisualElement slotContainer, 
 		Button nextButton,
 		Button previousButton,
-		VisualElement busyOverlay
+		Button endTurnButton
 	) {
 
 		if (slotContainer == null)
@@ -30,12 +31,12 @@ public class AbilityHotbarView : IDisposable {
 		if (previousButton == null)
 			throw new ArgumentNullException(nameof(previousButton));
 
-		if( busyOverlay == null )
-			throw new ArgumentNullException(nameof(busyOverlay));
+		if (endTurnButton == null)
+			throw new ArgumentNullException(nameof(endTurnButton));
 
 		m_nextButton = nextButton;
 		m_previousButton = previousButton;
-		m_busyOverlay = busyOverlay;
+		m_endTurnButton = endTurnButton;
 
 		slotContainer.pickingMode = PickingMode.Ignore;
 		m_abilitySlotUI = new AbilitySlotUI[slotContainer.childCount];
@@ -51,8 +52,10 @@ public class AbilityHotbarView : IDisposable {
 
 			m_nextButton.clicked += OnNextButtonClicked;
 			m_previousButton.clicked += OnPreviousButtonClicked;
+			m_endTurnButton.clicked += OnEndTurnButtonClicked;
 			
 			SetPageNavigation(false, false);
+			SetEndTurnEnabled(false);
 
 		} catch {
 			Dispose();
@@ -64,11 +67,6 @@ public class AbilityHotbarView : IDisposable {
 
 	public int SlotCount() =>
 		m_abilitySlotUI.Length;
-
-	public void SetBusyOverlay(bool isEnabled) {
-		m_busyOverlay.style.display = isEnabled ? DisplayStyle.Flex : DisplayStyle.None;
-		m_busyOverlay.pickingMode = isEnabled ? PickingMode.Position : PickingMode.Ignore;
-	}
 
 	public void BindSlot(
 		int slotIndex,
@@ -120,6 +118,15 @@ public class AbilityHotbarView : IDisposable {
 
 	}
 
+	public void SetEndTurnEnabled(bool isEnable) {
+
+		if(m_isDisposed) 
+			return;
+
+		m_endTurnButton.SetEnabled(isEnable);
+
+	}
+
 	public void Dispose() {
 
 		if (m_isDisposed)
@@ -133,12 +140,15 @@ public class AbilityHotbarView : IDisposable {
 
 		m_nextButton.clicked -= OnNextButtonClicked;
 		m_previousButton.clicked -= OnPreviousButtonClicked;
+		m_endTurnButton.clicked -= OnEndTurnButtonClicked;
 		
 		m_previousButton.SetEnabled(false);
 		m_nextButton.SetEnabled(false);
+		m_endTurnButton.SetEnabled(false);
 		
 		OnNextPageRequested = null;
 		OnPreviousPageRequested = null;
+		OnEndTurnRequested = null;
 		
 	}
 
@@ -150,6 +160,11 @@ public class AbilityHotbarView : IDisposable {
 	private void OnPreviousButtonClicked() {
 		if (!m_isDisposed && m_previousButton.enabledInHierarchy)
 			OnPreviousPageRequested?.Invoke();
+	}
+
+	private void OnEndTurnButtonClicked() {
+		if (!m_isDisposed && m_endTurnButton.enabledInHierarchy)
+			OnEndTurnRequested?.Invoke();
 	}
 
 }
