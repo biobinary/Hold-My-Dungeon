@@ -1,5 +1,6 @@
 using Sisus.Init;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 public class GameplayUIController : MonoBehaviour<
@@ -17,6 +18,7 @@ public class GameplayUIController : MonoBehaviour<
 	private VisualElement m_root;
 
 	private AbilityHotbarPresenter m_abilityHotbarPresenter;
+	private TurnSystemPresenter m_turnSystemPresenter;
 
 	protected override void Init(
 		UnitSelectionController selectionController,
@@ -103,6 +105,31 @@ public class GameplayUIController : MonoBehaviour<
 
 	}
 
+	private void InitializeTurnSystem(VisualElement root) {
+
+		if (root == null || m_combatManager == null)
+			return;
+
+		VisualElement turnStatusPanel = root.Q<VisualElement>(
+			"TurnStatusPanel"
+		);
+
+		if (turnStatusPanel == null) {
+			Debug.LogError("Ability hotbar requires AbilityBar, NextButton, PreviousButton and EndTurnButton.", this);
+			return;
+		}
+
+		TurnSystemView turnSystemView = new TurnSystemView(
+			turnStatusPanel
+		);
+
+		m_turnSystemPresenter = new TurnSystemPresenter(
+			m_combatManager,
+			turnSystemView
+		);
+
+	}
+
 	private void DisposePresenters() {
 		
 		if (m_abilityHotbarPresenter != null)
@@ -110,6 +137,9 @@ public class GameplayUIController : MonoBehaviour<
 
 		m_abilityHotbarPresenter?.Dispose();
 		m_abilityHotbarPresenter = null;
+
+		m_turnSystemPresenter?.Dispose();
+		m_turnSystemPresenter = null;
 
 	}
 
@@ -132,8 +162,10 @@ public class GameplayUIController : MonoBehaviour<
 			return;
 
 		root.pickingMode = PickingMode.Ignore;
-		if (isActiveAndEnabled)
+		if (isActiveAndEnabled) {
 			InitializeAbilityHotbar(root);
+			InitializeTurnSystem(root);
+		}
 
 	}
 
