@@ -39,9 +39,6 @@
                             <AttributeOverrides element-name="ButtonLabel" text="End Turn"/>
                         </ui:Instance>
                     </ui:VisualElement>
-                    <ui:VisualElement name="BusyOverlay" class="busy-overlay" style="flex-grow: 1;">
-                        <ui:Label text="NOT AVAILABLE"/>
-                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
