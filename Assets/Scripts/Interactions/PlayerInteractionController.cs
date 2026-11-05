@@ -19,7 +19,7 @@ public class PlayerInteractionController : MonoBehaviour<
 
 	private GridSystem m_gridSystem;
 	private UnitSelectionController m_selectionController;
-	private CombatManager m_turnSession;
+	private CombatManager m_combatManager;
 	private ActionExecutor m_actionExecutor;
 	private TargetingPreviewPresenter m_previewPresenter;
 
@@ -35,7 +35,7 @@ public class PlayerInteractionController : MonoBehaviour<
 		
 		m_gridSystem = gridSystem;
 		m_selectionController = selectionController;
-		m_turnSession = turnSession;
+		m_combatManager = turnSession;
 		m_actionExecutor = actionExecutor;
 		m_previewPresenter = previewPresenter;
 	
@@ -111,7 +111,8 @@ public class PlayerInteractionController : MonoBehaviour<
 		AbilityTargetingMode abilityMode = new(
 			caster, 
 			this, 
-			m_actionExecutor, 
+			m_actionExecutor,
+			m_combatManager,
 			m_previewPresenter, 
 			abilityInstance
 		);

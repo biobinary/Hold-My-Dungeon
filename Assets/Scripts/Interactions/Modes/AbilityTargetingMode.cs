@@ -5,6 +5,7 @@ public class AbilityTargetingMode : IInteractionMode {
 	private readonly Unit m_caster;
 	private readonly PlayerInteractionController m_controller;
 	private readonly ActionExecutor m_actionExecutor;
+	private readonly CombatManager m_combatManager;
 	private readonly TargetingPreviewPresenter m_previewPresenter;
 	private readonly AbilityInstance m_abilityInstance;
 
@@ -14,12 +15,14 @@ public class AbilityTargetingMode : IInteractionMode {
 		Unit caster, 
 		PlayerInteractionController controller,
 		ActionExecutor actionExecutor,
+		CombatManager combatManager,
 		TargetingPreviewPresenter previewPresenter, 
 		AbilityInstance abilityDefinition) {
 		
 		m_caster = caster;
 		m_controller = controller;
 		m_actionExecutor = actionExecutor;
+		m_combatManager = combatManager;
 		m_previewPresenter = previewPresenter;
 		m_abilityInstance = abilityDefinition;
 
@@ -37,6 +40,8 @@ public class AbilityTargetingMode : IInteractionMode {
 			
 			m_targetingSession = targetingStrategy.CreateSession(
 				m_caster,
+				m_actionExecutor,
+				m_combatManager,
 				m_previewPresenter,
 				definition
 			);

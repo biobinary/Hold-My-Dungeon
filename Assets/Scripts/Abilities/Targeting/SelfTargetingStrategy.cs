@@ -6,9 +6,11 @@ using UnityEngine;
 // Set Visual Preview
 [CreateAssetMenu(fileName = "SelfTargetingStrategy", menuName = "Abilities/Targeting/Self")]
 public class SelfTargetingStrategy : AbilityTargetingStrategy {
-	
+
 	public override IAbilityTargetingSession CreateSession(
-		Unit caster, 
+		Unit caster,
+		ActionExecutor actionExecutor,
+		CombatManager combatManager,
 		TargetingPreviewPresenter previewPresenter, 
 		AbilityDefinition abilityDefinition) {
 

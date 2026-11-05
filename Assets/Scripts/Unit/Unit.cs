@@ -9,15 +9,16 @@ public class Unit : MonoBehaviour<GridSystem> {
 
 	[Header("Unit Settings")]
 	[SerializeField] private UnitFaction m_unitFaction;
+	[SerializeField] private Transform m_projectileOrigin;
 
-	[Min(0.01f)]
-	[Tooltip("Grid distance covered by one AP. Each move rounds its total AP cost up.")]
+	[Min(0.01f)][Tooltip("Grid distance covered by one AP. Each move rounds its total AP cost up.")]
 	[SerializeField] private float m_movementDistancePerAP = 1.0f;
 
 	public UnitAbilitySet UnitAbilitySet => m_unitAbilitySet;
 	public ActionPoints ActionPoints => m_actionPoints;
 
 	public UnitFaction UnitFaction => m_unitFaction;
+	public Transform ProjectileOrigin => m_projectileOrigin;
 	public float MovementDistancePerAP => Mathf.Max(0.01f, m_movementDistancePerAP);
 	public GridSystem GridSystem => m_gridSystem;
 	public Vector2Int GridPosition => m_gridPosition;
