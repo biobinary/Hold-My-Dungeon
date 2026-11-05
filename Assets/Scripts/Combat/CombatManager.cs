@@ -11,14 +11,13 @@ public sealed class CombatManager {
 
 	private readonly CombatTurnRegistry m_turnRegistry = new();
 	private HashSet<Unit> m_activeUnits = new();
-	private Unit m_actionActor;
 
 	public GameplayMode Mode { get; private set; } = GameplayMode.Exploration;
 	public int Round { get; private set; }
 	public UnitFaction ActiveFaction { get; private set; } = UnitFaction.None;
 	
 	public bool IsInCombat => Mode == GameplayMode.Combat;
-	public bool IsActionInProgress => !ReferenceEquals(m_actionActor, null);
+	public bool IsActionInProgress { get; private set; }
 
 	private long m_actionTicket;
 
@@ -127,6 +126,7 @@ public sealed class CombatManager {
 		if (!CanAct(unit))
 			return false;
 
+		IsActionInProgress = true;
 		ticket = ++m_actionTicket;
 		return true;
 
@@ -134,8 +134,10 @@ public sealed class CombatManager {
 
 	public void ReleaseAction(long ticket) {
 
-		if (ticket != m_actionTicket)
+		if (!IsActionInProgress || ticket != m_actionTicket)
 			return;
+
+		IsActionInProgress = false;
 
 		if (IsInCombat && !m_turnRegistry.HasOpposingFactions())
 			EndCombat();
