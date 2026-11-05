@@ -83,4 +83,14 @@ public class Unit : MonoBehaviour<GridSystem> {
 
 	}
 
+	public void BeginTurn() {
+		if (m_actionPoints != null)
+			m_actionPoints.Refill();
+	}
+
+	public void ResetAP() {
+		if (m_actionPoints != null)
+			m_actionPoints.TrySpend(m_actionPoints.Current);
+	}
+
 }

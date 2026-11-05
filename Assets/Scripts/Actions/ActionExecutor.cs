@@ -3,56 +3,134 @@ using Sisus.Init;
 using System.Collections;
 
 [Service(LoadScene = "PreloadScene")]
-public class ActionExecutor : MonoBehaviour {
+public class ActionExecutor : MonoBehaviour<CombatManager> {
 
 	public System.Action<bool> OnBusyChanged;
 
-	private CombatManager m_turns;
+	private CombatManager m_combatManager;
+	private Coroutine m_executionCoroutine;
+	private Unit m_actor;
 
+	private long m_actionTicket;
 	private bool m_isExecuting;
+	private bool m_isChangingState;
 
 	public bool IsExecuting => m_isExecuting;
 
-	public bool TryExecute(IUnitAction action) {
+	protected override void Init(CombatManager combatManager) {
+		m_combatManager = combatManager;
+	}
 
-		if (!isActiveAndEnabled || m_isExecuting ||
-			action == null || m_turns == null)
+	public bool TryExecute(IUnitAction action) {
+		
+		if (!isActiveAndEnabled || m_isExecuting || m_isChangingState ||
+			action == null || m_combatManager == null)
 			return false;
 
-		bool started = false;
+		
+		Unit actor = action.Actor;
+		if (!m_combatManager.TryReserveAction(actor, out m_actionTicket, out bool usesAP))
+			return false;
+
+		m_actor = actor;
 		m_isExecuting = true;
-
+		m_isChangingState = true;
+		bool started = false;
+		
 		try {
-
+		
+			OnBusyChanged?.Invoke(true);
 			if (!action.TryPrepare())
 				return false;
 
-			if (!action.Actor.ActionPoints.TrySpend(action.APCost))
+			if (usesAP && !actor.ActionPoints.TrySpend(action.APCost))
 				return false;
 
-			StartCoroutine(ExecuteRoutine(action));
+			Coroutine coroutine = StartCoroutine(ExecuteRoutine(action, m_actionTicket));
+			if (m_isExecuting)
+				m_executionCoroutine = coroutine;
+			
+			if (!isActiveAndEnabled) {
+			
+				if (coroutine != null)
+					StopCoroutine(coroutine);
+				
+				return false;
+			
+			}
+
 			started = true;
 			return true;
-
+		
 		} finally {
+			
+			try {
+				if (!started)
+					CompleteExecution(m_actionTicket);
+			
+			} finally {
+				m_isChangingState = false;
+			
+			}
 
-			if (!started)
-				m_isExecuting = false;
+		}
+	}
 
+	private IEnumerator ExecuteRoutine(IUnitAction action, long actionTicket) {
+		
+		try {
+			yield return action.Execute();
+		
+		} finally {
+			CompleteExecution(actionTicket);
+		
 		}
 
 	}
 
-	private IEnumerator ExecuteRoutine(IUnitAction action) {
+	private void OnDisable() {
+		
+		if (m_isChangingState)
+			return;
 
 		try {
-			OnBusyChanged?.Invoke(true);
-			yield return action.Execute();
+			if (m_executionCoroutine != null)
+				StopCoroutine(m_executionCoroutine);
 		
 		} finally {
-			m_isExecuting = false;
-			OnBusyChanged?.Invoke(false);
+			CompleteExecution(m_actionTicket);
 		
+		}
+	
+	}
+
+	private void CompleteExecution(long actionTicket) {
+		
+		if (!m_isExecuting || ReferenceEquals(m_actor, null))
+			return;
+
+		bool wasChangingState = m_isChangingState;
+		m_isChangingState = true;
+		
+		Unit actor = m_actor;
+		m_actor = null;
+		m_executionCoroutine = null;
+		
+		try {
+			m_combatManager.ReleaseAction(actionTicket);
+		
+		} finally {
+		
+			m_isExecuting = false;
+			
+			try {
+				OnBusyChanged?.Invoke(false);
+			
+			} finally {
+				m_isChangingState = wasChangingState;
+			
+			}
+
 		}
 
 	}

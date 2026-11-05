@@ -1,34 +1,176 @@
 using Sisus.Init;
+using System;
 using System.Collections.Generic;
 
 [Service]
 public sealed class CombatManager {
-    
-	public event System.Action OnTurnChanged;
 
-	public int Round {  get; private set; }
+	public event Action CombatStarted;
+	public event Action CombatEnded;
+	public event Action TurnChanged;
 
-	private readonly CombatTurnOrder m_turnOrder = new();
-
+	private readonly CombatTurnRegistry m_turnRegistry = new();
 	private HashSet<Unit> m_activeUnits = new();
-	private UnitFaction m_activeFaction = UnitFaction.None;
+	private Unit m_actionActor;
 
-	public bool RegisterUnit(Unit unit) {
+	public GameplayMode Mode { get; private set; } = GameplayMode.Exploration;
+	public int Round { get; private set; }
+	public UnitFaction ActiveFaction { get; private set; } = UnitFaction.None;
+	
+	public bool IsInCombat => Mode == GameplayMode.Combat;
+	public bool IsActionInProgress => !ReferenceEquals(m_actionActor, null);
+
+	private long m_actionTicket;
+
+	public void BeginCombat(IEnumerable<Unit> units) {
 		
-		if(unit == null || !unit.isActiveAndEnabled || unit.ActionPoints == null)
-			return false;
+		if (units == null)
+			return;
 
-		return m_turnOrder.RegisterUnit(unit.UnitFaction, unit);
+		List<Unit> participants = new(units);
+		
+		if (IsInCombat) {
+		
+			foreach (Unit unit in participants)
+				RegisterParticipant(unit);
+			
+			return;
+		
+		}
+
+		m_turnRegistry.Clear();
+		foreach (Unit unit in participants)
+			m_turnRegistry.RegisterUnit(unit);
+
+		if (!m_turnRegistry.HasOpposingFactions()) {
+			m_turnRegistry.Clear();
+			return;
+		}
+
+		Mode = GameplayMode.Combat;
+		Round = 0;
+		ActiveFaction = UnitFaction.None;
+		m_activeUnits.Clear();
+		
+		try {
+			CombatStarted?.Invoke();
+		
+		} finally {
+			AdvanceTurn();
+		
+		}
 
 	}
 
-	public bool UnregisterUnit(Unit unit) {
+	private void AdvanceTurn() {
+		
+		if (!IsInCombat || IsActionInProgress)
+			return;
 
-		if (unit == null || !unit.isActiveAndEnabled || unit.ActionPoints == null)
-			return false;
+		if (!m_turnRegistry.HasOpposingFactions() ||
+			!m_turnRegistry.TryNext(out UnitFaction faction, out HashSet<Unit> units)) {
+			EndCombat();
+			return;
+		}
 
-		return m_turnOrder.UnregisterUnit(unit.UnitFaction, unit);
+		ActiveFaction = faction;
+		m_activeUnits = units;
+		Round++;
+
+		foreach (Unit unit in m_activeUnits)
+			unit.BeginTurn();
+
+		TurnChanged?.Invoke();
 
 	}
 
+	public bool RegisterParticipant(Unit unit) {
+
+		if (!IsInCombat || !m_turnRegistry.RegisterUnit(unit))
+			return false;
+
+		unit.ResetAP();
+		return true;
+
+	}
+
+	public void UnregisterParticipant(Unit unit) {
+		
+		if (ReferenceEquals(unit, null) || !m_turnRegistry.UnregisterUnit(unit))
+			return;
+
+		m_activeUnits.Remove(unit);
+		
+		if (IsInCombat && !m_turnRegistry.HasOpposingFactions())
+			EndCombat();
+		
+		else if (IsInCombat && m_activeUnits.Count == 0)
+			AdvanceTurn();
+
+	}
+
+	public bool CanAct(Unit unit) {
+		
+		if (unit == null || !unit.isActiveAndEnabled || IsActionInProgress)
+			return false;
+
+		return !IsInCombat || (unit.UnitFaction == ActiveFaction &&
+			m_activeUnits.Contains(unit) && m_turnRegistry.Contains(unit));
+	
+	}
+
+	public bool TryReserveAction(Unit unit, out long ticket, out bool usesAP) {
+
+		usesAP = IsInCombat;
+		ticket = 0;
+
+		if (!CanAct(unit))
+			return false;
+
+		ticket = ++m_actionTicket;
+		return true;
+
+	}
+
+	public void ReleaseAction(long ticket) {
+
+		if (ticket != m_actionTicket)
+			return;
+
+		if (IsInCombat && !m_turnRegistry.HasOpposingFactions())
+			EndCombat();
+
+		else if (IsInCombat && m_activeUnits.Count == 0)
+			AdvanceTurn();
+
+	}
+
+	public void EndTurnUnit(Unit unit) {
+		
+		if (!IsInCombat || !CanAct(unit))
+			return;
+
+		m_activeUnits.Remove(unit);
+		if (m_activeUnits.Count == 0)
+			AdvanceTurn();
+	
+	}
+
+	public void EndCombat() {
+		
+		if (!IsInCombat)
+			return;
+
+		Mode = GameplayMode.Exploration;
+		ActiveFaction = UnitFaction.None;
+		Round = 0;
+		
+		m_activeUnits.Clear();
+		m_turnRegistry.Clear();
+		CombatEnded?.Invoke();
+	
+	}
+
+	// TODO (Movement/UI): preparation should validate space independently of AP.
+	// ActionExecutor owns payment; previews/targeting should also check CanAct.
 }
