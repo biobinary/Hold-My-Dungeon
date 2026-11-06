@@ -8,6 +8,7 @@ public class ProjectileAction : IUnitAction {
 	private readonly AbilityTarget m_abilityTarget;
 	private readonly Projectile m_projectilePrefab;
 	private readonly ProjectileConfiguration m_projectileConfiguration;
+	private readonly int m_baseDamage;
 
 	public Unit Actor => m_actor;
 
@@ -18,21 +19,27 @@ public class ProjectileAction : IUnitAction {
 		int APCost, 
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
-		ProjectileConfiguration projectileConfiguration) {
+		ProjectileConfiguration projectileConfiguration,
+		int baseDamage) {
 
 		m_actor = actor;
 		m_APCost = APCost;
 		m_abilityTarget = abilityTarget;
 		m_projectilePrefab = projectilePrefab;
 		m_projectileConfiguration = projectileConfiguration;
+		m_baseDamage = baseDamage;
 
 	}
 
 	public bool TryPrepare() {
 
-		if (m_actor == null || 
-			!m_actor.isActiveAndEnabled ||
-			m_actor.ProjectileOrigin == null ||
+		if (m_actor == null ||  !m_actor.isActiveAndEnabled)
+			return false;
+
+		if (!m_actor.IsAlive || m_actor.IsKnockdown)
+			return false;
+
+		if( m_actor.ProjectileOrigin == null || 
 			!m_actor.ProjectileOrigin.gameObject.activeInHierarchy)
 			return false;
 
@@ -57,12 +64,19 @@ public class ProjectileAction : IUnitAction {
 			(m_projectileConfiguration.CollisionLayers.value & (1 << collider.gameObject.layer)) == 0)
 			return false;
 
+		if (collider.TryGetComponent(out Unit targetUnit) &&
+			(!targetUnit.isActiveAndEnabled || !targetUnit.IsAlive || targetUnit.IsKnockdown))
+			return false;
+
 		float distanceSquared = (target.Position - m_actor.ProjectileOrigin.position).sqrMagnitude;
 		return distanceSquared > Mathf.Epsilon && !float.IsInfinity(distanceSquared);
 
 	}
 
 	public IEnumerator Execute() {
+
+		if (!TryPrepare())
+			yield break;
 
 		Vector3 targetPosition = m_abilityTarget.Targets[0].Position;
 		Projectile projectile = Object.Instantiate(
@@ -73,12 +87,19 @@ public class ProjectileAction : IUnitAction {
 
 		try {
 		
-			if (!projectile.Launch(m_actor, targetPosition, m_projectileConfiguration))
+			if (!projectile.Launch(
+				m_actor, 
+				targetPosition, 
+				m_projectileConfiguration, 
+				m_baseDamage))
 				yield break;
 
 			while (projectile != null && !projectile.IsFinished) {
 			
 				if (m_actor == null || !m_actor.isActiveAndEnabled)
+					yield break;
+
+				if(!m_actor.IsAlive || m_actor.IsKnockdown)
 					yield break;
 
 				yield return null;

@@ -13,7 +13,7 @@ public sealed class MovementQuery {
 
 	public MovementQueryResult ValidateDestination(Unit unit, Vector2Int destination) {
 
-		if (unit == null || !unit.isActiveAndEnabled)
+		if (unit == null || !unit.isActiveAndEnabled || !unit.IsAlive || unit.IsKnockdown)
 			return MovementQueryResult.InvalidUnit;
 
 		if (!GridSystem.HasActiveGrid)
@@ -61,7 +61,8 @@ public sealed class MovementQuery {
 
 		results.Clear();
 
-		if (unit == null || !unit.isActiveAndEnabled || !unit.IsOnGrid)
+		if (unit == null || !unit.isActiveAndEnabled || !unit.IsAlive ||
+			unit.IsKnockdown || !unit.IsOnGrid)
 			return;
 
 		if (!GridSystem.HasActiveGrid || !ReferenceEquals(unit.GridSystem, GridSystem))

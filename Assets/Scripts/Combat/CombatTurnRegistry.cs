@@ -13,8 +13,21 @@ public sealed class CombatTurnRegistry {
 	}
 
 	private static bool IsEligible(Unit unit, UnitFaction faction) {
-		return unit != null && unit.isActiveAndEnabled && unit.ActionPoints != null &&
-			unit.UnitFaction == faction && faction != UnitFaction.None;
+		
+		if (unit == null || !unit.isActiveAndEnabled)
+			return false;
+
+		if (!unit.IsAlive || unit.IsKnockdown)
+			return false;
+
+		if (unit.ActionPoints == null)
+			return false;
+
+		if (faction == UnitFaction.None || unit.UnitFaction != faction)
+			return false;
+
+		return true;
+
 	}
 
 	public bool Contains(Unit unit) {

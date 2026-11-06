@@ -63,18 +63,24 @@ public class AbilityTargetingMode : IInteractionMode {
 	}
 
 	public void OnLeftClicked(WorldTarget target) {
+		
 		if (EnsureValidContext())
 			m_targetingSession?.Next(target);
+
 	}
 
 	public void Tick(WorldTarget target) {
+		
 		if (EnsureValidContext())
 			m_targetingSession?.Tick(target);
+	
 	}
 
 	public void OnRightClicked() {
+	
 		if (EnsureValidContext())
 			m_targetingSession?.Back();
+	
 	}
 
 	public void OnExit() {
@@ -152,6 +158,8 @@ public class AbilityTargetingMode : IInteractionMode {
 		
 		if (m_caster == null ||
 			!m_caster.isActiveAndEnabled ||
+			!m_caster.IsAlive ||
+			m_caster.IsKnockdown ||
 			m_caster.UnitFaction != UnitFaction.Player ||
 			!m_caster.IsOnGrid)
 			return false;
@@ -164,6 +172,9 @@ public class AbilityTargetingMode : IInteractionMode {
 		if (m_actionExecutor == null ||
 			!m_actionExecutor.isActiveAndEnabled ||
 			m_actionExecutor.IsExecuting)
+			return false;
+
+		if (m_combatManager == null || !m_combatManager.CanAct(m_caster))
 			return false;
 
 		GridSystem gridSystem = m_caster.GridSystem;

@@ -13,16 +13,15 @@ public sealed class UnitSelectionController : MonoBehaviour {
 
 	public bool Select(Unit unit) {
 		
+		if (unit != null && !unit.isActiveAndEnabled)
+			return false;
+
 		if (SelectedUnit == unit) 
 			return true;
 
 		SetSelection(unit);
 		return true;
 
-	}
-
-	public void ClearSelection() {
-		SetSelection(null);
 	}
 
 	private void SetSelection(Unit unit) {

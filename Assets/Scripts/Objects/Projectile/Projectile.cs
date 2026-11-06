@@ -11,6 +11,7 @@ public class Projectile : MonoBehaviour {
 	private Vector3 m_direction;
 	private float m_remainingDistance;
 	private float m_elapsedTime;
+	private int m_damage;
 
 	private RaycastHit[] m_hits = new RaycastHit[16];
 
@@ -28,7 +29,8 @@ public class Projectile : MonoBehaviour {
 	public bool Launch(
 		Unit owner, 
 		Vector3 targetPosition, 
-		ProjectileConfiguration configuration) {
+		ProjectileConfiguration configuration,
+		int damage) {
 
 		bool isProjectiveAvailable = (
 			!m_isLaunched &&
@@ -38,12 +40,19 @@ public class Projectile : MonoBehaviour {
 
 		bool isOwnerValid = (
 			owner != null && 
-			owner.isActiveAndEnabled
+			owner.isActiveAndEnabled &&
+			owner.IsAlive &&
+			!owner.IsKnockdown
 		);
+
+		bool isDamageValid = damage > 0.0f;
 
 		bool isConfigurationValid = IsConfigurationValid(configuration);
 
-		if (!isProjectiveAvailable || !isOwnerValid || !isConfigurationValid)
+		if (!isProjectiveAvailable || 
+			!isOwnerValid || 
+			!isConfigurationValid || 
+			!isDamageValid)
 			return false;
 
 		Vector3 offset = targetPosition - transform.position;
@@ -56,6 +65,7 @@ public class Projectile : MonoBehaviour {
 		m_direction = offset / distance;
 		m_remainingDistance = distance;
 		m_elapsedTime = 0f;
+		m_damage = damage;
 		m_isLaunched = true;
 		transform.rotation = Quaternion.FromToRotation(Vector3.forward, m_direction);
 		
@@ -68,7 +78,8 @@ public class Projectile : MonoBehaviour {
 		if (!m_isLaunched || IsFinished)
 			return;
 
-		if (m_owner == null || !m_owner.isActiveAndEnabled) {
+		if (m_owner == null || !m_owner.isActiveAndEnabled ||
+			!m_owner.IsAlive || m_owner.IsKnockdown) {
 			Cancel();
 			return;
 		}
@@ -161,11 +172,15 @@ public class Projectile : MonoBehaviour {
 
 	private void ResolveHit(RaycastHit hit) {
 
+		if (IsFinished)
+			return;
+
+		Unit source = m_owner;
 		IsFinished = true;
 		m_owner = null;
 
 		try {
-			
+
 			// TODO:
 			// - Spawn Impact VFX Prefab
 
@@ -174,6 +189,34 @@ public class Projectile : MonoBehaviour {
 			//	GameObject impact = Instantiate(m_impactVFXPrefab, hit.point, rotation);
 			//	Destroy(impact, m_impactVFXLifetime);
 			//}
+
+			if (hit.collider.TryGetComponent(out Unit target)) {
+
+				bool isSourceValid = (
+					source != null &&
+					source.isActiveAndEnabled &&
+					source.IsAlive &&
+					!source.IsKnockdown &&
+					source.UnitFaction != UnitFaction.None
+				);
+
+				bool isTargetValid = (
+					target.isActiveAndEnabled &
+					target.IsAlive &&
+					!target.IsKnockdown &&
+					target != source &&
+					target.UnitFaction != UnitFaction.None
+				);
+
+				bool canDamage = (
+					isSourceValid &&
+					isTargetValid
+				);
+
+				if (canDamage)
+					target.UnitHealth.TakeDamage(m_damage);
+
+			}
 		
 		} finally {
 		

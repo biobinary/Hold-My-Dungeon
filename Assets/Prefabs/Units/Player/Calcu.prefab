@@ -203,6 +203,8 @@ GameObject:
   - component: {fileID: 4970247694880161199}
   - component: {fileID: 8961233251501577477}
   - component: {fileID: 7725866355294041608}
+  - component: {fileID: 1949519425905946321}
+  - component: {fileID: 5855353707618465869}
   m_Layer: 0
   m_Name: Calcu
   m_TagString: Untagged
@@ -268,6 +270,7 @@ MonoBehaviour:
   m_unitAbilitySet: {fileID: 5447094655941560560}
   m_actionPoints: {fileID: 4086793431874113594}
   m_unitAbilityAnimator: {fileID: 1865806376254609902}
+  m_unitHealth: {fileID: 1949519425905946321}
   m_unitFaction: 0
   m_projectileOrigin: {fileID: 239342451156433751}
   m_movementDistancePerAP: 1
@@ -351,6 +354,35 @@ MonoBehaviour:
   m_settleDuration: 0.15
   m_floatHeight: 0.15
   m_floatDuration: 0.8
+--- !u!114 &1949519425905946321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9101795745064744748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 150712f504f8e0f418b87a8a58d03a40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
+  m_maxHealth: 30
+--- !u!114 &5855353707618465869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9101795745064744748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8411cb614147699493f63e178a1af5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitDeathHandler
+  m_unit: {fileID: 865650142890294005}
+  m_gameplayColliders:
+  - {fileID: 7073619100729087974}
+  m_gameplayBehaviours: []
 --- !u!1001 &1065594776510029702
 PrefabInstance:
   m_ObjectHideFlags: 0

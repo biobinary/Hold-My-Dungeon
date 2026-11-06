@@ -219,6 +219,9 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 			if (m_caster == null || !m_caster.isActiveAndEnabled)
 				return false;
 
+			if (!m_caster.IsAlive || m_caster.IsKnockdown)
+				return false;
+
 			Transform origin = m_caster.ProjectileOrigin;
 			if (origin == null || !origin.gameObject.activeInHierarchy)
 				return false;
@@ -257,11 +260,20 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 			Vector2Int targetPosition;
 
 			if (target.Object.TryGetComponent(out Unit targetUnit)) {
-				
-				if (targetUnit == m_caster || 
-					!targetUnit.isActiveAndEnabled || 
-					!targetUnit.IsOnGrid ||
-					!ReferenceEquals(targetUnit.GridSystem, gridSystem))
+
+				if (targetUnit == m_caster)
+					return false;
+
+				if (!targetUnit.isActiveAndEnabled)
+					return false;
+
+				if (!targetUnit.IsAlive || targetUnit.IsKnockdown)
+					return false;
+
+				if (!targetUnit.IsOnGrid)
+					return false;
+
+				if (!ReferenceEquals(targetUnit.GridSystem, gridSystem))
 					return false;
 
 				targetPosition = targetUnit.GridPosition;

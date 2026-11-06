@@ -21,19 +21,40 @@ public class CombatEncounter : MonoBehaviour<CombatManager> {
 		if (activated)
 			return;
 
-		if (triggeringUnit == null)
+		if (triggeringUnit == null || 
+			!triggeringUnit.isActiveAndEnabled ||
+			!triggeringUnit.IsAlive || 
+			triggeringUnit.IsKnockdown)
 			return;
 
 		var participants = new HashSet<Unit>();
 
 		foreach (var player in m_playerParty) {
-			if (player != null)
+
+			bool isPlayerValid = (
+				player != null && 
+				player.isActiveAndEnabled && 
+				player.IsAlive &&
+				!player.IsKnockdown
+			);
+
+			if (isPlayerValid)
 				participants.Add(player);
+
 		}
 
 		foreach (var enemy in m_enemies) {
-			if (enemy != null)
+
+			bool isEnemyValid = (
+				enemy != null &&
+				enemy.isActiveAndEnabled &&
+				enemy.IsAlive &&
+				!enemy.IsKnockdown
+			);
+
+			if (isEnemyValid)
 				participants.Add(enemy);
+
 		}
 
 		participants.Add(triggeringUnit);

@@ -22,7 +22,7 @@ MonoBehaviour:
     castState: Magic_Attack_Projectile
   m_projectilePrefab: {fileID: 6958668233856033927, guid: 5a91c9e7bc5ddf84b9795203b5f332c3, type: 3}
   m_projectileConfiguration:
-    Speed: 12
+    Speed: 24
     MaxLifetime: 5
     CollisionLayers:
       serializedVersion: 2

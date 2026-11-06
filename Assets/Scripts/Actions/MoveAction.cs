@@ -45,11 +45,26 @@ public class MoveAction : IUnitAction {
 
 	}
 
+	private bool IsUnitMotorValid() {
+
+		if (m_actor == null || !m_actor.isActiveAndEnabled)
+			return false;
+
+		if (!m_actor.IsAlive || m_actor.IsKnockdown)
+			return false;
+
+		if (m_motor == null || !m_motor.isActiveAndEnabled)
+			return false;
+
+		return true;
+
+	}
+
 	public bool TryPrepare() {
 
 		m_preparedPlan = null;
 
-		if (m_actor == null || m_motor == null || !m_motor.isActiveAndEnabled)
+		if (!IsUnitMotorValid())
 			return false;
 
 		if (!m_gridSystem.TryGetGridPosition(m_destination, out Vector2Int destination))
@@ -61,14 +76,32 @@ public class MoveAction : IUnitAction {
 
 	public IEnumerator Execute() {
 
+		if (!IsUnitMotorValid())
+			yield break;
+
 		MovementPlan plan = m_preparedPlan
 			?? throw new InvalidOperationException("Prepare the move before executing it.");
 		
 		m_preparedPlan = null;
 
-		// TODO (Motor): follow all waypoints once the planner can produce actual routes.
-		m_motor.Move(plan.DestinationPosition);
-		yield return m_motor.WaitUntilArrived();
+		IEnumerator arrival = null;
+		try {
+
+			// TODO (Motor): follow all waypoints once the planner can produce actual routes.
+			m_motor.Move(plan.DestinationPosition);
+			arrival = m_motor.WaitUntilArrived();
+
+			while (IsUnitMotorValid() && arrival.MoveNext())
+				yield return arrival.Current;
+
+		} finally {
+
+			if (m_motor != null)
+				m_motor.Stop();
+
+			(arrival as IDisposable)?.Dispose();
+
+		}
 
 	}
 

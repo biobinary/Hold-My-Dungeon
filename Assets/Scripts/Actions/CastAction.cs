@@ -14,10 +14,22 @@ public class CastAction : IUnitAction {
 		m_animationData = animationData;
 	}
 
+	private bool IsActorValid(Unit actor) {
+
+		if (actor == null || !actor.isActiveAndEnabled)
+			return false;
+
+		if (!actor.IsAlive || actor.IsKnockdown)
+			return false;
+
+		return true;
+
+	}
+
 	public bool TryPrepare() {
 
 		Unit actor = Actor;
-		if (actor == null || !actor.isActiveAndEnabled)
+		if(!IsActorValid(actor)) 
 			return false;
 
 		UnitAbilityAnimator animator = actor.UnitAbilityAnimator;
@@ -31,7 +43,7 @@ public class CastAction : IUnitAction {
 	public IEnumerator Execute() {
 
 		Unit actor = Actor;
-		if (actor == null || !actor.isActiveAndEnabled)
+		if(!IsActorValid(actor))
 			yield break;
 
 		UnitAbilityAnimator animator = actor.UnitAbilityAnimator;
@@ -52,21 +64,21 @@ public class CastAction : IUnitAction {
 
 			while (!released && !castEnded) {
 
-				if (actor == null || !actor.isActiveAndEnabled)
+				if(!IsActorValid(actor))
 					yield break;
 
 				yield return null;
 
 			}
 
-			if (!released || actor == null || !actor.isActiveAndEnabled)
+			if (!released || !IsActorValid(actor))
 				yield break;
 
 			yield return m_inner.Execute();
 
 			while (!castEnded) {
 
-				if (actor == null || !actor.isActiveAndEnabled)
+				if (!IsActorValid(actor))
 					yield break;
 
 				yield return null;

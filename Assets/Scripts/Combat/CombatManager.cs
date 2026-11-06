@@ -100,6 +100,9 @@ public sealed class CombatManager {
 			return;
 
 		m_activeUnits.Remove(unit);
+
+		if (IsActionInProgress)
+			return;
 		
 		if (IsInCombat && !m_turnRegistry.HasOpposingFactions())
 			EndCombat();
@@ -110,12 +113,24 @@ public sealed class CombatManager {
 	}
 
 	public bool CanAct(Unit unit) {
+
+		bool isUnitValidAndActive = (
+			unit != null &&
+			unit.isActiveAndEnabled &&
+			unit.IsAlive &&
+			!unit.IsKnockdown
+		);
 		
-		if (unit == null || !unit.isActiveAndEnabled || IsActionInProgress)
+		if (!isUnitValidAndActive || IsActionInProgress)
 			return false;
 
-		return !IsInCombat || (unit.UnitFaction == ActiveFaction &&
-			m_activeUnits.Contains(unit) && m_turnRegistry.Contains(unit));
+		bool isUnitValidInCombat = (
+			unit.UnitFaction == ActiveFaction &&
+			m_activeUnits.Contains(unit) &&
+			m_turnRegistry.Contains(unit)
+		);
+
+		return !IsInCombat || isUnitValidInCombat;
 	
 	}
 
@@ -185,4 +200,5 @@ public sealed class CombatManager {
 
 	// TODO (Movement/UI): preparation should validate space independently of AP.
 	// ActionExecutor owns payment; previews/targeting should also check CanAct.
+
 }

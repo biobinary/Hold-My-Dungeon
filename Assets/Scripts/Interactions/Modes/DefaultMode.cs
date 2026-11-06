@@ -59,6 +59,9 @@ public sealed class DefaultMode : IInteractionMode {
 
 		if (target.Object.TryGetComponent(out Unit unit)) {
 
+			if (!unit.isActiveAndEnabled || !unit.IsAlive || unit.IsKnockdown)
+				return;
+
 			if(unit != selectedUnit) {
 
 				if (unit.UnitFaction == UnitFaction.Player)

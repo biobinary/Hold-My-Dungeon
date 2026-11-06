@@ -25,6 +25,10 @@ public class UnitMotor : MonoBehaviour {
 		ValidateController();
 	}
 
+	private void OnDisable() {
+		Stop();
+	}
+
 	private bool ValidateController() {
 
 		if (m_characterController != null)
@@ -129,11 +133,16 @@ public class UnitMotor : MonoBehaviour {
 
 	public IEnumerator WaitUntilArrived() {
 		
-		while(!m_hasArrived)
+		while(isActiveAndEnabled && !m_hasArrived)
 			yield return null;
 
 		yield break;
 
+	}
+
+	public void Stop() {
+		m_currentSpeed = 0.0f;
+		m_hasArrived = true;
 	}
 
 }

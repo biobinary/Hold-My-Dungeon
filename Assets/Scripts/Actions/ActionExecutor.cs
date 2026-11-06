@@ -31,6 +31,13 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 			return false;
 		
 		Unit actor = action.Actor;
+
+		if(actor == null || !actor.isActiveAndEnabled) 
+			return false;
+
+		if (!actor.IsAlive || actor.IsKnockdown)
+			return false;
+
 		if (!m_combatManager.TryReserveAction(actor, out m_actionTicket, out bool usesAP))
 			return false;
 
@@ -42,10 +49,11 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 		try {
 		
 			OnBusyChanged?.Invoke();
+			
 			if (!action.TryPrepare())
 				return false;
 
-			if (usesAP && !actor.ActionPoints.TrySpend(action.APCost))
+			if (usesAP && (actor.ActionPoints == null || !actor.ActionPoints.TrySpend(action.APCost)))
 				return false;
 
 			Coroutine coroutine = StartCoroutine(ExecuteRoutine(action, m_actionTicket));
@@ -119,15 +127,17 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 		m_executionCoroutine = null;
 		
 		try {
+			
 			m_combatManager.ReleaseAction(actionTicket);
 
 			bool stillInCombatAndValid = (
-				m_combatManager.IsInCombat &&
 				actor != null &&
-				actor.UnitFaction == UnitFaction.Player
+				m_combatManager.IsInCombat &&
+				m_combatManager.CanAct(actor)
 			);
 
 			bool hasDrainedAP = (
+				actor != null && 
 				actor.ActionPoints != null && 
 				actor.ActionPoints.Current <= 0
 			);

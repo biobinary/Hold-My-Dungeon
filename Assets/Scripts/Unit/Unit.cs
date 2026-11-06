@@ -8,6 +8,7 @@ public class Unit : MonoBehaviour<GridSystem> {
 	[SerializeField] private UnitAbilitySet m_unitAbilitySet;
 	[SerializeField] private ActionPoints m_actionPoints;
 	[SerializeField] private UnitAbilityAnimator m_unitAbilityAnimator;
+	[SerializeField] private UnitHealth m_unitHealth;
 
 	[Header("Unit Settings")]
 	[SerializeField] private UnitFaction m_unitFaction;
@@ -20,7 +21,10 @@ public class Unit : MonoBehaviour<GridSystem> {
 	public UnitAbilitySet UnitAbilitySet => m_unitAbilitySet;
 	public ActionPoints ActionPoints => m_actionPoints;
 	public UnitAbilityAnimator UnitAbilityAnimator => m_unitAbilityAnimator;
+	public UnitHealth UnitHealth => m_unitHealth;
 
+	public bool IsAlive => m_unitHealth != null && m_unitHealth.IsAlive;
+	public bool IsKnockdown { get; private set; }
 	public UnitFaction UnitFaction => m_unitFaction;
 	public Transform ProjectileOrigin => m_projectileOrigin;
 	public float MovementDistancePerAP => Mathf.Max(0.01f, m_movementDistancePerAP);
@@ -44,16 +48,13 @@ public class Unit : MonoBehaviour<GridSystem> {
 	}
 
 	private void OnDisable() {
-		
-		if (IsOnGrid)
-			m_gridSystem.TryRemoveUnitAtGridPosition(m_gridPosition, this);
-
-		m_isRegistered = false;
-		m_registeredGridMap = null;
-	
+		ReleaseGridPosition();
 	}
 
 	private void Update() {
+
+		if (!IsAlive || IsKnockdown)
+			return;
 
 		if (!IsOnGrid) {
 			m_isRegistered = false;
@@ -74,7 +75,8 @@ public class Unit : MonoBehaviour<GridSystem> {
 
 	private void TryRegisterGridPosition() {
 
-		if (m_isRegistered || m_gridSystem == null || !m_gridSystem.HasActiveGrid)
+		if (!IsAlive || IsKnockdown || m_isRegistered ||
+			m_gridSystem == null || !m_gridSystem.HasActiveGrid)
 			return;
 
 		if (!m_gridSystem.TryGetGridPosition(transform.position, out Vector2Int position))
@@ -89,13 +91,46 @@ public class Unit : MonoBehaviour<GridSystem> {
 	}
 
 	public void BeginTurn() {
+		
+		if (!isActiveAndEnabled || !IsAlive || IsKnockdown)
+			return;
+
 		if (m_actionPoints != null)
 			m_actionPoints.Refill();
+	
+	}
+
+	public void SetSuspendGameplay() {
+
+		if (UnitFaction != UnitFaction.Player) {
+			ReleaseGridPosition();
+			return;
+		}
+
+		IsKnockdown = true;
+	
+	}
+
+	private void ReleaseGridPosition() {
+		
+		try {
+		
+			if (IsOnGrid)
+				m_gridSystem.TryRemoveUnitAtGridPosition(m_gridPosition, this);
+
+		} finally {
+			m_isRegistered = false;
+			m_registeredGridMap = null;
+
+		}
+
 	}
 
 	public void ResetAP() {
+		
 		if (m_actionPoints != null)
 			m_actionPoints.TrySpend(m_actionPoints.Current);
+	
 	}
 
 }
