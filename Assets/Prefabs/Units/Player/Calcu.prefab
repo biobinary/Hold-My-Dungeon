@@ -297,6 +297,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitAbilitySet
   m_startingAbilities:
   - {fileID: 11400000, guid: 16a15f5538bbd1245a4da120cc0b9dcd, type: 2}
+  - {fileID: 11400000, guid: 6e5727276dad8e34b905cc8f8897346f, type: 2}
 --- !u!114 &4970247694880161199
 MonoBehaviour:
   m_ObjectHideFlags: 0

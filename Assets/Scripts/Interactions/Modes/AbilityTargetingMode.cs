@@ -86,7 +86,10 @@ public class AbilityTargetingMode : IInteractionMode {
 	public void OnTargetingSessionCompleted(AbilityTarget abilityTarget) {
 
 		AbilityDefinition definition = m_abilityInstance.Definition;
-		IUnitAction action = definition.CreateAction(m_caster, abilityTarget);
+		IUnitAction action = definition.CreateAction(
+			m_caster, 
+			abilityTarget
+		);
 
 		bool accepted = m_actionExecutor.TryExecute(action);
 		if (!accepted)
