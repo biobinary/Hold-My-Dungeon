@@ -1,7 +1,7 @@
 
 using UnityEngine;
 
-public class UnitAnimation : MonoBehaviour {
+public class UnitLocomotionAnimator : MonoBehaviour {
 	
 	[Header("References")]
 	[SerializeField] private UnitMotor m_motor;

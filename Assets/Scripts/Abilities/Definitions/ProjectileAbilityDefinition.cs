@@ -7,13 +7,17 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 	[SerializeField] private ProjectileConfiguration m_projectileConfiguration;
 
 	public override IUnitAction CreateAction(Unit caster, AbilityTarget target) {
-		return new ProjectileAction(
+		
+		IUnitAction projectileAction = new ProjectileAction(
 			caster,
 			APCost,
 			target,
 			m_projectilePrefab,
 			m_projectileConfiguration
 		);
+		
+		return new CastAction(projectileAction, AnimationData);
+
 	}
 
 }

@@ -7,6 +7,7 @@ public class Unit : MonoBehaviour<GridSystem> {
 	[SerializeField] private UnitMotor m_unitMotor;
 	[SerializeField] private UnitAbilitySet m_unitAbilitySet;
 	[SerializeField] private ActionPoints m_actionPoints;
+	[SerializeField] private UnitAbilityAnimator m_unitAbilityAnimator;
 
 	[Header("Unit Settings")]
 	[SerializeField] private UnitFaction m_unitFaction;
@@ -18,6 +19,7 @@ public class Unit : MonoBehaviour<GridSystem> {
 	public UnitMotor UnitMotor => m_unitMotor;
 	public UnitAbilitySet UnitAbilitySet => m_unitAbilitySet;
 	public ActionPoints ActionPoints => m_actionPoints;
+	public UnitAbilityAnimator UnitAbilityAnimator => m_unitAbilityAnimator;
 
 	public UnitFaction UnitFaction => m_unitFaction;
 	public Transform ProjectileOrigin => m_projectileOrigin;

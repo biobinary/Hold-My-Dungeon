@@ -14,7 +14,8 @@ public class ProjectileAction : IUnitAction {
 	public int APCost => m_APCost;
 
 	public ProjectileAction(
-		Unit actor,int APCost, 
+		Unit actor,
+		int APCost, 
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration) {

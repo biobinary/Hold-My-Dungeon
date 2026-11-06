@@ -30,10 +30,14 @@ public class AbilityTargetingMode : IInteractionMode {
 
 	public void OnEnter() {
 
-		// TODO:
-		// Set caster animation
-
 		AbilityDefinition definition = m_abilityInstance.Definition;
+		if (definition == null)
+			return;
+
+		UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
+		if(abilityAnimator != null)
+			abilityAnimator.PlayPrepare(definition.AnimationData);
+
 		AbilityTargetingStrategy targetingStrategy = definition.TargetingStrategy;
 		
 		if (targetingStrategy != null) {
@@ -69,9 +73,6 @@ public class AbilityTargetingMode : IInteractionMode {
 
 	public void OnExit() {
 
-		// TODO:
-		// Unset caster animation
-
 		if (m_targetingSession != null) {
 		
 			m_targetingSession.OnComplete -= OnTargetingSessionCompleted;
@@ -80,6 +81,15 @@ public class AbilityTargetingMode : IInteractionMode {
 			m_targetingSession.OnExit();
 		
 		}
+
+		AbilityDefinition definition = m_abilityInstance.Definition;
+
+		if (definition == null)
+			return;
+
+		UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
+		if (abilityAnimator != null)
+			abilityAnimator.CancelPrepare();
 
 	}
 
