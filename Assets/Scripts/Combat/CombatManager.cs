@@ -8,6 +8,7 @@ public sealed class CombatManager {
 	public event Action CombatStarted;
 	public event Action CombatEnded;
 	public event Action TurnChanged;
+	public event Action<Unit> UnitTurnEnded;
 
 	private readonly CombatTurnRegistry m_turnRegistry = new();
 	private HashSet<Unit> m_activeUnits = new();
@@ -152,9 +153,18 @@ public sealed class CombatManager {
 		if (!IsInCombat || !CanAct(unit))
 			return;
 
-		m_activeUnits.Remove(unit);
-		if (m_activeUnits.Count == 0)
-			AdvanceTurn();
+		if (!m_activeUnits.Remove(unit))
+			return;
+
+		try {
+			UnitTurnEnded?.Invoke(unit);
+
+		} finally {
+			
+			if (m_activeUnits.Count == 0)
+				AdvanceTurn();
+
+		}
 	
 	}
 

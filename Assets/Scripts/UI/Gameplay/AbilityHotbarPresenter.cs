@@ -70,6 +70,7 @@ public class AbilityHotbarPresenter : IDisposable {
 		m_combatManager.CombatStarted += Refresh;
 		m_combatManager.CombatEnded += Refresh;
 		m_combatManager.TurnChanged += Refresh;
+		m_combatManager.UnitTurnEnded += OnUnitTurnEnded;
 
 		m_view.OnNextPageRequested += OnNextPageRequested;
 		m_view.OnPreviousPageRequested += OnPreviousPageRequested;
@@ -102,6 +103,7 @@ public class AbilityHotbarPresenter : IDisposable {
 		m_combatManager.CombatStarted -= Refresh;
 		m_combatManager.CombatEnded -= Refresh;
 		m_combatManager.TurnChanged -= Refresh;
+		m_combatManager.UnitTurnEnded -= OnUnitTurnEnded;
 
 		m_view.OnNextPageRequested -= OnNextPageRequested;
 		m_view.OnPreviousPageRequested -= OnPreviousPageRequested;
@@ -201,11 +203,15 @@ public class AbilityHotbarPresenter : IDisposable {
 			return;
 
 		Unit unit = m_currentUnit;
-		m_interactionController.ReturnToDefault();
 		m_combatManager.EndTurnUnit(unit);
 		
 		Refresh();
 
+	}
+
+	private void OnUnitTurnEnded(Unit unit) {
+		if (unit == m_currentUnit)
+			Refresh();
 	}
 
 	private void OnSlotClicked(AbilityInstance abilityInstance) {

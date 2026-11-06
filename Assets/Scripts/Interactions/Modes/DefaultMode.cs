@@ -5,6 +5,7 @@ public sealed class DefaultMode : IInteractionMode {
 
 	private readonly GridSystem m_gridSystem;
 	private readonly UnitSelectionController m_selectionController;
+	private readonly CombatManager m_combatManager;
 	private readonly ActionExecutor m_actionExecutor;
 	private readonly TargetingPreviewPresenter m_targetingPreviewPresenter;
 	private readonly MovementQuery m_movementQuery;
@@ -14,11 +15,13 @@ public sealed class DefaultMode : IInteractionMode {
 	public DefaultMode(
 		GridSystem gridSystem,
 		UnitSelectionController selection,
+		CombatManager combatManager,
 		ActionExecutor actionExecutor,
 		TargetingPreviewPresenter previewPresenter) {
 		
 		m_gridSystem = gridSystem;
 		m_selectionController = selection;
+		m_combatManager = combatManager;
 		m_actionExecutor = actionExecutor;
 		m_targetingPreviewPresenter = previewPresenter;
 		m_movementQuery = new MovementQuery(gridSystem);
@@ -26,7 +29,6 @@ public sealed class DefaultMode : IInteractionMode {
 	}
 
 	public void OnEnter() {
-		m_selectionController.OnSelectionChanged += OnSelectionChanged;
 		RefreshPreview();
 	}
 
@@ -69,12 +71,7 @@ public sealed class DefaultMode : IInteractionMode {
 
 		}
 
-		if (selectedUnit == null || 
-			!selectedUnit.isActiveAndEnabled || 
-			selectedUnit.UnitFaction != UnitFaction.Player)
-			return;
-
-		if (selectedUnit.UnitMotor == null)
+		if (!CanMove(selectedUnit))
 			return;
 
 		IUnitAction action = new MoveAction(
@@ -98,12 +95,24 @@ public sealed class DefaultMode : IInteractionMode {
 	}
 
 	public void OnExit() {
-		m_selectionController.OnSelectionChanged -= OnSelectionChanged;
 		ClearPreview();
 	}
 
-	private void OnSelectionChanged(Unit prev, Unit current) {
-		RefreshPreview();
+	private bool CanMove(Unit unit) {
+
+		bool isUnitValid = (
+			unit != null &&
+			unit.isActiveAndEnabled &&
+			unit.UnitMotor != null &&
+			unit.UnitMotor.isActiveAndEnabled
+		);
+
+		return (
+			isUnitValid &&
+			m_actionExecutor.isActiveAndEnabled && !m_actionExecutor.IsExecuting &&
+			m_combatManager.CanAct(unit)
+		);
+
 	}
 
 	private void RefreshPreview() {
@@ -112,10 +121,7 @@ public sealed class DefaultMode : IInteractionMode {
 			return;
 
 		Unit selectedUnit = m_selectionController.SelectedUnit;
-		if (selectedUnit == null || 
-			!selectedUnit.isActiveAndEnabled ||
-			selectedUnit.UnitFaction != UnitFaction.Player || 
-			m_actionExecutor.IsExecuting) {
+		if (!CanMove(selectedUnit)) {
 			ClearPreview();
 			return;
 		}
@@ -127,7 +133,7 @@ public sealed class DefaultMode : IInteractionMode {
 
 	private void ClearPreview() {
 		m_reachableCells.Clear();
-		m_targetingPreviewPresenter.ClearPreview();
+		m_targetingPreviewPresenter?.ClearPreview();
 	}
 
 }

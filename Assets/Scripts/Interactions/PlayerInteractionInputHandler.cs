@@ -25,6 +25,11 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 
 	private WorldTarget m_hoveredTarget = default;
 	public WorldTarget HoveredTarget => m_hoveredTarget;
+	public bool IsInputAvailable => isActiveAndEnabled &&
+		m_leftClickAction != null && m_leftClickAction.enabled &&
+		m_positionAction != null && m_positionAction.enabled &&
+		m_rightClickAction != null && m_rightClickAction.enabled &&
+		Mouse.current != null;
 
 	private void Awake() {
 		
@@ -53,19 +58,16 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 
 	private void LateUpdate() {
 		
-		if ( !m_leftClickAction.enabled || 
-			 !m_positionAction.enabled || 
-			 !m_rightClickAction.enabled)
+		if (!IsInputAvailable) {
+			ClearHoveredTarget();
 			return;
-
-		if (Mouse.current == null)
-			return;
+		}
 
 		bool rightClicked = m_rightClickAction.WasPressedThisFrame();
 		bool leftClicked = m_leftClickAction.WasPressedThisFrame();
 
 		if (IsPointerOverUI()) {
-			m_hoveredTarget = default;
+			ClearHoveredTarget();
 			return;
 		}
 
@@ -120,8 +122,12 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 
 	}
 
-	private void OnDisable() {
+	public void ClearHoveredTarget() {
 		m_hoveredTarget = default;
+	}
+
+	private void OnDisable() {
+		ClearHoveredTarget();
 	}
 
 }

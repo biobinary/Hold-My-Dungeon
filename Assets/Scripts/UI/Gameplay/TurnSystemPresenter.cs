@@ -36,7 +36,7 @@ public class TurnSystemPresenter {
         if (m_isDisposed)
             return;
 
-		m_combatManager.TurnChanged += OnTurnChanged;
+		m_combatManager.TurnChanged -= OnTurnChanged;
 
         m_isDisposed = true;
 

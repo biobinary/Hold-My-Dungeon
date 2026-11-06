@@ -46,6 +46,7 @@ public class PlayerInteractionController : MonoBehaviour<
 		m_defaultMode = new DefaultMode(
 			m_gridSystem, 
 			m_selectionController,
+			m_combatManager,
 			m_actionExecutor, 
 			m_previewPresenter
 		);
@@ -73,12 +74,22 @@ public class PlayerInteractionController : MonoBehaviour<
 		if (m_selectionController != null)
 			m_selectionController.OnSelectionChanged += OnUnitSelectionChanged;
 
+		if (m_combatManager != null) {
+			m_combatManager.UnitTurnEnded += OnUnitTurnEnded;
+			m_combatManager.TurnChanged += ResetInteraction;
+			m_combatManager.CombatStarted += ResetInteraction;
+			m_combatManager.CombatEnded += ResetInteraction;
+		}
+
+		if (m_actionExecutor != null)
+			m_actionExecutor.OnBusyChanged += OnBusyChanged;
+
 		if (m_inputHandler != null) {
 			m_inputHandler.OnLeftClick += OnMouseLeftClicked;
 			m_inputHandler.OnRightClick += OnMouseRightClicked;
 		}
 
-		SetMode(m_defaultMode);
+		ResetInteraction();
 
 	}
 
@@ -86,6 +97,16 @@ public class PlayerInteractionController : MonoBehaviour<
 
 		if (m_selectionController != null)
 			m_selectionController.OnSelectionChanged -= OnUnitSelectionChanged;
+
+		if (m_combatManager != null) {
+			m_combatManager.UnitTurnEnded -= OnUnitTurnEnded;
+			m_combatManager.TurnChanged -= ResetInteraction;
+			m_combatManager.CombatStarted -= ResetInteraction;
+			m_combatManager.CombatEnded -= ResetInteraction;
+		}
+
+		if (m_actionExecutor != null)
+			m_actionExecutor.OnBusyChanged -= OnBusyChanged;
 
 		if (m_inputHandler != null) {
 			m_inputHandler.OnLeftClick -= OnMouseLeftClicked;
@@ -98,14 +119,17 @@ public class PlayerInteractionController : MonoBehaviour<
 
 	public void SetActiveAbility(AbilityInstance abilityInstance) {
 		
-		if (!isActiveAndEnabled || m_defaultMode == null)
+		if (!isActiveAndEnabled || m_defaultMode == null ||
+			m_inputHandler == null || !m_inputHandler.IsInputAvailable ||
+			!m_actionExecutor.isActiveAndEnabled || m_actionExecutor.IsExecuting)
 			return;
 
-		if (abilityInstance == null || abilityInstance.Definition == null)
+		if (abilityInstance == null || !abilityInstance.IsReady ||
+			abilityInstance.Definition == null || abilityInstance.Definition.TargetingStrategy == null)
 			return;
 
 		Unit caster = m_selectionController.SelectedUnit;
-		if (caster == null)
+		if (caster == null || caster.UnitFaction != UnitFaction.Player || !m_combatManager.CanAct(caster))
 			return;
 
 		AbilityTargetingMode abilityMode = new(
@@ -123,36 +147,78 @@ public class PlayerInteractionController : MonoBehaviour<
 
 	public void ReturnToDefault() {
 		if (isActiveAndEnabled)
-			SetMode(m_defaultMode);
+			ResetInteraction();
 	}
 
 	private void OnUnitSelectionChanged(Unit previous, Unit current) {
-		if (ActiveAbility != null)
-			ReturnToDefault();
+		ResetInteraction();
+	}
+
+	private void OnUnitTurnEnded(Unit unit) {
+		if (unit == m_selectionController.SelectedUnit)
+			ResetInteraction();
+	}
+
+	private void OnBusyChanged() {
+		if (m_actionExecutor.IsExecuting || !m_actionExecutor.isActiveAndEnabled)
+			ResetInteraction();
+	}
+
+	private void ResetInteraction() {
+		
+		bool canReceiveInput = isActiveAndEnabled &&
+			m_inputHandler != null && 
+			m_inputHandler.IsInputAvailable &&
+			m_actionExecutor != null && 
+			m_actionExecutor.isActiveAndEnabled;
+
+		SetMode(canReceiveInput ? m_defaultMode : null);
+
 	}
 
 	private void OnMouseLeftClicked(WorldTarget target) {
-		m_activeMode?.OnLeftClicked(target);
+		if (isActiveAndEnabled)
+			m_activeMode?.OnLeftClicked(target);
 	}
 
 	private void OnMouseRightClicked() {
-		m_activeMode?.OnRightClicked();
+		if (isActiveAndEnabled)
+			m_activeMode?.OnRightClicked();
 	}
 
 	private void Update() {
+		
 		if (!ValidateInputHandler())
 			return;
 
+		if (!m_inputHandler.IsInputAvailable || !m_actionExecutor.isActiveAndEnabled) {
+			if (m_activeMode != null)
+				ResetInteraction();
+			return;
+		}
+
+		if (m_activeMode == null)
+			ResetInteraction();
+
 		WorldTarget currentHoveredTarget = m_inputHandler.HoveredTarget;
 		m_activeMode?.Tick(currentHoveredTarget);
+	
 	}
 
 	private void SetMode(IInteractionMode nextMode, AbilityInstance activeAbility = null) {
 		
-		if (ReferenceEquals(nextMode, m_activeMode))
-			return;
+		IInteractionMode previousMode = m_activeMode;
+		m_activeMode = null;
+		ActiveAbility = null;
 
-		m_activeMode?.OnExit();
+		try {
+			previousMode?.OnExit();
+		
+		} finally {
+			m_previewPresenter?.ClearPreview();
+			m_inputHandler?.ClearHoveredTarget();
+		
+		}
 		
 		m_activeMode = nextMode;
 		ActiveAbility = activeAbility != null ? activeAbility.Definition : null;

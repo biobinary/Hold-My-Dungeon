@@ -30,8 +30,10 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 			return;
 		}
 
-		if (m_targetLineRenderer != null)
+		if (m_targetLineRenderer != null) {
 			m_targetLineRenderer.enabled = false;
+			m_targetLineRenderer.positionCount = 0;
+		}
 
 		m_validPositions.Clear();
 
@@ -104,11 +106,15 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	}
 
 	public void ClearPreview() {
+		
 		m_validPositions.Clear();
 		m_gridPreviewView?.Clear();
 
-		if (m_targetLineRenderer != null)
+		if (m_targetLineRenderer != null) {
 			m_targetLineRenderer.enabled = false;
+			m_targetLineRenderer.positionCount = 0;
+		}
+
 	}
 
 	private void OnDisable() {

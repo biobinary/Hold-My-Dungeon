@@ -10,6 +10,7 @@ public class AbilityTargetingMode : IInteractionMode {
 	private readonly AbilityInstance m_abilityInstance;
 
 	private IAbilityTargetingSession m_targetingSession;
+	private bool m_isActive;
 
 	public AbilityTargetingMode(
 		Unit caster, 
@@ -30,87 +31,146 @@ public class AbilityTargetingMode : IInteractionMode {
 
 	public void OnEnter() {
 
-		AbilityDefinition definition = m_abilityInstance.Definition;
-		if (definition == null)
+		m_isActive = true;
+		if (!EnsureValidContext())
 			return;
 
-		UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
-		if(abilityAnimator != null)
-			abilityAnimator.PlayPrepare(definition.AnimationData);
-
+		AbilityDefinition definition = m_abilityInstance.Definition;
 		AbilityTargetingStrategy targetingStrategy = definition.TargetingStrategy;
 		
-		if (targetingStrategy != null) {
-			
-			m_targetingSession = targetingStrategy.CreateSession(
-				m_caster,
-				m_actionExecutor,
-				m_combatManager,
-				m_previewPresenter,
-				definition
-			);
+		m_targetingSession = targetingStrategy.CreateSession(
+			m_caster,
+			m_actionExecutor,
+			m_combatManager,
+			m_previewPresenter,
+			definition
+		);
 
-			m_targetingSession.OnComplete += OnTargetingSessionCompleted;
-			m_targetingSession.OnCancel += OnTargetingSessionCanceled;
-
-			m_targetingSession.OnEnter();
-
+		if (m_targetingSession == null) {
+			m_controller.ReturnToDefault();
+			return;
 		}
+
+		m_targetingSession.OnComplete += OnTargetingSessionCompleted;
+		m_targetingSession.OnCancel += OnTargetingSessionCanceled;
+
+		UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
+		if (abilityAnimator != null)
+			abilityAnimator.PlayPrepare(definition.AnimationData);
+
+		m_targetingSession.OnEnter();
 
 	}
 
 	public void OnLeftClicked(WorldTarget target) {
-		m_targetingSession?.Next(target);
+		if (EnsureValidContext())
+			m_targetingSession?.Next(target);
 	}
 
 	public void Tick(WorldTarget target) {
-		m_targetingSession?.Tick(target);
+		if (EnsureValidContext())
+			m_targetingSession?.Tick(target);
 	}
 
 	public void OnRightClicked() {
-		m_targetingSession?.Back();
+		if (EnsureValidContext())
+			m_targetingSession?.Back();
 	}
 
 	public void OnExit() {
 
-		if (m_targetingSession != null) {
-		
-			m_targetingSession.OnComplete -= OnTargetingSessionCompleted;
-			m_targetingSession.OnCancel -= OnTargetingSessionCanceled;
-
-			m_targetingSession.OnExit();
-		
-		}
-
-		AbilityDefinition definition = m_abilityInstance.Definition;
-
-		if (definition == null)
+		if (!m_isActive && m_targetingSession == null)
 			return;
 
-		UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
-		if (abilityAnimator != null)
-			abilityAnimator.CancelPrepare();
+		m_isActive = false;
+		IAbilityTargetingSession session = m_targetingSession;
+		m_targetingSession = null;
+
+		try {
+		
+			if (session != null) {
+				session.OnComplete -= OnTargetingSessionCompleted;
+				session.OnCancel -= OnTargetingSessionCanceled;
+				session.OnExit();
+			}
+		
+		} finally {
+			
+			if (m_caster != null) {
+				UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
+				if (abilityAnimator != null)
+					abilityAnimator.CancelPrepare();
+			}
+		
+		}
 
 	}
 
 	public void OnTargetingSessionCompleted(AbilityTarget abilityTarget) {
 
-		AbilityDefinition definition = m_abilityInstance.Definition;
-		IUnitAction action = definition.CreateAction(
-			m_caster, 
-			abilityTarget
-		);
+		if (!EnsureValidContext() || m_targetingSession == null)
+			return;
 
-		bool accepted = m_actionExecutor.TryExecute(action);
-		if (!accepted)
-			Debug.Log("Cannot execute action.");
+		try {
+		
+			AbilityDefinition definition = m_abilityInstance.Definition;
+			IUnitAction action = definition.CreateAction(
+				m_caster,
+				abilityTarget
+			);
 
-		m_controller.ReturnToDefault();
+			bool accepted = m_actionExecutor.TryExecute(action);
+			if (!accepted)
+				Debug.Log("Cannot execute action.");
+
+		} finally {
+			m_controller.ReturnToDefault();
+		
+		}
 
 	}
 
 	public void OnTargetingSessionCanceled() {
+		if (m_isActive)
+			m_controller.ReturnToDefault();
+	}
+
+	private bool EnsureValidContext() {
+		
+		if (!m_isActive)
+			return false;
+
+		if (CanTarget())
+			return true;
+
 		m_controller.ReturnToDefault();
+		return false;
+	
+	}
+
+	private bool CanTarget() {
+		
+		if (m_caster == null ||
+			!m_caster.isActiveAndEnabled ||
+			m_caster.UnitFaction != UnitFaction.Player ||
+			!m_caster.IsOnGrid)
+			return false;
+
+		if (m_abilityInstance == null ||
+			!m_abilityInstance.IsReady ||
+			m_abilityInstance.Definition?.TargetingStrategy == null)
+			return false;
+
+		if (m_actionExecutor == null ||
+			!m_actionExecutor.isActiveAndEnabled ||
+			m_actionExecutor.IsExecuting)
+			return false;
+
+		GridSystem gridSystem = m_caster.GridSystem;
+		return gridSystem != null &&
+			gridSystem.TryGetGridObject(m_caster.GridPosition, out GridObject cell) &&
+			cell.ContainsUnit(m_caster);
+
 	}
 
 }

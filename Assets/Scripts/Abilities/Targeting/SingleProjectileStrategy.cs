@@ -215,28 +215,35 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 		}
 
 		private bool IsCasterValid() {
+			
+			if (m_caster == null || !m_caster.isActiveAndEnabled)
+				return false;
 
-			bool isCasterValid = (
-				m_caster != null &&
-				m_caster.isActiveAndEnabled
-			);
+			Transform origin = m_caster.ProjectileOrigin;
+			if (origin == null || !origin.gameObject.activeInHierarchy)
+				return false;
 
-			bool isOnValidGrid = (
-				m_caster.IsOnGrid &&
-				m_caster.GridSystem.TryGetGridObject(m_caster.GridPosition, out GridObject cell) &&
-				cell.ContainsUnit(m_caster)
-			);
+			GridSystem gridSystem = m_caster.GridSystem;
 
-			bool canTakeAction = (
-				!m_actionExecutor.IsExecuting &&
-				m_combatManager.CanAct(m_caster)
-			);
+			if (gridSystem == null || !m_caster.IsOnGrid)
+				return false;
 
-			return (
-				isCasterValid && 
-				isOnValidGrid && 
-				canTakeAction
-			);
+			if (!gridSystem.TryGetGridObject(m_caster.GridPosition, out GridObject cell))
+				return false;
+
+			if (cell == null || !cell.ContainsUnit(m_caster))
+				return false;
+
+			if (m_actionExecutor == null ||
+				!m_actionExecutor.isActiveAndEnabled ||
+				m_actionExecutor.IsExecuting)
+				return false;
+
+			if (m_combatManager == null || !m_combatManager.CanAct(m_caster))
+				return false;
+
+			return true;
+
 		}
 
 		private bool IsTargetValid(WorldTarget target) {
