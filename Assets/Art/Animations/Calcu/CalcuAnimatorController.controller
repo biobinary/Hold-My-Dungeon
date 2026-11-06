@@ -86,7 +86,7 @@ BlendTree:
   m_Name: Locomotion
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: -6734315199927337518, guid: 27c4239c55548d74fb143196948d735c, type: 3}
+    m_Motion: {fileID: -203655887218126122, guid: cc4c17dc181fb7f4390acfab834f1d5e, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
