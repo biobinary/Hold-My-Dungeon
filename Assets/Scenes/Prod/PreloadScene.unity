@@ -166,8 +166,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TargetingPreviewPresenter
   m_gridPreviewView: {fileID: 1262866573}
   m_targetLineRenderer: {fileID: 1500000002}
-  m_validTargetColor: {r: 0, g: 1, b: 0, a: 1}
-  m_invalidTargetColor: {r: 1, g: 0, b: 0, a: 1}
+  m_targetLinePointCount: 5
+  m_validTargetColor: {r: 1, g: 0.94556665, b: 0.858, a: 1}
+  m_invalidTargetColor: {r: 1, g: 0.219, b: 0.148, a: 1}
 --- !u!1 &403870220
 GameObject:
   m_ObjectHideFlags: 0
@@ -501,12 +502,30 @@ LineRenderer:
   - {x: 0, y: 0, z: 0}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 0.06
+    widthMultiplier: 0.1
     widthCurve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
         time: 0
+        value: 0.05
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.25
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.75
         value: 1
         inSlope: 0
         outSlope: 0
@@ -516,7 +535,7 @@ LineRenderer:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 1
-        value: 1
+        value: 0.05
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -553,11 +572,11 @@ LineRenderer:
       atime6: 0
       atime7: 0
       m_Mode: 0
-      m_ColorSpace: -1
+      m_ColorSpace: 0
       m_NumColorKeys: 2
       m_NumAlphaKeys: 2
     numCornerVertices: 0
-    numCapVertices: 2
+    numCapVertices: 1
     alignment: 0
     textureMode: 0
     textureScale: {x: 1, y: 1}

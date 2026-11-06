@@ -5,15 +5,14 @@ using Sisus.Init;
 [Service(LoadScene = "PreloadScene")]
 public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
-	// Models / Services
 	private GridSystem m_gridSystem;
 
-	// Views
 	[Header("Views")]
 	[SerializeField] private GridPreviewView m_gridPreviewView;
 	[SerializeField] private LineRenderer m_targetLineRenderer;
 
 	[Header("Target Line")]
+	[SerializeField, Min(3)] private int m_targetLinePointCount = 5;
 	[SerializeField] private Color m_validTargetColor = Color.green;
 	[SerializeField] private Color m_invalidTargetColor = Color.red;
 	
@@ -60,16 +59,34 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 		m_gridPreviewView?.Clear();
 
 		Color color = isValid ? m_validTargetColor : m_invalidTargetColor;
+		int pointCount = Mathf.Max(3, m_targetLinePointCount);
 		
 		m_targetLineRenderer.useWorldSpace = true;
-		m_targetLineRenderer.positionCount = 2;
+		m_targetLineRenderer.positionCount = pointCount;
 		
-		m_targetLineRenderer.SetPosition(0, start);
-		m_targetLineRenderer.SetPosition(1, end);
-		
-		m_targetLineRenderer.startColor = color;
-		m_targetLineRenderer.endColor = color;
-		
+		for (int i = 0; i < pointCount; i++) {
+			float t = (float)i / (pointCount - 1);
+			m_targetLineRenderer.SetPosition(i, Vector3.Lerp(start, end, t));
+		}
+
+		Gradient gradient = new Gradient();
+
+		GradientColorKey[] colorKey = new GradientColorKey[] {
+			new GradientColorKey(color, 0.0f),
+			new GradientColorKey(color, 1.0f)
+		};
+
+		GradientAlphaKey[] alphaKey = new GradientAlphaKey[] {
+			new GradientAlphaKey(0.0f, 0.0f),
+			new GradientAlphaKey(1.0f, 0.25f),
+			new GradientAlphaKey(1.0f, 0.75f),
+			new GradientAlphaKey(0.0f, 1.0f)
+		};
+
+		gradient.SetColorKeys(colorKey);
+		gradient.SetAlphaKeys(alphaKey);
+
+		m_targetLineRenderer.colorGradient = gradient;
 		m_targetLineRenderer.enabled = true;
 
 	}
