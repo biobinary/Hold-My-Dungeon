@@ -4,6 +4,7 @@ using Sisus.Init;
 public class Unit : MonoBehaviour<GridSystem> {
 
 	[Header("Dependencies")]
+	[SerializeField] private UnitMotor m_unitMotor;
 	[SerializeField] private UnitAbilitySet m_unitAbilitySet;
 	[SerializeField] private ActionPoints m_actionPoints;
 
@@ -14,6 +15,7 @@ public class Unit : MonoBehaviour<GridSystem> {
 	[Min(0.01f)][Tooltip("Grid distance covered by one AP. Each move rounds its total AP cost up.")]
 	[SerializeField] private float m_movementDistancePerAP = 1.0f;
 
+	public UnitMotor UnitMotor => m_unitMotor;
 	public UnitAbilitySet UnitAbilitySet => m_unitAbilitySet;
 	public ActionPoints ActionPoints => m_actionPoints;
 

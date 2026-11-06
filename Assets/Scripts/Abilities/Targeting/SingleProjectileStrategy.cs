@@ -116,6 +116,9 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 				return false;
 			}
 
+			if (m_caster.UnitMotor != null)
+				m_caster.UnitMotor.FaceTowards(resolvedTarget.Position);
+
 			bool isValid = IsTargetValid(resolvedTarget);
 			m_previewPresenter?.ShowTargetLine(origin, resolvedTarget.Position, isValid);
 			return isValid;

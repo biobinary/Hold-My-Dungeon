@@ -74,13 +74,13 @@ public sealed class DefaultMode : IInteractionMode {
 			selectedUnit.UnitFaction != UnitFaction.Player)
 			return;
 
-		if (!selectedUnit.TryGetComponent(out UnitMotor motor))
+		if (selectedUnit.UnitMotor == null)
 			return;
 
 		IUnitAction action = new MoveAction(
 			m_gridSystem,
 			selectedUnit,
-			motor,
+			selectedUnit.UnitMotor,
 			target.Position,
 			m_movementQuery
 		);

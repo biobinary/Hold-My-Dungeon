@@ -89,6 +89,17 @@ public class UnitMotor : MonoBehaviour {
 
 	}
 
+	public void FaceTowards(Vector3 worldPosition) {
+	
+		Vector3 direction = Flat(worldPosition - transform.position);
+
+		if (direction.sqrMagnitude <= 0.0001f)
+			return;
+
+		HandleRotation(direction);
+
+	}
+
 	private void HandleRotation(Vector3 lookAtTarget) {
 
 		Vector3 positionToLookAt;

@@ -264,6 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea6f3e58e35d3f649bc83243ff61af90, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Unit
+  m_unitMotor: {fileID: 4970247694880161199}
   m_unitAbilitySet: {fileID: 5447094655941560560}
   m_actionPoints: {fileID: 4086793431874113594}
   m_unitFaction: 0
