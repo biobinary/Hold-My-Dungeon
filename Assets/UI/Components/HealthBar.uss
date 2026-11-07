@@ -64,6 +64,10 @@
     border-radius: 0;
 }
 
+.health-bar.healthbar-red .unity-progress-bar__progress {
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/status/T_bar_critical.png?fileID=21300000&guid=b4df293903a5cfb10f9d65a3dda2b7a2&type=3#T_bar_critical");
+}
+
 .health-bar .unity-progress-bar__title {
     margin: 0;
     color: var(--health-bar-text);
@@ -75,3 +79,5 @@
 .health-bar--hidden {
     display: none;
 }
+
+

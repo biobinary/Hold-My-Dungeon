@@ -56,6 +56,13 @@ public class UnitHealthView {
 
 	}
 
+	public void SetRed(bool isRed) {
+		m_healthBar.EnableInClassList(
+			"healthbar-red",
+			isRed
+		);
+	}
+
 	public void SetVisibility(bool isVisible) {
 		m_healthBar?.EnableInClassList(
 			"health-bar--hidden",
@@ -65,6 +72,7 @@ public class UnitHealthView {
 
 	public void Clear() {
 		BindImmediate(0, 0);
+		SetRed(false);
 		SetVisibility(true);
 	}
 

@@ -120,6 +120,11 @@ public class UnitHealthbar : MonoBehaviour {
 
 		}
 
+		m_view.SetRed(
+			m_boundUnit != null && 
+			m_boundUnit.UnitFaction == UnitFaction.Enemy
+		);
+
 		RefreshVisibility();
 
 	}
