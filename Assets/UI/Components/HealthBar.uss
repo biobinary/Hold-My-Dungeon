@@ -1,6 +1,6 @@
 .health-bar {
     --health-bar-text: rgb(242, 244, 248);
-    flex-grow: 1;
+    flex-grow: 0;
     flex-shrink: 0;
     align-items: stretch;
     width: 100%;
@@ -8,11 +8,25 @@
     height: 24px;
 }
 
+.health-bar.health-bar--world {
+    height: 100%;
+    min-height: 0;
+    flex-grow: 1;
+    margin: 0;
+}
+
 .health-bar .unity-progress-bar__container {
     flex-grow: 1;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
 }
 
 .health-bar .unity-progress-bar__background {
+    flex-grow: 1;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
     margin: 0;
     background-color: rgba(0, 0, 0, 0);
     background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_progress_bg.png?fileID=21300000&guid=09c1606eb99ed6be151fbbf943716e1c&type=3#T_progress_bg");
@@ -30,6 +44,8 @@
 }
 
 .health-bar .unity-progress-bar__progress {
+    position: absolute;
+    height: auto;
     margin: 0;
     left: 0;
     top: 0;
