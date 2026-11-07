@@ -79,7 +79,17 @@ public class ProjectileAction : IUnitAction {
 		if (!TryPrepare())
 			yield break;
 
-		Vector3 targetPosition = m_abilityTarget.Targets[0].Position;
+		WorldTarget target = m_abilityTarget.Targets[0];
+		Vector3 targetPosition = target.Position;
+		float extraTravelDistance = 0f;
+
+		Unit targetUnit = target.Collider.GetComponentInParent<Unit>();
+		if (targetUnit != null) {
+			Bounds hurtboxBounds = target.Collider.bounds;
+			targetPosition = hurtboxBounds.center;
+			extraTravelDistance = hurtboxBounds.extents.magnitude;
+		}
+
 		Projectile projectile = Object.Instantiate(
 			m_projectilePrefab,
 			m_actor.ProjectileOrigin.position,
@@ -92,7 +102,8 @@ public class ProjectileAction : IUnitAction {
 				m_actor, 
 				targetPosition, 
 				m_projectileConfiguration, 
-				m_baseDamage))
+				m_baseDamage,
+				extraTravelDistance))
 				yield break;
 
 			while (projectile != null && !projectile.IsFinished) {

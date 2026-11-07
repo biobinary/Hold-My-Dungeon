@@ -30,7 +30,8 @@ public class Projectile : MonoBehaviour {
 		Unit owner, 
 		Vector3 targetPosition, 
 		ProjectileConfiguration configuration,
-		int damage) {
+		int damage,
+		float extraTravelDistance = 0f) {
 
 		bool isProjectiveAvailable = (
 			!m_isLaunched &&
@@ -63,7 +64,7 @@ public class Projectile : MonoBehaviour {
 		m_projectileConfiguration = configuration;
 		m_owner = owner;
 		m_direction = offset / distance;
-		m_remainingDistance = distance;
+		m_remainingDistance = distance + Mathf.Max(0f, extraTravelDistance);
 		m_elapsedTime = 0f;
 		m_damage = damage;
 		m_isLaunched = true;
