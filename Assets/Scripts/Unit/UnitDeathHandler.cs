@@ -15,14 +15,10 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 	[SerializeField] private List<Collider> m_gameplayColliders = new();
 	[SerializeField] private List<Behaviour> m_gameplayBehaviours = new();
 
-	private readonly Dictionary<Collider, bool> m_colliderStates = new();
-	private readonly Dictionary<Behaviour, bool> m_behaviourStates = new();
-
 	private CombatManager m_combatManager;
-	private UnitHealth m_health;
 
 	private bool m_hasStarted;
-	private bool m_deathHandled;
+	private UnitLifeState m_lastHandledState = UnitLifeState.Normal;
 
 	protected override void Init(CombatManager combatManager) {
 		m_combatManager = combatManager;
@@ -43,11 +39,10 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 			return;
 		}
 
-		m_health = m_unit.UnitHealth;
-		m_health.OnDied += HandleDied;
+		m_unit.OnLifeStateChanged += HandleLifeStateChanged;
 
-		if (m_hasStarted && !m_health.IsAlive)
-			HandleDied();
+		if (m_hasStarted)
+			HandleLifeStateChanged(m_unit.LifeState);
 
 	}
 
@@ -55,53 +50,46 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 		
 		m_hasStarted = true;
 
-		if (m_health != null && !m_health.IsAlive)
-			HandleDied();
+		if (m_unit != null)
+			HandleLifeStateChanged(m_unit.LifeState);
 	
 	}
 
 	private void OnDisable() {
 		
-		if (!ReferenceEquals(m_health, null))
-			m_health.OnDied -= HandleDied;
-
-		m_health = null;
+		if (!ReferenceEquals(m_unit, null))
+			m_unit.OnLifeStateChanged -= HandleLifeStateChanged;
 
 	}
 
-	private void HandleDied() {
+	private void HandleLifeStateChanged(UnitLifeState state) {
 		
-		if (m_deathHandled || m_unit == null)
+		if (m_unit == null || state != m_unit.LifeState ||
+			state == UnitLifeState.Normal || state == m_lastHandledState)
 			return;
 
-		m_deathHandled = true;
-		bool isPlayer = m_unit.UnitFaction == UnitFaction.Player;
+		m_lastHandledState = state;
 
-		// TODO (Last Player): count living Players on this same active grid. When
-		// none remain, convert knockdowns to dead and release their cells. Until
-		// that feature is implemented, every Player at zero HP retains its cell.
-
-		RunCleanup(() => m_unit.SetKnockedDown(isPlayer));
 		RunCleanup(StopMotor);
 		RunCleanup(() => m_unit.UnitAbilityAnimator?.CancelPrepare());
 		RunCleanup(() => m_unit.UnitAbilityAnimator?.InterruptCast());
 		RunCleanup(SuspendConfiguredComponents);
 		RunCleanup(() => m_combatManager.UnregisterParticipant(m_unit));
 
-		if (m_deathAnimator != null) {
-			bool isKnockdown = isPlayer;
-			m_deathAnimator.Play(isKnockdown);
-		}
+		// Cleanup callbacks may have advanced Knockdown to Dead synchronously.
+		if (m_unit.LifeState != state)
+			return;
 
-		if(m_unitHurtbox != null) {
-			bool isDisableHurtbox = !isPlayer;
-			m_unitHurtbox.SetEnabled(!isDisableHurtbox);
-		}
+		bool isKnockdown = state == UnitLifeState.Knockdown;
+		if (m_deathAnimator != null)
+			RunCleanup(() => m_deathAnimator.Play(isKnockdown));
+
+		if (m_unitHurtbox != null)
+			RunCleanup(() => m_unitHurtbox.SetEnabled(isKnockdown));
 
 		// Action cleanup and ticket release remain owned by the action/executor.
-		// TODO (Recover from knnockdown): after safe placement and old-action cleanup, restore the
-		// captured component flags, occupancy and encounter participation explicitly.
-		// Recover from currently changes HP only; it does not clear gameplay suspension.
+		// TODO (Game over): when all Players on the active level are knocked down,
+		// call FinalizeDeath() on them and handle game over in the level flow.
 
 	}
 
@@ -124,9 +112,6 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 			
 				if (collider == null)
 					continue;
-
-				if (!m_colliderStates.ContainsKey(collider))
-					m_colliderStates.Add(collider, collider.enabled);
 
 				collider.enabled = false;
 
@@ -154,9 +139,6 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 			Debug.LogWarning("UnitDeathHandler cannot suspend a core unit component, visual Animator or shared ActionExecutor.", this);
 			return;
 		}
-
-		if (!m_behaviourStates.ContainsKey(behaviour))
-			m_behaviourStates.Add(behaviour, behaviour.enabled);
 
 		behaviour.enabled = false;
 	

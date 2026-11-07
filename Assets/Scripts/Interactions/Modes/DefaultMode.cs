@@ -60,7 +60,7 @@ public sealed class DefaultMode : IInteractionMode {
 
 		if (targetUnit != null) {
 
-			if (!targetUnit.isActiveAndEnabled || !targetUnit.IsAlive || targetUnit.IsKnockdown)
+			if (!targetUnit.isActiveAndEnabled || !targetUnit.IsAlive)
 				return;
 
 			if(targetUnit != selectedUnit) {

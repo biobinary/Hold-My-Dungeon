@@ -12,6 +12,8 @@ public class UnitDeathAnimator : MonoBehaviour {
 
 	public void Play(bool isKnockdown) {
 		int triggerHash = isKnockdown ? m_knockdownParam : m_deathParam;
+		int previousTriggerHash = isKnockdown ? m_deathParam : m_knockdownParam;
+		m_animator.ResetTrigger(previousTriggerHash);
 		m_animator.SetTrigger(triggerHash);
 	}
 

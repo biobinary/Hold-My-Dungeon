@@ -4,14 +4,13 @@ using UnityEngine;
 public class UnitHealth : MonoBehaviour {
 
 	public event Action<int, int> OnChanged;
-	public event Action OnDied;
-	public event Action OnRecovered;
+	public event Action OnHealthDepleted;
 
 	[SerializeField, Min(1)] private int m_maxHealth = 30;
 
 	public int Current { get; private set; }
 	public int Max => Mathf.Max(1, m_maxHealth);
-	public bool IsAlive => Current > 0;
+	public bool HasHealth => Current > 0;
 
 	private void Awake() {
 		Current = Max;
@@ -19,19 +18,17 @@ public class UnitHealth : MonoBehaviour {
 
 	public void TakeDamage(int amount) {
 	
-		if (amount <= 0 || !IsAlive)
+		if (amount <= 0 || !HasHealth)
 			return;
 
 		Current -= Mathf.Min(amount, Current);
-		bool becameDead = Current == 0;
 
 		try {
-			OnChanged?.Invoke(Current, Max);
+			if (!HasHealth)
+				OnHealthDepleted?.Invoke();
 	
 		} finally {
-		
-			if (becameDead)
-				OnDied?.Invoke();
+			OnChanged?.Invoke(Current, Max);
 		
 		}
 	
@@ -39,30 +36,11 @@ public class UnitHealth : MonoBehaviour {
 
 	public void Heal(int amount) {
 		
-		if (amount <= 0 || !IsAlive || Current == Max)
+		if (amount <= 0 || !HasHealth || Current == Max)
 			return;
 
 		Current += Mathf.Min(amount, Max - Current);
 		OnChanged?.Invoke(Current, Max);
-
-	}
-
-	public bool RecoverFromKnockdown(int amount) {
-
-		if (amount <= 0 || IsAlive)
-			return false;
-
-		Current = Mathf.Min(amount, Max);
-
-		try {
-			OnChanged?.Invoke(Current, Max);
-
-		} finally {
-			OnRecovered?.Invoke();
-
-		}
-
-		return true;
 
 	}
 

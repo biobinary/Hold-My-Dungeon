@@ -1,7 +1,16 @@
+using System;
 using UnityEngine;
 using Sisus.Init;
 
+public enum UnitLifeState {
+	Normal,
+	Knockdown,
+	Dead
+}
+
 public class Unit : MonoBehaviour<GridSystem> {
+
+	public event Action<UnitLifeState> OnLifeStateChanged;
 
 	[Header("Dependencies")]
 	[SerializeField] private UnitMotor m_unitMotor;
@@ -23,8 +32,10 @@ public class Unit : MonoBehaviour<GridSystem> {
 	public UnitAbilityAnimator UnitAbilityAnimator => m_unitAbilityAnimator;
 	public UnitHealth UnitHealth => m_unitHealth;
 
-	public bool IsAlive => m_unitHealth != null && m_unitHealth.IsAlive;
-	public bool IsKnockdown { get; private set; }
+	public UnitLifeState LifeState { get; private set; } = UnitLifeState.Normal;
+	public bool IsAlive => m_unitHealth != null && LifeState != UnitLifeState.Dead;
+	public bool IsKnockdown => LifeState == UnitLifeState.Knockdown;
+	
 	public UnitFaction UnitFaction => m_unitFaction;
 	public Transform ProjectileOrigin => m_projectileOrigin;
 	public float MovementDistancePerAP => Mathf.Max(0.01f, m_movementDistancePerAP);
@@ -43,12 +54,27 @@ public class Unit : MonoBehaviour<GridSystem> {
 		m_gridSystem = gridSystem;
 	}
 
+	protected override void OnAwake() {
+		if (m_unitHealth != null)
+			m_unitHealth.OnHealthDepleted += HandleHealthDepleted;
+	}
+
 	private void Start() {
+		
+		if (m_unitHealth != null && !m_unitHealth.HasHealth)
+			HandleHealthDepleted();
+
 		TryRegisterGridPosition();
+
 	}
 
 	private void OnDisable() {
 		ReleaseGridPosition();
+	}
+
+	private void OnDestroy() {
+		if (!ReferenceEquals(m_unitHealth, null))
+			m_unitHealth.OnHealthDepleted -= HandleHealthDepleted;
 	}
 
 	private void Update() {
@@ -100,15 +126,43 @@ public class Unit : MonoBehaviour<GridSystem> {
 	
 	}
 
-	public void SetKnockedDown(bool isKnockedDown) {
-
-		if(!isKnockedDown) {
-			ReleaseGridPosition();
+	private void HandleHealthDepleted() {
+		
+		if (m_unitHealth == null || m_unitHealth.HasHealth || LifeState == UnitLifeState.Dead)
 			return;
+
+		SetLifeState(m_unitFaction == UnitFaction.Player ? 
+			UnitLifeState.Knockdown : UnitLifeState.Dead
+		);
+	
+	}
+
+	public bool FinalizeDeath() {
+		
+		if (m_unitHealth == null || m_unitHealth.HasHealth || LifeState == UnitLifeState.Dead)
+			return false;
+
+		SetLifeState(UnitLifeState.Dead);
+		return true;
+
+	}
+
+	private void SetLifeState(UnitLifeState state) {
+		
+		if (LifeState == state || LifeState == UnitLifeState.Dead)
+			return;
+
+		LifeState = state;
+
+		try {
+			if (state == UnitLifeState.Dead)
+				ReleaseGridPosition();
+
+		} finally {
+			OnLifeStateChanged?.Invoke(state);
+		
 		}
 
-		IsKnockdown = true;
-	
 	}
 
 	private void ReleaseGridPosition() {
