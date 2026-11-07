@@ -11,6 +11,9 @@ public class PlayerInteractionController : MonoBehaviour<
 	TargetingPreviewPresenter> {
 
 	public event Action<AbilityDefinition> OnActiveAbilityChanged;
+	public event Action<int> OnExpectedActionPointChanged;
+
+	public int ExpectedActionPointCost { get; private set; } = 0;
 
 	public AbilityDefinition ActiveAbility { get; private set; }
 
@@ -60,7 +63,11 @@ public class PlayerInteractionController : MonoBehaviour<
 		if (m_inputHandler != null)
 			return true;
 
-		Debug.LogError("PlayerInteractionController requires a PlayerInteractionInputHandler reference.", this);
+		Debug.LogError(
+			"PlayerInteractionController requires a PlayerInteractionInputHandler reference.", 
+			this
+		);
+		
 		enabled = false;
 		return false;
 
@@ -150,6 +157,47 @@ public class PlayerInteractionController : MonoBehaviour<
 			ResetInteraction();
 	}
 
+	private void SetExpectedActionPointCost(int cost) {
+
+		cost = Mathf.Max(0, cost);
+
+		if (ExpectedActionPointCost == cost)
+			return;
+
+		ExpectedActionPointCost = cost;
+		OnExpectedActionPointChanged?.Invoke(cost);
+	
+	}
+
+	private void RefreshExpectedActionPointCost() {
+
+		if (!isActiveAndEnabled) {
+			SetExpectedActionPointCost(0);
+			return;
+		}
+
+		if (m_inputHandler == null || !m_inputHandler.IsInputAvailable) {
+			SetExpectedActionPointCost(0);
+			return;
+		}
+
+		if (m_combatManager == null || !m_combatManager.IsInCombat) {
+			SetExpectedActionPointCost(0);
+			return;
+		}
+
+		if (m_actionExecutor == null ||
+			!m_actionExecutor.isActiveAndEnabled ||
+			m_actionExecutor.IsExecuting) {
+			SetExpectedActionPointCost(0);
+			return;
+		}
+
+		int cost = m_activeMode?.ExpectedActionPointCost ?? 0;
+		SetExpectedActionPointCost(cost);
+
+	}
+
 	private void OnUnitSelectionChanged(Unit previous, Unit current) {
 		ResetInteraction();
 	}
@@ -201,31 +249,37 @@ public class PlayerInteractionController : MonoBehaviour<
 			ResetInteraction();
 
 		WorldTarget currentHoveredTarget = m_inputHandler.HoveredTarget;
+		
 		m_activeMode?.Tick(currentHoveredTarget);
+		RefreshExpectedActionPointCost();
 	
 	}
 
-	private void SetMode(IInteractionMode nextMode, AbilityInstance activeAbility = null) {
-		
+	private void SetMode( 
+		IInteractionMode nextMode, AbilityInstance activeAbility = null) {
+
 		IInteractionMode previousMode = m_activeMode;
+
 		m_activeMode = null;
 		ActiveAbility = null;
+		SetExpectedActionPointCost(0);
 
 		try {
 			previousMode?.OnExit();
-		
+
 		} finally {
 			m_previewPresenter?.ClearPreview();
 			m_inputHandler?.ClearHoveredTarget();
-		
 		}
-		
-		m_activeMode = nextMode;
-		ActiveAbility = activeAbility != null ? activeAbility.Definition : null;
-		
-		m_activeMode?.OnEnter();
-		OnActiveAbilityChanged?.Invoke(ActiveAbility);
 
+		m_activeMode = nextMode;
+		ActiveAbility = activeAbility?.Definition;
+
+		m_activeMode?.OnEnter();
+
+		RefreshExpectedActionPointCost();
+		OnActiveAbilityChanged?.Invoke(ActiveAbility);
+	
 	}
 
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ public sealed class DefaultMode : IInteractionMode {
 	private readonly MovementQuery m_movementQuery;
 	
 	private readonly List<Vector2Int> m_reachableCells = new();
+
+	public int ExpectedActionPointCost { get; private set; }
 
 	public DefaultMode(
 		GridSystem gridSystem,
@@ -29,10 +32,13 @@ public sealed class DefaultMode : IInteractionMode {
 	}
 
 	public void OnEnter() {
+		ExpectedActionPointCost = 0;
 		RefreshPreview();
 	}
 
 	public void Tick(WorldTarget target) {
+
+		ExpectedActionPointCost = GetExpectedMovementCost(target);
 
 		RefreshPreview();
 
@@ -94,12 +100,37 @@ public sealed class DefaultMode : IInteractionMode {
 
 	}
 
-	public void OnRightClicked() {
-		; // Inspect Something
-	}
+	public void OnRightClicked() {  }
 
 	public void OnExit() {
+		ExpectedActionPointCost = 0;
 		ClearPreview();
+	}
+
+	private int GetExpectedMovementCost(WorldTarget target) {
+
+		Unit unit = m_selectionController.SelectedUnit;
+
+		if (!target.HasHit || target.Object == null)
+			return 0;
+
+		if (!CanMove(unit) || unit.ActionPoints == null)
+			return 0;
+
+		Unit hoveredUnit = target.Object.GetComponentInParent<Unit>();
+
+		if (hoveredUnit != null && 
+			(!hoveredUnit.isActiveAndEnabled || !hoveredUnit.IsAlive || hoveredUnit != unit))
+			return 0;
+
+		if (!m_gridSystem.TryGetGridPosition(target.Position, out Vector2Int destination))
+			return 0;
+
+		if (m_movementQuery.ValidateDestination(unit, destination) != MovementQueryResult.Valid)
+			return 0;
+
+		return m_movementQuery.GetAPCost(unit, destination);
+
 	}
 
 	private bool CanMove(Unit unit) {

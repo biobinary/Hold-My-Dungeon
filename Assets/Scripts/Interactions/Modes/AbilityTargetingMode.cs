@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class AbilityTargetingMode : IInteractionMode {
@@ -11,6 +12,9 @@ public class AbilityTargetingMode : IInteractionMode {
 
 	private IAbilityTargetingSession m_targetingSession;
 	private bool m_isActive;
+
+	public int ExpectedActionPointCost =>
+		m_isActive ? (m_abilityInstance?.Definition?.APCost ?? 0) : 0;
 
 	public AbilityTargetingMode(
 		Unit caster, 

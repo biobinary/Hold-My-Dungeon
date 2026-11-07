@@ -15,10 +15,13 @@ public class GameplayUIController : MonoBehaviour<
 	private ActionExecutor m_actionExecutor;
 	private CombatManager m_combatManager;
 
+	[SerializeField] private VisualTreeAsset m_actionPointIndicatorTemplate;
+
 	private VisualElement m_root;
 
 	private AbilityHotbarPresenter m_abilityHotbarPresenter;
 	private TurnSystemPresenter m_turnSystemPresenter;
+	private PlayerInfoPresenter m_playerInfoPresenter;
 
 	protected override void Init(
 		UnitSelectionController selectionController,
@@ -80,7 +83,11 @@ public class GameplayUIController : MonoBehaviour<
 			prevButton == null ||
 			endTurnButton == null) {
 			
-			Debug.LogError("Ability hotbar requires AbilityBar, NextButton, PreviousButton and EndTurnButton.", this);
+			Debug.LogError(
+				"Ability hotbar missing one or more components", 
+				this
+			);
+			
 			return;
 
 		}
@@ -115,8 +122,14 @@ public class GameplayUIController : MonoBehaviour<
 		);
 
 		if (turnStatusPanel == null) {
-			Debug.LogError("Ability hotbar requires AbilityBar, NextButton, PreviousButton and EndTurnButton.", this);
+			
+			Debug.LogError(
+				"Turn System Indicator missing one or more components", 
+				this
+			);
+			
 			return;
+
 		}
 
 		TurnSystemView turnSystemView = new TurnSystemView(
@@ -126,6 +139,39 @@ public class GameplayUIController : MonoBehaviour<
 		m_turnSystemPresenter = new TurnSystemPresenter(
 			m_combatManager,
 			turnSystemView
+		);
+
+	}
+
+	private void InitializePlayerInfo(VisualElement root) {
+
+		if (root == null || m_selectionController == null || m_interactionController == null)
+			return;
+
+		VisualElement container = root.Q<VisualElement>(
+			"ActionPointsContainer"
+		);
+
+		if (container == null || m_actionPointIndicatorTemplate == null) {
+			
+			Debug.LogError(
+				"Player Info Panel missing one or more components",
+				this
+			);
+
+			return;
+
+		}
+
+		ActionPointIndicatorsView APIndicatorView = new(
+			m_actionPointIndicatorTemplate,
+			container
+		);
+
+		m_playerInfoPresenter = new PlayerInfoPresenter(
+			m_selectionController,
+			m_interactionController,
+			APIndicatorView
 		);
 
 	}
@@ -140,6 +186,9 @@ public class GameplayUIController : MonoBehaviour<
 
 		m_turnSystemPresenter?.Dispose();
 		m_turnSystemPresenter = null;
+
+		m_playerInfoPresenter?.Dispose();
+		m_playerInfoPresenter = null;
 
 	}
 
@@ -165,6 +214,7 @@ public class GameplayUIController : MonoBehaviour<
 		if (isActiveAndEnabled) {
 			InitializeAbilityHotbar(root);
 			InitializeTurnSystem(root);
+			InitializePlayerInfo(root);
 		}
 
 	}

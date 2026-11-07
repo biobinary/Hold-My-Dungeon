@@ -210,8 +210,10 @@ public class AbilityHotbarPresenter : IDisposable {
 	}
 
 	private void OnUnitTurnEnded(Unit unit) {
+		
 		if (unit == m_currentUnit)
 			Refresh();
+
 	}
 
 	private void OnSlotClicked(AbilityInstance abilityInstance) {

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Read-only movement queries. Never start movement or spend resources here.
 public sealed class MovementQuery {
 
 	public GridSystem GridSystem { get; }
@@ -37,7 +36,6 @@ public sealed class MovementQuery {
 		if (!unit.ActionPoints.CanSpend(apCost))
 			return MovementQueryResult.OutOfRange;
 
-		// TODO (Turns): reject units that cannot act once turn ownership exists.
 		// TODO (Traversal): add shared terrain/clearance queries when map rules exist.
 
 		return MovementQueryResult.Valid;
