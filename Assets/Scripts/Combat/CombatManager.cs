@@ -192,6 +192,11 @@ public sealed class CombatManager {
 		ActiveFaction = UnitFaction.None;
 		Round = 0;
 		
+		foreach (Unit unit in m_turnRegistry.GetUnits(UnitFaction.Player)) {
+			if (unit != null && unit.ActionPoints != null)
+				unit.ActionPoints.Refill();
+		}
+
 		m_activeUnits.Clear();
 		m_turnRegistry.Clear();
 		CombatEnded?.Invoke();

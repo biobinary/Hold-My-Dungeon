@@ -30,6 +30,16 @@ public sealed class CombatTurnRegistry {
 
 	}
 
+	public IEnumerable<Unit> GetUnits(UnitFaction faction) {
+
+		if (!m_units.TryGetValue(faction, out HashSet<Unit> units))
+			yield break;
+
+		foreach (Unit unit in units)
+			yield return unit;
+
+	}
+
 	public bool Contains(Unit unit) {
 		return unit != null && IsEligible(unit, unit.UnitFaction) &&
 			m_units.TryGetValue(unit.UnitFaction, out var units) && units.Contains(unit);
