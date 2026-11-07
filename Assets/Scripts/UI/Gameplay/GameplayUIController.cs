@@ -152,7 +152,11 @@ public class GameplayUIController : MonoBehaviour<
 			"ActionPointsContainer"
 		);
 
-		if (container == null || m_actionPointIndicatorTemplate == null) {
+		ProgressBar healthBar = root.Q<ProgressBar>(
+			"HealthBar"
+		);
+
+		if (container == null || m_actionPointIndicatorTemplate == null || healthBar == null) {
 			
 			Debug.LogError(
 				"Player Info Panel missing one or more components",
@@ -168,10 +172,13 @@ public class GameplayUIController : MonoBehaviour<
 			container
 		);
 
+		PlayerUnitHealthView playerUnitHealthView = new(healthBar);
+
 		m_playerInfoPresenter = new PlayerInfoPresenter(
 			m_selectionController,
 			m_interactionController,
-			APIndicatorView
+			APIndicatorView,
+			playerUnitHealthView
 		);
 
 	}
