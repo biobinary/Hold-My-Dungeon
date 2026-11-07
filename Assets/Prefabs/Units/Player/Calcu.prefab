@@ -270,7 +270,6 @@ MonoBehaviour:
   m_actionPoints: {fileID: 4086793431874113594}
   m_unitAbilityAnimator: {fileID: 1865806376254609902}
   m_unitHealth: {fileID: 1949519425905946321}
-  m_unitHurtbox: {fileID: 5734320124229556519}
   m_unitFaction: 0
   m_projectileOrigin: {fileID: 239342451156433751}
   m_movementDistancePerAP: 1
@@ -365,6 +364,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitDeathHandler
   m_unit: {fileID: 865650142890294005}
+  m_unitHurtbox: {fileID: 5734320124229556519}
+  m_deathAnimator: {fileID: 6369962338003568245}
   m_gameplayColliders:
   - {fileID: 7073619100729087974}
   m_gameplayBehaviours: []
@@ -604,6 +605,9 @@ PrefabInstance:
       addedObject: {fileID: 1865806376254609902}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 27c4239c55548d74fb143196948d735c, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 6369962338003568245}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 27c4239c55548d74fb143196948d735c, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 5734320124229556519}
     - targetCorrespondingSourceObject: {fileID: -893919212700222433, guid: 27c4239c55548d74fb143196948d735c, type: 3}
       insertIndex: -1
@@ -737,6 +741,19 @@ MonoBehaviour:
   m_animator: {fileID: 6891445744061178391}
   m_locomotionState: Base Layer.Locomotion
   m_transitionDuration: 0.1
+--- !u!114 &6369962338003568245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 146552927029912279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d8bf7b102b29d44bfb6b7f049a9056, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitDeathAnimator
+  m_animator: {fileID: 6891445744061178391}
 --- !u!114 &5734320124229556519
 MonoBehaviour:
   m_ObjectHideFlags: 0

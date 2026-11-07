@@ -9,7 +9,6 @@ public class Unit : MonoBehaviour<GridSystem> {
 	[SerializeField] private ActionPoints m_actionPoints;
 	[SerializeField] private UnitAbilityAnimator m_unitAbilityAnimator;
 	[SerializeField] private UnitHealth m_unitHealth;
-	[SerializeField] private UnitHurtbox m_unitHurtbox;
 
 	[Header("Unit Settings")]
 	[SerializeField] private UnitFaction m_unitFaction;
@@ -101,11 +100,10 @@ public class Unit : MonoBehaviour<GridSystem> {
 	
 	}
 
-	public void SetSuspendGameplay() {
+	public void SetKnockedDown(bool isKnockedDown) {
 
-		if (UnitFaction != UnitFaction.Player) {
+		if(!isKnockedDown) {
 			ReleaseGridPosition();
-			m_unitHurtbox.SetEnabled(false);
 			return;
 		}
 

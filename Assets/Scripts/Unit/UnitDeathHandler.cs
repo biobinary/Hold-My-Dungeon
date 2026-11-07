@@ -8,6 +8,8 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 
 	[Header("Dependencies")]
 	[SerializeField] private Unit m_unit;
+	[SerializeField] private UnitHurtbox m_unitHurtbox;
+	[SerializeField] private UnitDeathAnimator m_deathAnimator;
 
 	[Header("Gameplay Components To Suspend")]
 	[SerializeField] private List<Collider> m_gameplayColliders = new();
@@ -73,21 +75,30 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 			return;
 
 		m_deathHandled = true;
+		bool isPlayer = m_unit.UnitFaction == UnitFaction.Player;
 
 		// TODO (Last Player): count living Players on this same active grid. When
 		// none remain, convert knockdowns to dead and release their cells. Until
 		// that feature is implemented, every Player at zero HP retains its cell.
 
-		RunCleanup(() => m_unit.SetSuspendGameplay());
+		RunCleanup(() => m_unit.SetKnockedDown(isPlayer));
 		RunCleanup(StopMotor);
 		RunCleanup(() => m_unit.UnitAbilityAnimator?.CancelPrepare());
 		RunCleanup(() => m_unit.UnitAbilityAnimator?.InterruptCast());
 		RunCleanup(SuspendConfiguredComponents);
 		RunCleanup(() => m_combatManager.UnregisterParticipant(m_unit));
 
-		// Keep the root, Unit, UnitHealth, this handler and visual Animator active.
+		if (m_deathAnimator != null) {
+			bool isKnockdown = isPlayer;
+			m_deathAnimator.Play(isKnockdown);
+		}
+
+		if(m_unitHurtbox != null) {
+			bool isDisableHurtbox = !isPlayer;
+			m_unitHurtbox.SetEnabled(!isDisableHurtbox);
+		}
+
 		// Action cleanup and ticket release remain owned by the action/executor.
-		// TODO (Animation): separate death/knockdown presentation from this cleanup.
 		// TODO (Recover from knnockdown): after safe placement and old-action cleanup, restore the
 		// captured component flags, occupancy and encounter participation explicitly.
 		// Recover from currently changes HP only; it does not clear gameplay suspension.
