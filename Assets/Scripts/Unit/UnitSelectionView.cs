@@ -5,6 +5,7 @@ public class UnitSelectionView : MonoBehaviour {
 	
 	[Header("References")]
 	[SerializeField] private GameObject m_indicator;
+	[SerializeField] private UnitHealthbar m_healthbar;
 
 	[Header("Pop Animation")]
 	[SerializeField] private float m_startScale = 0.2f;
@@ -47,6 +48,9 @@ public class UnitSelectionView : MonoBehaviour {
 		m_visual.localPosition = m_originalPosition;
 
 		m_indicator.SetActive(selected);
+		
+		if(m_healthbar != null)
+			m_healthbar.SetActive(!selected);
 
 		if (!selected)
 			return;

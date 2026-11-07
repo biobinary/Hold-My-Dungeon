@@ -71,3 +71,7 @@
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
+
+.health-bar--hidden {
+    display: none;
+}

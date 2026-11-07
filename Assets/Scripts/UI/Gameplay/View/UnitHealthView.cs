@@ -56,8 +56,21 @@ public class UnitHealthView {
 
 	}
 
+	public void SetVisibility(bool isVisible) {
+		m_healthBar?.EnableInClassList(
+			"health-bar--hidden",
+			!isVisible
+		);
+	}
+
 	public void Clear() {
 		BindImmediate(0, 0);
+		SetVisibility(true);
+	}
+
+	public void Dispose() {
+		m_progressTween?.Kill();
+		m_progressTween = null;
 	}
 
 }
