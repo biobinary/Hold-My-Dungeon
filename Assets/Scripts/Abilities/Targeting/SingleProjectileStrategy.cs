@@ -259,7 +259,8 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 			GridSystem gridSystem = m_caster.GridSystem;
 			Vector2Int targetPosition;
 
-			if (target.Object.TryGetComponent(out Unit targetUnit)) {
+			Unit targetUnit = target.Object.GetComponentInParent<Unit>();
+			if (targetUnit != null) {
 
 				if (targetUnit == m_caster)
 					return false;

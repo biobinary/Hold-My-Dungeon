@@ -234,7 +234,7 @@ MonoBehaviour:
   m_maxDistance: 1000
   m_worldLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 119
 --- !u!1 &542787876
 GameObject:
   m_ObjectHideFlags: 0

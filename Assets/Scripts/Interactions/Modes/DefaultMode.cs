@@ -56,16 +56,17 @@ public sealed class DefaultMode : IInteractionMode {
 			return;
 
 		Unit selectedUnit = m_selectionController.SelectedUnit;
+		Unit targetUnit = target.Object.GetComponentInParent<Unit>();
 
-		if (target.Object.TryGetComponent(out Unit unit)) {
+		if (targetUnit != null) {
 
-			if (!unit.isActiveAndEnabled || !unit.IsAlive || unit.IsKnockdown)
+			if (!targetUnit.isActiveAndEnabled || !targetUnit.IsAlive || targetUnit.IsKnockdown)
 				return;
 
-			if(unit != selectedUnit) {
+			if(targetUnit != selectedUnit) {
 
-				if (unit.UnitFaction == UnitFaction.Player)
-					m_selectionController.Select(unit);
+				if (targetUnit.UnitFaction == UnitFaction.Player)
+					m_selectionController.Select(targetUnit);
 
 				RefreshPreview();
 				return;

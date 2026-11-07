@@ -190,7 +190,9 @@ public class Projectile : MonoBehaviour {
 			//	Destroy(impact, m_impactVFXLifetime);
 			//}
 
-			if (hit.collider.TryGetComponent(out Unit target)) {
+			Unit targetUnit = hit.collider.GetComponentInParent<Unit>();
+			
+			if (targetUnit != null) {
 
 				bool isSourceValid = (
 					source != null &&
@@ -201,11 +203,11 @@ public class Projectile : MonoBehaviour {
 				);
 
 				bool isTargetValid = (
-					target.isActiveAndEnabled &
-					target.IsAlive &&
-					!target.IsKnockdown &&
-					target != source &&
-					target.UnitFaction != UnitFaction.None
+					targetUnit.isActiveAndEnabled &
+					targetUnit.IsAlive &&
+					!targetUnit.IsKnockdown &&
+					targetUnit != source &&
+					targetUnit.UnitFaction != UnitFaction.None
 				);
 
 				bool canDamage = (
@@ -214,7 +216,7 @@ public class Projectile : MonoBehaviour {
 				);
 
 				if (canDamage)
-					target.UnitHealth.TakeDamage(m_damage);
+					targetUnit.UnitHealth.TakeDamage(m_damage);
 
 			}
 		

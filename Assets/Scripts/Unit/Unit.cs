@@ -9,6 +9,7 @@ public class Unit : MonoBehaviour<GridSystem> {
 	[SerializeField] private ActionPoints m_actionPoints;
 	[SerializeField] private UnitAbilityAnimator m_unitAbilityAnimator;
 	[SerializeField] private UnitHealth m_unitHealth;
+	[SerializeField] private UnitHurtbox m_unitHurtbox;
 
 	[Header("Unit Settings")]
 	[SerializeField] private UnitFaction m_unitFaction;
@@ -104,6 +105,7 @@ public class Unit : MonoBehaviour<GridSystem> {
 
 		if (UnitFaction != UnitFaction.Player) {
 			ReleaseGridPosition();
+			m_unitHurtbox.SetEnabled(false);
 			return;
 		}
 

@@ -64,7 +64,8 @@ public class ProjectileAction : IUnitAction {
 			(m_projectileConfiguration.CollisionLayers.value & (1 << collider.gameObject.layer)) == 0)
 			return false;
 
-		if (collider.TryGetComponent(out Unit targetUnit) &&
+		Unit targetUnit = collider.GetComponentInParent<Unit>();
+		if (targetUnit != null && 
 			(!targetUnit.isActiveAndEnabled || !targetUnit.IsAlive || targetUnit.IsKnockdown))
 			return false;
 
