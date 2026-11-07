@@ -5,7 +5,7 @@ public sealed class PlayerInfoPresenter : IDisposable {
 	private readonly UnitSelectionController m_selectionController;
 	private readonly PlayerInteractionController m_interactionController;
 	private readonly ActionPointIndicatorsView m_APIndicatorsView;
-	private readonly PlayerUnitHealthView m_unitHealthView;
+	private readonly UnitHealthView m_unitHealthView;
 
 	private ActionPoints m_actionPoints;
 	private UnitHealth m_health;
@@ -17,7 +17,7 @@ public sealed class PlayerInfoPresenter : IDisposable {
 		UnitSelectionController unitSelectionController,
 		PlayerInteractionController interactionController,
 		ActionPointIndicatorsView actionPointIndicatorsView,
-		PlayerUnitHealthView unitHealthView) {
+		UnitHealthView unitHealthView) {
 
 		if (unitSelectionController == null)
 			throw new ArgumentNullException(
@@ -68,7 +68,7 @@ public sealed class PlayerInfoPresenter : IDisposable {
 			m_health.OnChanged += OnHealthChanged;
 
 		RefreshActionPoints();
-		RefreshHealth();
+		RefreshHealth(true);
 
 	}
 
@@ -77,7 +77,7 @@ public sealed class PlayerInfoPresenter : IDisposable {
 	}
 
 	private void OnHealthChanged(int current, int max) {
-		RefreshHealth();
+		RefreshHealth(false);
 	}
 
 	private void OnExpectedActionPointChanged(int cost) {
@@ -108,7 +108,7 @@ public sealed class PlayerInfoPresenter : IDisposable {
 
 	}
 
-	private void RefreshHealth() {
+	private void RefreshHealth(bool immediateBinding) {
 
 		if (m_isDisposed)
 			return;
@@ -118,10 +118,21 @@ public sealed class PlayerInfoPresenter : IDisposable {
 			return;
 		}
 
-		m_unitHealthView.Bind(
-			m_health.Current,
-			m_health.Max
-		);
+		if (immediateBinding) {
+		
+			m_unitHealthView.BindImmediate(
+				m_health.Current,
+				m_health.Max
+			);
+		
+		} else {
+
+			m_unitHealthView.Bind(
+				m_health.Current,
+				m_health.Max
+			);
+
+		}
 
 	}
 

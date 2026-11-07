@@ -172,7 +172,7 @@ public class GameplayUIController : MonoBehaviour<
 			container
 		);
 
-		PlayerUnitHealthView playerUnitHealthView = new(healthBar);
+		UnitHealthView playerUnitHealthView = new(healthBar);
 
 		m_playerInfoPresenter = new PlayerInfoPresenter(
 			m_selectionController,
