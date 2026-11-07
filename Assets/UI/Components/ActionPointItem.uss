@@ -1,0 +1,28 @@
+.action-point-item-instance {
+    flex-shrink: 0;
+}
+
+.action-point-item {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 8px;
+}
+
+.action-point-indicator,
+.action-point-item--available .action-point-indicator {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_radio_on_green.png");
+}
+
+.action-point-item--needed .action-point-indicator {
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_radio_on.png");
+}
+
+.action-point-item--used .action-point-indicator {
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_radio_off.png");
+}

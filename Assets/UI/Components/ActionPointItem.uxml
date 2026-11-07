@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="ActionPointItem.uss"/>
+    <ui:VisualElement name="ActionPointItem" picking-mode="Ignore" class="action-point-item">
+        <ui:VisualElement name="ActionPointIndicator" picking-mode="Ignore" class="action-point-indicator"/>
+    </ui:VisualElement>
+</ui:UXML>
