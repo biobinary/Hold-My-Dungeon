@@ -6,7 +6,7 @@ public class UnitHealthbar : MonoBehaviour {
 	[Header("Dependencies")]
 	[SerializeField] private Unit m_unit;
 	[SerializeField] private PanelRenderer m_panelRenderer;
-	[SerializeField] private SmoothLookAtCamera m_smoothLookAtCamera;
+	[SerializeField] private LookAtCamera m_smoothLookAtCamera;
 
 	private UnitHealthView m_view;
 	private Unit m_boundUnit;

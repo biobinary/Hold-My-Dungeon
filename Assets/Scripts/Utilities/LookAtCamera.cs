@@ -1,20 +1,19 @@
 using UnityEngine;
 
-public class SmoothLookAtCamera : MonoBehaviour {
+public class LookAtCamera : MonoBehaviour {
 	
 	[Header("Visual Reference")]
 	[SerializeField] private GameObject m_visual;
 
-	[Header("Visual Settings")]
-	[SerializeField] private float m_smoothSpeed = 5.0f;
-
 	private Camera m_mainCamera;
 
 	private void Start() {
+		
 		m_mainCamera = Camera.main;
 
 		if (m_visual == null)
 			m_visual = gameObject;
+	
 	}
 
 	private void LateUpdate() {
@@ -34,22 +33,10 @@ public class SmoothLookAtCamera : MonoBehaviour {
 			Vector3.up
 		);
 
-		Vector3 currentEuler = m_visual.transform.eulerAngles;
 		Vector3 targetEuler = targetRotation.eulerAngles;
 
-		float t = Mathf.Clamp01(m_smoothSpeed * Time.deltaTime);
-
-		float x = Mathf.LerpAngle(
-			currentEuler.x,
-			targetEuler.x,
-			t
-		);
-
-		float y = Mathf.LerpAngle(
-			currentEuler.y,
-			targetEuler.y,
-			t
-		);
+		float x = targetEuler.x;
+		float y = targetEuler.y;
 
 		m_visual.transform.rotation = Quaternion.Euler(x, y, 0f);
 
