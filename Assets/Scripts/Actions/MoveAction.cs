@@ -13,35 +13,19 @@ public class MoveAction : IUnitAction {
 	private readonly Unit m_actor;
 	private readonly UnitMotor m_motor;
 	private readonly Vector3 m_destination;
-	private readonly MovementQuery m_movementQuery;
-	private readonly MovementPlanner m_movementPlanner;
+
 	private MovementPlan m_preparedPlan;
 
 	public MoveAction(
-		GridSystem gridSystem,
-		Unit actor,
-		UnitMotor motor,
-		Vector3 destination)
-		: this(gridSystem, actor, motor, destination, new MovementQuery(gridSystem)) {
-	}
-
-	public MoveAction(
-		GridSystem gridSystem,
-		Unit actor,
-		UnitMotor motor,
-		Vector3 destination,
-		MovementQuery movementQuery) {
+		GridSystem gridSystem, 
+		Unit actor, 
+		UnitMotor motor, 
+		Vector3 destination) {
 
 		m_gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
 		m_actor = actor;
 		m_motor = motor;
 		m_destination = destination;
-		m_movementQuery = movementQuery ?? throw new ArgumentNullException(nameof(movementQuery));
-		
-		if (!ReferenceEquals(m_movementQuery.GridSystem, m_gridSystem))
-			throw new ArgumentException("MovementQuery must use the action's GridSystem.", nameof(movementQuery));
-
-		m_movementPlanner = new MovementPlanner(m_movementQuery);
 
 	}
 
@@ -53,7 +37,7 @@ public class MoveAction : IUnitAction {
 		if (!m_actor.IsAlive || m_actor.IsKnockdown)
 			return false;
 
-		if (m_motor == null || !m_motor.isActiveAndEnabled)
+		if (m_motor == null || !m_motor.isActiveAndEnabled || m_motor.Controller == null)
 			return false;
 
 		return true;
@@ -70,7 +54,16 @@ public class MoveAction : IUnitAction {
 		if (!m_gridSystem.TryGetGridPosition(m_destination, out Vector2Int destination))
 			return false;
 
-		return m_movementPlanner.TryCreatePlan(m_actor, destination, out m_preparedPlan, out _);
+		UnitMotor motor = m_actor.UnitMotor;
+		MovementPlanner planner = m_gridSystem.Planner;
+		
+		return planner.TryCreatePathPlan(
+			m_actor, 
+			motor.Controller, 
+			destination, 
+			out m_preparedPlan, 
+			out TraversalQueryResult result
+		);
 
 	}
 
@@ -87,8 +80,7 @@ public class MoveAction : IUnitAction {
 		IEnumerator arrival = null;
 		try {
 
-			// TODO (Motor): follow all waypoints once the planner can produce actual routes.
-			m_motor.Move(plan.DestinationPosition);
+			m_motor.Move(plan.Waypoints);
 			arrival = m_motor.WaitUntilArrived();
 
 			while (IsUnitMotorValid() && arrival.MoveNext())

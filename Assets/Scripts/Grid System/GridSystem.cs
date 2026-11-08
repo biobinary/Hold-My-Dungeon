@@ -5,10 +5,32 @@ using Sisus.Init;
 [Service]
 public sealed class GridSystem {
 
-    private GridMap m_activeGridMap = null;
+	private readonly TraversalQuery m_query = null;
+	private readonly MovementPlanner m_planner = null;
+	private readonly GridPathfinder m_pathfinder = null;
+	private GridMap m_activeGridMap = null;
+
     public GridMap GridMap => m_activeGridMap;
+	public MovementPlanner Planner => m_planner;
+	public TraversalQuery Query => m_query;
 
 	public bool HasActiveGrid => m_activeGridMap != null && m_activeGridMap.IsInitialized;
+
+	private readonly LayerMask m_obstacleMask;
+
+	public GridSystem() {
+
+		m_obstacleMask = LayerMask.GetMask(
+			"Default",
+			"Unit_Motor",
+			"Obstacles"
+		);
+
+		m_query = new TraversalQuery(this, m_obstacleMask);
+		m_pathfinder = new GridPathfinder(m_query);
+		m_planner = new MovementPlanner(m_query, m_pathfinder);
+
+	}
 
     public GridMap RegisterNewGridMap(Transform owner, GridMapDefinition gridMapData) {
 

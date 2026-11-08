@@ -9,7 +9,6 @@ public sealed class DefaultMode : IInteractionMode {
 	private readonly CombatManager m_combatManager;
 	private readonly ActionExecutor m_actionExecutor;
 	private readonly TargetingPreviewPresenter m_targetingPreviewPresenter;
-	private readonly MovementQuery m_movementQuery;
 	
 	private readonly List<Vector2Int> m_reachableCells = new();
 
@@ -27,7 +26,6 @@ public sealed class DefaultMode : IInteractionMode {
 		m_combatManager = combatManager;
 		m_actionExecutor = actionExecutor;
 		m_targetingPreviewPresenter = previewPresenter;
-		m_movementQuery = new MovementQuery(gridSystem);
 	
 	}
 
@@ -88,8 +86,7 @@ public sealed class DefaultMode : IInteractionMode {
 			m_gridSystem,
 			selectedUnit,
 			selectedUnit.UnitMotor,
-			target.Position,
-			m_movementQuery
+			target.Position
 		);
 
 		bool accepted = m_actionExecutor.TryExecute( action );
@@ -108,29 +105,8 @@ public sealed class DefaultMode : IInteractionMode {
 	}
 
 	private int GetExpectedMovementCost(WorldTarget target) {
-
-		Unit unit = m_selectionController.SelectedUnit;
-
-		if (!target.HasHit || target.Object == null)
-			return 0;
-
-		if (!CanMove(unit) || unit.ActionPoints == null)
-			return 0;
-
-		Unit hoveredUnit = target.Object.GetComponentInParent<Unit>();
-
-		if (hoveredUnit != null && 
-			(!hoveredUnit.isActiveAndEnabled || !hoveredUnit.IsAlive || hoveredUnit != unit))
-			return 0;
-
-		if (!m_gridSystem.TryGetGridPosition(target.Position, out Vector2Int destination))
-			return 0;
-
-		if (m_movementQuery.ValidateDestination(unit, destination) != MovementQueryResult.Valid)
-			return 0;
-
-		return m_movementQuery.GetAPCost(unit, destination);
-
+		// TO DO
+		return 0;
 	}
 
 	private bool CanMove(Unit unit) {
@@ -161,8 +137,9 @@ public sealed class DefaultMode : IInteractionMode {
 			return;
 		}
 
-		m_movementQuery.GetReachableCells(selectedUnit, m_reachableCells);
-		m_targetingPreviewPresenter.ShowGridHighlight(m_reachableCells);
+		// TO DO
+		// - Add Preview
+		//m_targetingPreviewPresenter.ShowGridHighlight(m_reachableCells);
 
 	}
 

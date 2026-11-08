@@ -1,4 +1,4 @@
-public enum MovementQueryResult {
+public enum TraversalQueryResult {
     Valid,
     InvalidUnit,
     GridUnavailable,
@@ -6,5 +6,8 @@ public enum MovementQueryResult {
     OutsideGrid,
     SameGridObject,
     Occupied,
-    OutOfRange
+    OutOfRange,
+    Blocked,
+    NoPath,
+    UnsupportedConfiguration
 }

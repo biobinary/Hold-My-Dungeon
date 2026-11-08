@@ -1,6 +1,7 @@
+
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class UnitMotor : MonoBehaviour {
 
@@ -8,18 +9,35 @@ public class UnitMotor : MonoBehaviour {
 	[SerializeField] private CharacterController m_characterController;
 
 	[Header("Movement Settings")]
-	[SerializeField] private float m_maxSpeed = 10.0f;
-	[SerializeField] private float m_acceleration = 4.0f;
-	[SerializeField] private float m_deceleration = 6.0f;
-	[SerializeField] private float m_stoppingDistance = 0.5f;
-	[SerializeField] private float m_rotationSpeed = 5.0f;
+	[SerializeField] private float m_maxSpeed = 6.0f;
+	[SerializeField] private float m_acceleration = 12.0f;
+	[SerializeField] private float m_deceleration = 16.0f;
+	[SerializeField] private float m_rotationSpeed = 7.0f;
+
+	[Header("Path Following")]
+	[SerializeField] private float m_waypointRadius = 0.2f;
+	[SerializeField] private float m_stoppingDistance = 0.08f;
+	[SerializeField] private float m_cornerSlowdownAngle = 90.0f;
+
+	[Header("Targeting")]
+	[SerializeField] private float m_targetingRotationSpeed = 5.0f;
+	[SerializeField] private float m_rotationTolerance = 0.5f;
 
 	public float MaxSpeed => m_maxSpeed;
 	public float CurrentSpeed => m_currentSpeed;
+	public CharacterController Controller => m_characterController;
 
-	private Vector3 m_destination;
-	private float m_currentSpeed = 0.0f;
-	private bool m_hasArrived = true;
+	public bool IsFollowingPath => m_waypointIndex < m_paths.Count;
+
+	private readonly List<Vector3> m_paths = new();
+
+	private int m_waypointIndex;
+	private float m_currentSpeed;
+
+	private Vector3 m_segmentStart;
+
+	private Quaternion m_targetRotation;
+	private bool m_hasTargetRotation;
 
 	private void Awake() {
 		ValidateController();
@@ -34,115 +52,255 @@ public class UnitMotor : MonoBehaviour {
 		if (m_characterController != null)
 			return true;
 
-		Debug.LogError("UnitMotor requires a CharacterController reference.", this);
-		m_currentSpeed = 0.0f;
+		Debug.LogError(
+			"UnitMotor requires a CharacterController reference.",
+			this
+		);
+
 		enabled = false;
 		return false;
-
 	}
 
 	private void Update() {
 
-		if (!ValidateController())
-			return;
+		UpdateWaypoint();
 
-		if (m_hasArrived) {
-			m_currentSpeed = 0.0f;
-			m_hasArrived = true;
+		if (!IsFollowingPath) {
+			UpdateTargetRotation();
 			m_characterController.SimpleMove(Vector3.zero);
 			return;
 		}
 
-		Vector3 direction = Flat(m_destination - m_characterController.transform.position);
-		float distance = direction.magnitude;
-
-		float remainingDistance = Mathf.Max(
-			0.0f, distance - m_stoppingDistance
+		Vector3 offset = Flat(
+			m_paths[m_waypointIndex] - transform.position
 		);
 
-		if(remainingDistance <= 0.001f) {
-			m_currentSpeed = 0.0f;
-			m_hasArrived = true;
-			m_characterController.SimpleMove(Vector3.zero);
+		float distance = offset.magnitude;
+
+		if (distance <= 0.0001f)
 			return;
-		}
+
+		Vector3 direction = offset / distance;
+
+		float desiredSpeed = CalculateDesiredSpeed(distance);
+
+		UpdateSpeed(desiredSpeed);
+		UpdateMovementRotation(direction);
+
+		float deltaTime = Time.deltaTime;
+		if (deltaTime <= 0f)
+			return;
+
+		float step = Mathf.Min(
+			m_currentSpeed * deltaTime,
+			distance
+		);
+
+		Vector3 velocity = direction * (step / deltaTime);
+
+		m_characterController.SimpleMove(velocity);
+
+		UpdateWaypoint();
+	}
+
+	private float CalculateDesiredSpeed(float distance) {
+
+		bool isLast = m_waypointIndex == m_paths.Count - 1;
+
+		float radius = isLast
+			? m_stoppingDistance
+			: m_waypointRadius;
+
+		float brakingDistance = Mathf.Max(
+			0f,
+			distance - radius
+		);
+
+		float cornerSpeed = CalculateCornerSpeed();
 
 		float brakingSpeed = Mathf.Sqrt(
-			2.0f * m_deceleration * remainingDistance
+			cornerSpeed * cornerSpeed +
+			2f * m_deceleration * brakingDistance
 		);
 
-		float desiredSpeed = Mathf.Min(
-			m_maxSpeed, 
-			brakingSpeed
+		return Mathf.Min(m_maxSpeed, brakingSpeed);
+	}
+
+	private float CalculateCornerSpeed() {
+
+		if (m_waypointIndex >= m_paths.Count - 1)
+			return 0f;
+
+		Vector3 currentWaypoint = m_paths[m_waypointIndex];
+		Vector3 nextWaypoint = m_paths[m_waypointIndex + 1];
+
+		Vector3 incoming = Flat(
+			currentWaypoint - m_segmentStart
 		);
 
-		float rate = desiredSpeed > m_currentSpeed ? 
-			m_acceleration : m_deceleration;
+		Vector3 outgoing = Flat(
+			nextWaypoint - currentWaypoint
+		);
+
+		if (incoming.sqrMagnitude < 0.0001f ||
+			outgoing.sqrMagnitude < 0.0001f)
+			return 0f;
+
+		float angle = Vector3.Angle(incoming, outgoing);
+
+		float factor = 1f - Mathf.Clamp01(
+			angle / Mathf.Max(1f, m_cornerSlowdownAngle)
+		);
+
+		return m_maxSpeed * factor;
+
+	}
+
+	private void UpdateSpeed(float desiredSpeed) {
+
+		float rate = desiredSpeed > m_currentSpeed
+			? m_acceleration
+			: m_deceleration;
 
 		m_currentSpeed = Mathf.MoveTowards(
-			m_currentSpeed, desiredSpeed, rate * Time.deltaTime
+			m_currentSpeed,
+			desiredSpeed,
+			rate * Time.deltaTime
+		);
+	}
+
+	private void UpdateMovementRotation(Vector3 direction) {
+
+		if (direction.sqrMagnitude < 0.0001f)
+			return;
+
+		Quaternion targetRotation = Quaternion.LookRotation(
+			direction,
+			Vector3.up
 		);
 
-		float speed = Mathf.Min(
-			m_currentSpeed, 
-			remainingDistance / Mathf.Max(Time.deltaTime, 0.0001f)
+		SmoothRotate(targetRotation, m_rotationSpeed);
+	}
+
+	private void UpdateTargetRotation() {
+
+		if (!m_hasTargetRotation)
+			return;
+
+		SmoothRotate(
+			m_targetRotation,
+			m_targetingRotationSpeed
 		);
 
-		m_characterController.SimpleMove(direction.normalized * speed);
-		HandleRotation(direction.normalized);
+		if (Quaternion.Angle(
+			transform.rotation,
+			m_targetRotation
+		) <= m_rotationTolerance) {
 
+			transform.rotation = m_targetRotation;
+			m_hasTargetRotation = false;
+		}
+	}
+
+	private void SmoothRotate(
+		Quaternion targetRotation,
+		float speed
+	) {
+
+		float t = 1f - Mathf.Exp(
+			-speed * Time.deltaTime
+		);
+
+		transform.rotation = Quaternion.Slerp(
+			transform.rotation,
+			targetRotation,
+			t
+		);
 	}
 
 	public void FaceTowards(Vector3 worldPosition) {
-	
-		Vector3 direction = Flat(worldPosition - transform.position);
 
-		if (direction.sqrMagnitude <= 0.0001f)
+		if (IsFollowingPath)
 			return;
 
-		HandleRotation(direction);
+		Vector3 direction = Flat(
+			worldPosition - transform.position
+		);
 
-	}
-
-	private void HandleRotation(Vector3 lookAtTarget) {
-
-		Vector3 positionToLookAt;
-
-		positionToLookAt.x = lookAtTarget.x;
-		positionToLookAt.y = 0.0f;
-		positionToLookAt.z = lookAtTarget.z;
-
-		Quaternion currentRotation = transform.rotation;
-		Quaternion targetRotation = Quaternion.LookRotation(positionToLookAt);
-
-		transform.rotation = Quaternion.Slerp(currentRotation, targetRotation, m_rotationSpeed * Time.deltaTime);
-
-	}
-
-	private Vector3 Flat(Vector3 point) {
-		return Vector3.ProjectOnPlane(point, Vector3.up);
-	}
-
-	public void Move(Vector3 destination) {
-		if (!ValidateController())
+		if (direction.sqrMagnitude < 0.0001f)
 			return;
 
-		m_destination = destination;
-		m_hasArrived = false;
+		m_targetRotation = Quaternion.LookRotation(
+			direction,
+			Vector3.up
+		);
+
+		m_hasTargetRotation = true;
+
+	}
+
+	private void UpdateWaypoint() {
+
+		while (IsFollowingPath) {
+
+			Vector3 offset = Flat(
+				m_paths[m_waypointIndex] - transform.position
+			);
+
+			bool isLast = m_waypointIndex == m_paths.Count - 1;
+
+			float radius = isLast
+				? m_stoppingDistance
+				: m_waypointRadius;
+
+			if (offset.sqrMagnitude > radius * radius)
+				break;
+
+			m_segmentStart = m_paths[m_waypointIndex];
+			m_waypointIndex++;
+
+			if (!IsFollowingPath) {
+				Stop();
+				break;
+			}
+		}
+	}
+
+	private Vector3 Flat(Vector3 vector) {
+		return Vector3.ProjectOnPlane(vector, Vector3.up);
+	}
+
+	public void Move(IReadOnlyList<Vector3> newPath) {
+
+		Stop();
+
+		if (!ValidateController() || newPath == null)
+			return;
+
+		m_segmentStart = transform.position;
+
+		for (int i = 0; i < newPath.Count; i++)
+			m_paths.Add(newPath[i]);
+
+		UpdateWaypoint();
+
 	}
 
 	public IEnumerator WaitUntilArrived() {
-		
-		while(isActiveAndEnabled && !m_hasArrived)
-			yield return null;
 
-		yield break;
+		while (isActiveAndEnabled && IsFollowingPath)
+			yield return null;
 
 	}
 
 	public void Stop() {
-		m_currentSpeed = 0.0f;
-		m_hasArrived = true;
+
+		m_paths.Clear();
+		m_waypointIndex = 0;
+		m_currentSpeed = 0f;
+
+		m_hasTargetRotation = false;
+
 	}
 
 }

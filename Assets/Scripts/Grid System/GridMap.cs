@@ -6,7 +6,7 @@ public sealed class GridMap {
 	public int Width => m_width;
 	public int Height => m_height;
 	public int CellSize => m_cellSize;
-	
+
 	public bool IsInitialized => m_isInitialized && m_owner != null;
 
 	private readonly Transform m_owner;
@@ -154,16 +154,18 @@ public sealed class GridMap {
 	}
 
 	public Vector2Int WorldToGrid(Vector3 worldPosition) {
-		
-		Vector3 local = m_owner.InverseTransformPoint(
-			worldPosition
-		);
+		Vector2 coordinates = WorldToGridCoordinates(worldPosition);
 
 		return new Vector2Int(
-			Mathf.FloorToInt(local.x / m_cellSize),
-			Mathf.FloorToInt(local.z / m_cellSize)
+			Mathf.FloorToInt(coordinates.x),
+			Mathf.FloorToInt(coordinates.y)
 		);
 
+	}
+
+	public Vector2 WorldToGridCoordinates(Vector3 worldPosition) {
+		Vector3 local = m_owner.InverseTransformPoint(worldPosition);
+		return new Vector2(local.x / m_cellSize, local.z / m_cellSize);
 	}
 
 	public bool TryGetGridObject(Vector2Int position, out GridObject gridObject) {

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1834719311437945790}
   - component: {fileID: 4560316894768910793}
   - component: {fileID: 8685454234436292101}
-  - component: {fileID: 3469211592609868411}
+  - component: {fileID: 5584134901371625493}
   m_Layer: 0
   m_Name: Unit Overhead Healthbar
   m_TagString: Untagged
@@ -106,8 +106,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealthbarPresenter
   m_unit: {fileID: 865650142890294005}
   m_panelRenderer: {fileID: 4560316894768910793}
-  m_smoothLookAtCamera: {fileID: 3469211592609868411}
---- !u!114 &3469211592609868411
+  m_smoothLookAtCamera: {fileID: 5584134901371625493}
+--- !u!114 &5584134901371625493
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -116,11 +116,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 3983303560266112683}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 80ed0de8f694b304cbefba9daf041991, type: 3}
+  m_Script: {fileID: 11500000, guid: b0e36affa3de0f049adfcff1c8313b8b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SmoothLookAtCamera
+  m_EditorClassIdentifier: Assembly-CSharp::LookAtCamera
   m_visual: {fileID: 3983303560266112683}
-  m_smoothSpeed: 10
 --- !u!1 &5811131115282070617
 GameObject:
   m_ObjectHideFlags: 0
@@ -496,11 +495,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitMotor
   m_characterController: {fileID: 7073619100729087974}
-  m_maxSpeed: 8
-  m_acceleration: 6
-  m_deceleration: 6
-  m_stoppingDistance: 0.5
-  m_rotationSpeed: 5
+  m_maxSpeed: 6
+  m_acceleration: 12
+  m_deceleration: 16
+  m_rotationSpeed: 8
+  m_waypointRadius: 0.2
+  m_stoppingDistance: 0.08
+  m_cornerSlowdownAngle: 90
+  m_targetingRotationSpeed: 5
+  m_rotationTolerance: 0.5
 --- !u!114 &7725866355294041608
 MonoBehaviour:
   m_ObjectHideFlags: 0

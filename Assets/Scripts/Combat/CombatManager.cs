@@ -203,7 +203,4 @@ public sealed class CombatManager {
 	
 	}
 
-	// TODO (Movement/UI): preparation should validate space independently of AP.
-	// ActionExecutor owns payment; previews/targeting should also check CanAct.
-
 }
