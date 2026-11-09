@@ -111,15 +111,26 @@ public sealed class MovementPlanner {
 		}
 
 		List<Vector3> waypoints = SimplifyPath(actor, body, m_traversalQuery, rawWaypoints);
+		float gridDistance = 0.0f;
 		float worldDistance = 0.0f;
+		
 		for (int i = 1; i < waypoints.Count; i++) {
-			Vector3 offset = waypoints[i] - waypoints[i - 1];
-			offset.y = 0.0f;
-			worldDistance += offset.magnitude;
-		}
+			
+			Vector2Int a = map.WorldToGrid(waypoints[i]);
+			Vector2Int b = map.WorldToGrid(waypoints[i - 1]);
+			Vector2Int gridOffset = a - b;
+			gridDistance += gridOffset.magnitude;
 
-		float gridDistance = worldDistance / map.CellSize;
-		double apCost = Math.Ceiling((double)gridDistance / actor.MovementDistancePerAP);
+			Vector3 worldOffset = waypoints[i] - waypoints[i - 1];
+			worldOffset.y = 0.0f;
+			worldDistance += worldOffset.magnitude;
+
+		}
+		
+		double apCost = Math.Ceiling(
+			(double)gridDistance / actor.MovementDistancePerAP
+		);
+		
 		if (double.IsNaN(apCost) || double.IsInfinity(apCost) || apCost > int.MaxValue) {
 			validationResult = TraversalQueryResult.UnsupportedConfiguration;
 			return false;
@@ -130,7 +141,6 @@ public sealed class MovementPlanner {
 			return false;
 		}
 
-		// Cost is a quote only: route planning neither checks nor spends the actor's AP.
 		plan = new MovementPlan(
 			actor, 
 			map, 

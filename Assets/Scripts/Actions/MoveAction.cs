@@ -19,12 +19,11 @@ public class MoveAction : IUnitAction {
 	public MoveAction(
 		GridSystem gridSystem, 
 		Unit actor, 
-		UnitMotor motor, 
 		Vector3 destination) {
-
+		
 		m_gridSystem = gridSystem ?? throw new ArgumentNullException(nameof(gridSystem));
 		m_actor = actor;
-		m_motor = motor;
+		m_motor = actor.UnitMotor;
 		m_destination = destination;
 
 	}

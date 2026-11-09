@@ -13,6 +13,7 @@ public sealed class GridSystem {
     public GridMap GridMap => m_activeGridMap;
 	public MovementPlanner Planner => m_planner;
 	public TraversalQuery Query => m_query;
+	public long OccupancyRevision { get; private set; }
 
 	public bool HasActiveGrid => m_activeGridMap != null && m_activeGridMap.IsInitialized;
 
@@ -76,7 +77,11 @@ public sealed class GridSystem {
 		if (gridObject == null)
 			return false;
 
-		return gridObject.AddUnit(unit);
+		if (!gridObject.AddUnit(unit))
+			return false;
+
+		OccupancyRevision++;
+		return true;
 
 	}
 
@@ -88,7 +93,11 @@ public sealed class GridSystem {
 		if (gridObject == null)
 			return false;
 
-		return gridObject.RemoveUnit(unit);
+		if (!gridObject.RemoveUnit(unit))
+			return false;
+
+		OccupancyRevision++;
+		return true;
 
 	}
 
@@ -108,8 +117,10 @@ public sealed class GridSystem {
 		if (!source.RemoveUnit(unit))
 			return false;
 
-		if (destination.AddUnit(unit))
+		if (destination.AddUnit(unit)) {
+			OccupancyRevision++;
 			return true;
+		}
 
 		source.AddUnit(unit);
 		return false;
