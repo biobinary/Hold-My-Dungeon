@@ -1,11 +1,10 @@
 using UnityEngine;
 using DG.Tweening;
 
-public class UnitSelectionView : MonoBehaviour {
+public class UnitSelectionMarker : MonoBehaviour {
 	
 	[Header("References")]
 	[SerializeField] private GameObject m_indicator;
-	[SerializeField] private UnitHealthbar m_healthbar;
 
 	[Header("Pop Animation")]
 	[SerializeField] private float m_startScale = 0.2f;
@@ -24,42 +23,30 @@ public class UnitSelectionView : MonoBehaviour {
 	private Sequence m_popSequence;
 	private Tween m_floatTween;
 
-	private void Awake() {
-		
+	public GameObject Indicator => m_indicator;
+
+	public bool Initialize() {
+
+		if (m_visual != null)
+			return true;
+
 		if (m_indicator == null)
-			return;
+			return false;
 
 		m_visual = m_indicator.transform;
 		m_originalScale = m_visual.localScale;
 		m_originalPosition = m_visual.localPosition;
+		return true;
 
-		SetVisual(false);
-	
 	}
 
-	public void SetVisual(bool selected) {
-		
-		if (m_visual == null)
-			return;
-
+	public void ResetAnimation() {
 		KillAnimations();
-
 		m_visual.localScale = m_originalScale;
 		m_visual.localPosition = m_originalPosition;
-
-		m_indicator.SetActive(selected);
-		
-		if(m_healthbar != null)
-			m_healthbar.SetActive(!selected);
-
-		if (!selected)
-			return;
-
-		PlayShowAnimation();
-	
 	}
 
-	private void PlayShowAnimation() {
+	public void PlayShowAnimation() {
 		
 		m_visual.localScale = m_originalScale * m_startScale;
 

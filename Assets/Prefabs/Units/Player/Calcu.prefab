@@ -240,9 +240,9 @@ MonoBehaviour:
     m_Bits: 55
   m_overheadObjects:
   - m_gameObject: {fileID: 7918039730081658880}
-    m_offset: {x: 0, y: 0, z: 0}
+    m_offset: {x: 0, y: 0.7, z: 0}
   - m_gameObject: {fileID: 3983303560266112683}
-    m_offset: {x: 0, y: 0, z: 0}
+    m_offset: {x: 0, y: 0.15, z: 0}
   m_groundObjects:
   - m_gameObject: {fileID: 8512294916156202137}
     m_offset: {x: 0, y: 0, z: 0}
@@ -255,6 +255,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1330145751542816090}
+  - component: {fileID: 5298438762664377437}
   m_Layer: 0
   m_Name: Unit Selected Marker
   m_TagString: Untagged
@@ -278,6 +279,25 @@ Transform:
   - {fileID: 4530771096287862905}
   m_Father: {fileID: 1888874621636094521}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5298438762664377437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7918039730081658880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d7cfa5db86f4fd89ee69eb72eb65541, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitSelectionMarker
+  m_indicator: {fileID: 3867282432753941187}
+  m_startScale: 0.2
+  m_popScale: 1.15
+  m_popDuration: 0.2
+  m_settleDuration: 0.15
+  m_floatHeight: 0.15
+  m_floatDuration: 0.8
 --- !u!1 &8512294916156202137
 GameObject:
   m_ObjectHideFlags: 0
@@ -516,14 +536,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 160bbae2880a81d47bf0d9fa051c5863, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitSelectionView
-  m_indicator: {fileID: 7918039730081658880}
+  m_marker: {fileID: 5298438762664377437}
   m_healthbar: {fileID: 8685454234436292101}
-  m_startScale: 0.2
-  m_popScale: 1.15
-  m_popDuration: 0.2
-  m_settleDuration: 0.15
-  m_floatHeight: 0.15
-  m_floatDuration: 0.8
 --- !u!114 &1949519425905946321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2110,6 +2124,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1a844eb8fc54494f9372456dbc5ae88, type: 3}
+--- !u!1 &3867282432753941187 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a1a844eb8fc54494f9372456dbc5ae88, type: 3}
+  m_PrefabInstance: {fileID: 4137173306671695762}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4530771096287862905 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a1a844eb8fc54494f9372456dbc5ae88, type: 3}
