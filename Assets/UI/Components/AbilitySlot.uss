@@ -11,10 +11,20 @@
     flex-basis: 0;
     width: 86px;
     min-width: 86px;
+    max-width: 86px;
     height: 86px;
+    min-height: 86px;
+    max-height: 86px;
     margin: 2px;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
     background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_slot.png?fileID=21300000&guid=0d8506b435d8b0e8271e45bde5d3b58a&type=3#T_slot");
+    -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: rgb(255, 255, 255);
+    -unity-slice-scale: 3px;
     opacity: 1;
     border-width: 0;
     border-color: rgb(255, 255, 255);
@@ -24,17 +34,7 @@
     -unity-text-align: middle-center;
     align-items: center;
     justify-content: center;
-    max-width: 86px;
-    max-height: 86px;
-    min-height: 86px;
-    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_slot.png?fileID=21300000&guid=0d8506b435d8b0e8271e45bde5d3b58a&type=3#T_slot");
-    -unity-background-scale-mode: stretch-to-fill;
-    padding-left: 8px;
-    padding-right: 8px;
     display: flex;
-    -unity-slice-scale: 3px;
-    padding-top: 8px;
-    padding-bottom: 8px;
 }
 
 .ability-slot.ability-slot--selected {
@@ -54,4 +54,24 @@
     align-items: stretch;
     -unity-background-scale-mode: stretch-to-fill;
     -unity-slice-scale: 1px;
+}
+
+.ability-cooldown-overlay {
+    flex-grow: 0;
+    position: absolute;
+    width: 86%;
+    height: 86%;
+    padding-left: 0;
+    background-color: rgba(140, 115, 90, 0.502);
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_examine.png?fileID=21300000&guid=24ef2a7888853fc7bfef81365eb5769e&type=3#T_examine");
+    visibility: visible;
+    display: flex;
+}
+
+.ability-cooldown-timer {
+    position: absolute;
+    width: 86%;
+    height: 86%;
+    color: rgb(212, 206, 192);
+    background-color: rgba(0, 0, 0, 0);
 }
