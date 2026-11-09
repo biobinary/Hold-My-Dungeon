@@ -12,6 +12,20 @@ public class UnitAbilitySet : MonoBehaviour {
 	private readonly List<AbilityInstance> m_abilities = new();
 	public IReadOnlyList<AbilityInstance> Abilities => m_abilities.ToList();
 
+	public bool Contains(AbilityInstance ability) {
+		return ability != null && m_abilities.Contains(ability);
+	}
+
+	public void TickCooldowns() {
+		foreach (AbilityInstance ability in m_abilities.ToArray())
+			ability?.TickCooldown();
+	}
+
+	public void ResetCooldowns() {
+		foreach (AbilityInstance ability in m_abilities.ToArray())
+			ability?.ResetCooldown();
+	}
+
 	private void Awake() {
 
 		foreach (AbilityDefinition ability in m_startingAbilities) {

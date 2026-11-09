@@ -1,5 +1,4 @@
 using Sisus.Init;
-using System;
 using System.Collections;
 using UnityEngine;
 
@@ -23,6 +22,33 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 	}
 
 	public bool TryExecute(IUnitAction action) {
+		return TryExecute(action, null);
+	}
+
+	public bool TryExecuteAbility(
+		Unit caster, 
+		AbilityInstance ability, 
+		AbilityTarget target) {
+
+		if (caster == null || caster.UnitAbilitySet == null)
+			return false;
+
+		if (!caster.UnitAbilitySet.Contains(ability) || !ability.IsReady || ability.Definition == null)
+			return false;
+
+		if (target.Caster != caster)
+			return false;
+
+		IUnitAction action = ability.Definition.CreateAction(caster, target);
+		
+		if (action == null || action.Actor != caster)
+			return false;
+
+		return TryExecute(action, ability);
+
+	}
+
+	private bool TryExecute(IUnitAction action, AbilityInstance ability) {
 		
 		if(!isActiveAndEnabled || m_combatManager == null) 
 			return false;
@@ -44,17 +70,27 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 		m_actor = actor;
 		m_isExecuting = true;
 		m_isChangingState = true;
+		
 		bool started = false;
+		bool cooldownStarted = false;
 		
 		try {
 		
 			OnBusyChanged?.Invoke();
+
+			if (ability != null && (!actor.UnitAbilitySet.Contains(ability) || !ability.IsReady))
+				return false;
 			
 			if (!action.TryPrepare())
 				return false;
 
 			if (usesAP && (actor.ActionPoints == null || !actor.ActionPoints.TrySpend(action.APCost)))
 				return false;
+
+			if (usesAP && ability != null && ability.Definition.Cooldown > 0) {
+				cooldownStarted = true;
+				ability.StartCooldown(ability.Definition.Cooldown);
+			}
 
 			Coroutine coroutine = StartCoroutine(ExecuteRoutine(action, m_actionTicket));
 			if (m_isExecuting)
@@ -75,8 +111,15 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 		} finally {
 			
 			try {
-				if (!started)
+				
+				if (!started) {
+				
+					if (cooldownStarted)
+						ability.ResetCooldown();
+				
 					CompleteExecution(m_actionTicket);
+				
+				}
 			
 			} finally {
 				m_isChangingState = false;

@@ -17,6 +17,7 @@ MonoBehaviour:
   m_abilityStrategy: {fileID: 11400000, guid: 79fbfc7561914c7fa8ecc91d62769444, type: 2}
   m_APCost: 1
   m_range: 10
+  m_cooldown: 1
   m_animationData:
     prepareState: Magic_Prepare
     castState: Magic_Attack_Projectile
@@ -26,4 +27,5 @@ MonoBehaviour:
     MaxLifetime: 5
     CollisionLayers:
       serializedVersion: 2
-      m_Bits: 4294967295
+      m_Bits: 119
+  m_baseDamage: 10

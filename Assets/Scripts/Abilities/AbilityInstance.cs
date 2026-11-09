@@ -8,6 +8,7 @@ public sealed class AbilityInstance {
     
     public int CooldownRemaining { get; private set; }
     public bool IsReady => CooldownRemaining <= 0;
+    private bool m_startedThisTurn;
 
     public AbilityInstance(AbilityDefinition definition) { 
         Definition = definition;
@@ -22,6 +23,7 @@ public sealed class AbilityInstance {
             return;
 
         CooldownRemaining = turns;
+        m_startedThisTurn = true;
         OnCooldownChanged?.Invoke();
     
     }
@@ -31,9 +33,26 @@ public sealed class AbilityInstance {
         if (CooldownRemaining <= 0)
             return;
 
+        if (m_startedThisTurn) {
+            m_startedThisTurn = false;
+            return;
+        }
+
         CooldownRemaining--;
         OnCooldownChanged?.Invoke();
     
+    }
+
+    public void ResetCooldown() {
+
+        m_startedThisTurn = false;
+
+        if (CooldownRemaining == 0)
+            return;
+
+        CooldownRemaining = 0;
+        OnCooldownChanged?.Invoke();
+
     }
 
 }

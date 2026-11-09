@@ -22,14 +22,14 @@ public class AbilityTargetingMode : IInteractionMode {
 		ActionExecutor actionExecutor,
 		CombatManager combatManager,
 		TargetingPreviewPresenter previewPresenter, 
-		AbilityInstance abilityDefinition) {
+		AbilityInstance abilityInstance) {
 		
 		m_caster = caster;
 		m_controller = controller;
 		m_actionExecutor = actionExecutor;
 		m_combatManager = combatManager;
 		m_previewPresenter = previewPresenter;
-		m_abilityInstance = abilityDefinition;
+		m_abilityInstance = abilityInstance;
 
 	}
 
@@ -123,13 +123,12 @@ public class AbilityTargetingMode : IInteractionMode {
 
 		try {
 		
-			AbilityDefinition definition = m_abilityInstance.Definition;
-			IUnitAction action = definition.CreateAction(
-				m_caster,
+			bool accepted = m_actionExecutor.TryExecuteAbility(
+				m_caster, 
+				m_abilityInstance, 
 				abilityTarget
 			);
 
-			bool accepted = m_actionExecutor.TryExecute(action);
 			if (!accepted)
 				Debug.Log("Cannot execute action.");
 

@@ -10,6 +10,7 @@ public abstract class AbilityDefinition : ScriptableObject {
     [Header("Ability Configurations")]
     [SerializeField, Min(1)] private int m_APCost = 1;
     [SerializeField] private float m_range = 1.0f;
+    [SerializeField, Min(0)] private int m_cooldown = 0;
     [SerializeField] private AbilityAnimationData m_animationData;
 
     public string AbilityID => m_abilityID;
@@ -17,6 +18,7 @@ public abstract class AbilityDefinition : ScriptableObject {
     public AbilityTargetingStrategy TargetingStrategy => m_abilityStrategy;
     public int APCost => m_APCost;
     public float Range => m_range;
+    public int Cooldown => Mathf.Max(0, m_cooldown);
     public AbilityAnimationData AnimationData => m_animationData;
 
     public abstract IUnitAction CreateAction(

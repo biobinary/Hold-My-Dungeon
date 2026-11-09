@@ -7,6 +7,8 @@ public class AbilitySlotUI : IDisposable {
 	private readonly VisualElement m_root;
 	private readonly Button m_button;
 	private readonly Image m_icon;
+	private readonly VisualElement m_cooldownOverlay;
+	private readonly Label m_cooldownTimer;
 
 	private Action<AbilityInstance> m_onClicked;
 	private bool m_isDisposed;
@@ -44,11 +46,18 @@ public class AbilitySlotUI : IDisposable {
 				nameof(root)
 			);
 
+		m_cooldownOverlay = m_button.Q<VisualElement>("AbilityCooldownOverlay");
+		m_cooldownTimer = m_button.Q<Label>("AbilityCooldownTimer");
+
+		if (m_cooldownOverlay == null || m_cooldownTimer == null)
+			throw new ArgumentException("Ability slot must contain cooldown overlay and timer elements.", nameof(root));
+
 		if (!ReferenceEquals(m_root, m_button))
 			m_root.pickingMode = PickingMode.Ignore;
 
 		m_button.pickingMode = PickingMode.Position;
 		m_icon.pickingMode = PickingMode.Ignore;
+		m_cooldownTimer.pickingMode = PickingMode.Ignore;
 		
 		m_button.clicked += HandleClicked;
 		Bind(null, false, null);
@@ -73,6 +82,11 @@ public class AbilitySlotUI : IDisposable {
 
 		m_abilityInstance = ability;
 		m_onClicked = ability != null ? onClicked : null;
+
+		bool isOnCooldown = definition != null && !ability.IsReady;
+		m_cooldownOverlay.style.display = isOnCooldown ? DisplayStyle.Flex : DisplayStyle.None;
+		m_cooldownTimer.style.display = isOnCooldown ? DisplayStyle.Flex : DisplayStyle.None;
+		m_cooldownTimer.text = isOnCooldown ? ability.CooldownRemaining.ToString() : string.Empty;
 
 		if (definition == null) {
 			m_icon.sprite = null;

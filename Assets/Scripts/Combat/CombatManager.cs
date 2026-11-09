@@ -98,8 +98,14 @@ public sealed class CombatManager {
 		m_activeUnits = units;
 		Round++;
 
-		foreach (Unit unit in m_activeUnits)
+		foreach (Unit unit in m_activeUnits) {
+
 			unit.BeginTurn();
+
+			if (unit.UnitAbilitySet != null)
+				unit.UnitAbilitySet.TickCooldowns();
+		
+		}
 
 		TurnChanged?.Invoke();
 
@@ -121,6 +127,9 @@ public sealed class CombatManager {
 			return;
 
 		m_activeUnits.Remove(unit);
+		
+		if (unit != null && unit.UnitAbilitySet != null)
+			unit.UnitAbilitySet.ResetCooldowns();
 
 		if (IsActionInProgress)
 			return;
@@ -214,8 +223,29 @@ public sealed class CombatManager {
 		Round = 0;
 		
 		foreach (Unit unit in m_turnRegistry.GetUnits(UnitFaction.Player)) {
-			if (unit != null && unit.ActionPoints != null)
+			
+			if (unit == null)
+				continue;
+
+			if (unit.UnitAbilitySet != null)
+				unit.UnitAbilitySet.ResetCooldowns();
+			
+			if (unit.ActionPoints != null)
 				unit.ActionPoints.Refill();
+		
+		}
+
+		foreach (Unit unit in m_turnRegistry.GetUnits(UnitFaction.Enemy)) {
+
+			if (unit == null)
+				continue;
+
+			if (unit != null && unit.UnitAbilitySet != null)
+				unit.UnitAbilitySet.ResetCooldowns();
+
+			if (unit.ActionPoints != null)
+				unit.ActionPoints.Refill();
+
 		}
 
 		m_activeUnits.Clear();
