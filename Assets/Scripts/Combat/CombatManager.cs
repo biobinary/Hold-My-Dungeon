@@ -1,6 +1,7 @@
 using Sisus.Init;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 [Service]
 public sealed class CombatManager {
@@ -60,6 +61,26 @@ public sealed class CombatManager {
 		
 		}
 
+	}
+
+	public void CopyActiveUnits(List<Unit> results) {
+		
+		if (results == null)
+			return;
+
+		results.Clear();
+		results.AddRange(m_activeUnits);
+	
+	}
+
+	public void CopyParticipants(UnitFaction faction, List<Unit> results) {
+	
+		if (results == null)
+			return;
+
+		results.Clear();
+		results.AddRange(m_turnRegistry.GetUnits(faction));
+	
 	}
 
 	private void AdvanceTurn() {

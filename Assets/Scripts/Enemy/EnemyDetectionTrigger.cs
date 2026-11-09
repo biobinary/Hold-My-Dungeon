@@ -8,7 +8,7 @@ public class EnemyDetectionTrigger : MonoBehaviour {
 	
 		Unit unit = other.GetComponentInParent<Unit>();
 
-		if (unit == null)
+		if (unit == null || !unit.isActiveAndEnabled || !unit.IsAlive || unit.IsKnockdown)
 			return;
 
 		if (unit.UnitFaction != UnitFaction.Player)
