@@ -10,6 +10,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	[Header("Views")]
 	[SerializeField] private GridPreviewView m_gridPreviewView;
 	[SerializeField] private LineRenderer m_targetLineRenderer;
+	[SerializeField] private PathIndicatorView m_pathIndicatorView;
 
 	[Header("Target Line")]
 	[SerializeField, Min(3)] private int m_targetLinePointCount = 5;
@@ -105,10 +106,20 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
 	}
 
+	public void ShowPathNavigation(IReadOnlyList<Vector3> waypoints) {
+
+		if (!isActiveAndEnabled || m_pathIndicatorView == null)
+			return;
+
+		m_pathIndicatorView.SetPath(waypoints);
+
+	}
+
 	public void ClearPreview() {
 		
 		m_validPositions.Clear();
 		m_gridPreviewView?.Clear();
+		m_pathIndicatorView?.Clear();
 
 		if (m_targetLineRenderer != null) {
 			m_targetLineRenderer.enabled = false;

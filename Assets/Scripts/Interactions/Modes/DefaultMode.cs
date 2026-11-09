@@ -153,12 +153,14 @@ public sealed class DefaultMode : IInteractionMode {
 
 		ExpectedActionPointCost = m_combatManager.IsInCombat ? plan.APCost : 0;
 		m_targetingPreviewPresenter.SetHoveredCell(destination);
+		m_targetingPreviewPresenter.ShowPathNavigation(plan.Waypoints);
 
 	}
 
 	private void ClearMovementHover() {
 		ExpectedActionPointCost = 0;
 		m_targetingPreviewPresenter?.SetHoveredCell(null);
+		m_targetingPreviewPresenter?.ShowPathNavigation(null);
 	}
 
 	private bool CanMove(Unit unit) {

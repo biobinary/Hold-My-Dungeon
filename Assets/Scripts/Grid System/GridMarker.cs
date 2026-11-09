@@ -1,5 +1,6 @@
-using UnityEngine;
 using DG.Tweening;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class GridMarker : MonoBehaviour {
 
@@ -7,9 +8,6 @@ public class GridMarker : MonoBehaviour {
 	[SerializeField] private GameObject m_markerVisual;
 
 	[Header("Hover")]
-	[Tooltip("Additional height above the visual's original local position, in local units.")]
-	[SerializeField, Min(0f)] private float m_hoverHeight = 0.3f;
-	[SerializeField, Min(0f)] private float m_hoverDuration = 0.15f;
 	[SerializeField] private Color m_hoverBorderColor = new(0f, 0.27058825f, 1f, 1f);
 	[SerializeField] private Color m_hoverFillColor = new(0.3529412f, 0.5294118f, 1f, 1f);
 
@@ -27,8 +25,6 @@ public class GridMarker : MonoBehaviour {
 
 	private bool m_isHovered;
 	
-	private Tween m_hoverTween;
-
 	private Vector2Int m_gridPosition = default;
 	public Vector2Int GridPosition => m_gridPosition;
 
@@ -115,24 +111,6 @@ public class GridMarker : MonoBehaviour {
 		
 		}
 
-		m_hoverTween?.Kill();
-
-		float targetOffset = hovered ? Mathf.Max(0f, m_hoverHeight) : 0f;
-		
-		if (m_hoverDuration <= 0f || Mathf.Approximately(m_hoverOffset, targetOffset)) {
-			SetHoverOffset(targetOffset);
-			return;
-		}
-
-		m_hoverTween = DOTween.To(() => m_hoverOffset, SetHoverOffset, targetOffset, m_hoverDuration)
-			.SetEase(Ease.OutCubic)
-			.OnKill(() => m_hoverTween = null);
-
-	}
-
-	private void SetHoverOffset(float offset) {
-		m_hoverOffset = offset;
-		ApplyHoverPosition();
 	}
 
 	private void ApplyHoverPosition() {
@@ -150,9 +128,7 @@ public class GridMarker : MonoBehaviour {
 	}
 
 	public void ResetVisuals() {
-		
-		m_hoverTween?.Kill();
-		m_hoverTween = null;
+
 		m_isHovered = false;
 		m_hoverOffset = 0f;
 		

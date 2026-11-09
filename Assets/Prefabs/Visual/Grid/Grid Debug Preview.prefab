@@ -192,7 +192,7 @@ GameObject:
   - component: {fileID: 2532290169387035667}
   - component: {fileID: 5814295148149881149}
   m_Layer: 0
-  m_Name: GridDebugPreview
+  m_Name: Grid Debug Preview
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
