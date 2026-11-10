@@ -13,10 +13,9 @@ public sealed class MeleeAction : IUnitAction {
 	public int APCost => m_apCost;
 
 	public MeleeAction(
-		Unit actor, 
-		int apCost,
-		EnemyMeleeStrategy enemyMeleeStrategy,
-		AbilityTarget target,
+		Unit actor, int apCost, 
+		EnemyMeleeStrategy enemyMeleeStrategy, 
+		AbilityTarget target, 
 		int damage) {
 		
 		m_actor = actor;
@@ -40,9 +39,14 @@ public sealed class MeleeAction : IUnitAction {
 	}
 
 	public IEnumerator Execute() {
-		Unit target = m_target.Targets[0].Collider.GetComponentInParent<Unit>();
-		target.UnitHealth.TakeDamage(m_damage);
+
+		if(TryPrepare()) {
+			Unit target = m_target.Targets[0].Collider.GetComponentInParent<Unit>();
+			target.UnitHealth.TakeDamage(m_damage);
+		}
+
 		yield break;
+
 	}
 
 }
