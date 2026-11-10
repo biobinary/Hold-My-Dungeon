@@ -5,11 +5,12 @@ using UnityEngine;
 
 [Service(LoadScene = "PreloadScene")]
 public sealed class EnemyTurnCoordinator : MonoBehaviour<
-	GridSystem, CombatManager, ActionExecutor> {
+	GridSystem, CombatManager, ActionExecutor, CameraFocusController> {
 
 	private GridSystem m_gridSystem;
 	private CombatManager m_combatManager;
 	private ActionExecutor m_actionExecutor;
+	private CameraFocusController m_cameraFocusController;
 
 	private Coroutine m_turnRoutine;
 
@@ -18,11 +19,13 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 	protected override void Init(
 		GridSystem gridSystem,
 		CombatManager combatManager, 
-		ActionExecutor actionExecutor) {
+		ActionExecutor actionExecutor, 
+		CameraFocusController cameraFocusController) {
 
 		m_gridSystem = gridSystem;
 		m_combatManager = combatManager;
 		m_actionExecutor = actionExecutor;
+		m_cameraFocusController = cameraFocusController;
 
 	}
 
@@ -113,10 +116,13 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 				yield break;
 			}
 
+			m_cameraFocusController.SetFollowTarget(unit.transform);
+
 			yield return null;
 			yield return WaitForAction(round);
 
 		}
+
 	}
 
 	private IEnumerator WaitForAction(int round) {

@@ -422,6 +422,7 @@ MonoBehaviour:
   m_orbitHoldReference: {fileID: -2318635761026157837, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_orbitDeltaReference: {fileID: 3971790626949059039, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_zoomReference: {fileID: 8232804486954254924, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_refocusReference: {fileID: 5838907266091631354, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &7522100133474962036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -442,6 +443,7 @@ MonoBehaviour:
   m_outputCamera: {fileID: 2992702202701222303}
   m_moveSpeed: 12
   m_positionDamping: 0.01
+  m_followSmoothTime: 0.2
   m_initialYaw: 0
   m_initialPitch: 55
   m_pitchRange: {x: 25, y: 75}

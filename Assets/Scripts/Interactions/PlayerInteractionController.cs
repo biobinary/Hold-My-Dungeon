@@ -131,8 +131,10 @@ public class PlayerInteractionController : MonoBehaviour<
 			!m_actionExecutor.isActiveAndEnabled || m_actionExecutor.IsExecuting)
 			return;
 
-		if (abilityInstance == null || !abilityInstance.IsReady ||
-			abilityInstance.Definition == null || abilityInstance.Definition.TargetingStrategy == null)
+		if (abilityInstance == null || 
+			!abilityInstance.IsReady ||
+			abilityInstance.Definition == null || 
+			abilityInstance.Definition.TargetingStrategy == null)
 			return;
 
 		Unit caster = m_selectionController.SelectedUnit;

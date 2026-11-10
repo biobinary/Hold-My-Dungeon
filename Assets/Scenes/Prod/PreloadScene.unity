@@ -359,6 +359,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82d0e992ce66460fb56e3ac32c4bef43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitSelectionController
+  m_refocusReference: {fileID: 7908242183848206262, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &1054662703
 MonoBehaviour:
   m_ObjectHideFlags: 0

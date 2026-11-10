@@ -25,6 +25,7 @@ public sealed class PlayerCameraInputHandler : MonoBehaviour {
 	private TMP_InputField m_selectedTMPInputField;
 
 	private void Awake() {
+		
 		m_moveAction = m_moveReference != null ? m_moveReference.action : null;
 		m_orbitHoldAction = m_orbitHoldReference != null ? m_orbitHoldReference.action : null;
 		m_orbitDeltaAction = m_orbitDeltaReference != null ? m_orbitDeltaReference.action : null;
@@ -32,9 +33,10 @@ public sealed class PlayerCameraInputHandler : MonoBehaviour {
 
 		if (m_moveAction == null || m_orbitHoldAction == null ||
 			m_orbitDeltaAction == null || m_zoomAction == null) {
-			Debug.LogError("Assign input action references for camera movement, orbit hold, orbit delta and zoom.", this);
+			Debug.LogError("Assign input action references for camera movement, orbit hold, orbit delta, zoom and refocus.", this);
 			enabled = false;
 		}
+
 	}
 
 	private void OnEnable() {
@@ -56,7 +58,9 @@ public sealed class PlayerCameraInputHandler : MonoBehaviour {
 		m_selectedTMPInputField = null;
 	}
 
-	public bool TryReadInput(out Vector2 move, out Vector2 orbitDelta, out float zoom) {
+	public bool TryReadInput(
+		out Vector2 move, out Vector2 orbitDelta, out float zoom) {
+		
 		move = Vector2.zero;
 		orbitDelta = Vector2.zero;
 		zoom = 0f;
