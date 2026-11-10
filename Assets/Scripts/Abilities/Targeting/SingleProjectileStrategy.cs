@@ -191,7 +191,7 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 
 			Unit targetUnit = hitCollider.GetComponentInParent<Unit>();
 			Transform targetObject = targetUnit != null ? 
-				targetUnit.transform :hitCollider.transform;
+				targetUnit.transform : hitCollider.transform;
 
 			resolvedTarget = new WorldTarget(
 				hitCollider, 
