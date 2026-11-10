@@ -15,6 +15,17 @@ MonoBehaviour:
   m_abilityID: Fire Bolt
   m_abilityIcon: {fileID: 21300000, guid: 8dbaeb1cb25c1e14d8a854271d3f5d38, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 79fbfc7561914c7fa8ecc91d62769444, type: 2}
+  m_targetRules:
+    m_selection: 3
+    m_relation: 2
+    m_rangeMode: 1
+    m_requireLineOfSight: 1
+    m_obstacleLayers:
+      serializedVersion: 2
+      m_Bits: 119
+    m_targetLayers:
+      serializedVersion: 2
+      m_Bits: 119
   m_APCost: 1
   m_range: 10
   m_cooldown: 1

@@ -6,6 +6,8 @@ public class SpinAction : IUnitAction {
 	private readonly Unit m_actor;
 	private readonly int m_APCost;
 	private readonly float m_spinDurations;
+	private readonly AbilityDefinition m_definition;
+	private readonly AbilityTarget m_target;
 
 	public Unit Actor => m_actor;
 	public int APCost => m_APCost;
@@ -13,32 +15,27 @@ public class SpinAction : IUnitAction {
 	public SpinAction(
 		Unit actor, 
 		int APCost,
-		float spinDuration) {
+		float spinDuration,
+		AbilityDefinition definition,
+		AbilityTarget target) {
 		
 		m_actor = actor;
 		m_APCost = APCost;
 		m_spinDurations = spinDuration;
+		m_definition = definition;
+		m_target = target;
 
 	}
 
 	public bool TryPrepare() {
 		
-		if (m_actor == null || !m_actor.isActiveAndEnabled)
-			return false;
-
-		if(!m_actor.IsAlive || m_actor.IsKnockdown)
-			return false;
-
-		return true;
+		return AbilityTargetValidator.IsSelectionValid(m_definition, m_actor, m_target);
 
 	}
 
 	public IEnumerator Execute() {
 	
-		if (m_actor == null || !m_actor.isActiveAndEnabled)
-			yield break;
-
-		if(!m_actor.IsAlive || m_actor.IsKnockdown)
+		if (!TryPrepare())
 			yield break;
 
 		float elapsedTime = 0.0f;

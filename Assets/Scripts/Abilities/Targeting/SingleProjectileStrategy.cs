@@ -4,8 +4,6 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SingleProjectileStrategy", menuName = "Abilities/Targeting/Single Projectile")]
 public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 
-	[SerializeField] private LayerMask m_collisionLayers = ~0;
-
 	public override IAbilityTargetingSession CreateSession(
 		Unit caster,
 		ActionExecutor actionExecutor,
@@ -18,8 +16,7 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 			actionExecutor,
 			combatManager,
 			previewPresenter, 
-			Mathf.Max(0f, abilityDefinition.Range), 
-			m_collisionLayers.value
+			abilityDefinition
 		);
 
 	}
@@ -36,7 +33,7 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 		private readonly ActionExecutor m_actionExecutor;
 		private readonly CombatManager m_combatManager;
 
-		private readonly float m_maxRange;
+		private readonly AbilityDefinition m_abilityDefinition;
 		private readonly int m_collisionLayers;
 
 		private RaycastHit[] m_hits = new RaycastHit[16];
@@ -47,15 +44,16 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 			ActionExecutor actionExecutor,
 			CombatManager combatManager,
 			TargetingPreviewPresenter previewPresenter,
-			float maxRange, 
-			int collisionLayers) {
+			AbilityDefinition abilityDefinition) {
 			
 			m_caster = caster;
 			m_previewPresenter = previewPresenter;
 			m_actionExecutor = actionExecutor;
 			m_combatManager = combatManager;
-			m_maxRange = maxRange;
-			m_collisionLayers = collisionLayers;
+			m_abilityDefinition = abilityDefinition;
+			m_collisionLayers = abilityDefinition.TargetRules != null
+				? abilityDefinition.TargetRules.TargetLayers.value
+				: 0;
 
 		}
 
@@ -119,7 +117,7 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 			if (m_caster.UnitMotor != null)
 				m_caster.UnitMotor.FaceTowards(resolvedTarget.Position);
 
-			bool isValid = IsTargetValid(resolvedTarget);
+			bool isValid = AbilityTargetValidator.IsCandidateValid(m_abilityDefinition, m_caster, resolvedTarget);
 			m_previewPresenter?.ShowTargetLine(origin, resolvedTarget.Position, isValid);
 			return isValid;
 
@@ -247,46 +245,6 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 
 			return true;
 
-		}
-
-		private bool IsTargetValid(WorldTarget target) {
-
-			if (!CanHit(target.Collider) || 
-				target.Object == null || 
-				!target.Object.gameObject.activeInHierarchy)
-				return false;
-
-			GridSystem gridSystem = m_caster.GridSystem;
-			Vector2Int targetPosition;
-
-			Unit targetUnit = target.Object.GetComponentInParent<Unit>();
-			if (targetUnit != null) {
-
-				if (targetUnit == m_caster)
-					return false;
-
-				if (!targetUnit.isActiveAndEnabled)
-					return false;
-
-				if (!targetUnit.IsAlive || targetUnit.IsKnockdown)
-					return false;
-
-				if (!targetUnit.IsOnGrid)
-					return false;
-
-				if (!ReferenceEquals(targetUnit.GridSystem, gridSystem))
-					return false;
-
-				targetPosition = targetUnit.GridPosition;
-
-			} else if (!gridSystem.TryGetGridPosition(target.Position, out targetPosition)) {
-				return false;
-			
-			}
-
-			return gridSystem.IsValidGridPosition(targetPosition) &&
-				Vector2Int.Distance(m_caster.GridPosition, targetPosition) <= m_maxRange;
-		
 		}
 
 	}

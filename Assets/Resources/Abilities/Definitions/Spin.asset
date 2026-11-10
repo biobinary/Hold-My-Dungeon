@@ -15,6 +15,14 @@ MonoBehaviour:
   m_abilityID: Spin
   m_abilityIcon: {fileID: 21300000, guid: 66fbfcec10e818f42b5b7f8913cab90f, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 2f2a5638360ed2c469de903ae59e8b8b, type: 2}
+  m_targetRules:
+    m_selection: 2
+    m_relation: 0
+    m_rangeMode: 0
+    m_requireLineOfSight: 1
+    m_obstacleLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
   m_APCost: 1
   m_range: 1
   m_animationData:

@@ -11,7 +11,7 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 		IUnitAction action = new MeleeAction(
 			caster, 
 			APCost, 
-			TargetingStrategy as EnemyMeleeStrategy,
+			this,
 			target,
 			m_baseDamage
 		);

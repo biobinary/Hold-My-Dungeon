@@ -15,6 +15,14 @@ MonoBehaviour:
   m_abilityID: Light Attack
   m_abilityIcon: {fileID: 21300000, guid: f9f1635c23cbb3e4d8d2a3fb115751b4, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 7f541161f898d1b4cacc04a214d61efa, type: 2}
+  m_targetRules:
+    m_selection: 1
+    m_relation: 0
+    m_rangeMode: 0
+    m_requireLineOfSight: 1
+    m_obstacleLayers:
+      serializedVersion: 2
+      m_Bits: 257
   m_APCost: 1
   m_range: 1
   m_cooldown: 0

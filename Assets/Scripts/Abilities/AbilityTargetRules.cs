@@ -1,0 +1,40 @@
+using System;
+using UnityEngine;
+
+public enum AbilityTargetSelection {
+	Legacy,
+	SingleUnit,
+	Self,
+	SingleWorldTarget
+}
+
+public enum AbilityTargetRelation {
+	Enemy,
+	Ally,
+	Any
+}
+
+public enum AbilityTargetRangeMode {
+	Adjacent,
+	GridDistance
+}
+
+[Serializable]
+public sealed class AbilityTargetRules {
+
+	[SerializeField] private AbilityTargetSelection m_selection = AbilityTargetSelection.Legacy;
+	[SerializeField] private AbilityTargetRelation m_relation = AbilityTargetRelation.Enemy;
+	[SerializeField] private AbilityTargetRangeMode m_rangeMode = AbilityTargetRangeMode.Adjacent;
+	[SerializeField] private bool m_requireLineOfSight = true;
+	[SerializeField] private LayerMask m_obstacleLayers = ~0;
+	[SerializeField] private LayerMask m_targetLayers = ~0;
+
+	public bool IsConfigured => m_selection != AbilityTargetSelection.Legacy;
+	public AbilityTargetSelection Selection => m_selection;
+	public AbilityTargetRelation Relation => m_relation;
+	public AbilityTargetRangeMode RangeMode => m_rangeMode;
+	public bool RequireLineOfSight => m_requireLineOfSight;
+	public LayerMask ObstacleLayers => m_obstacleLayers;
+	public LayerMask TargetLayers => m_targetLayers;
+
+}

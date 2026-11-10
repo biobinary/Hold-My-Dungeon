@@ -5,7 +5,7 @@ public sealed class MeleeAction : IUnitAction {
 
 	private readonly Unit m_actor;
 	private readonly int m_apCost;
-	private readonly EnemyMeleeStrategy m_strategy;
+	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_target;
 	private readonly int m_damage;
 
@@ -14,13 +14,13 @@ public sealed class MeleeAction : IUnitAction {
 
 	public MeleeAction(
 		Unit actor, int apCost, 
-		EnemyMeleeStrategy enemyMeleeStrategy, 
+		AbilityDefinition definition, 
 		AbilityTarget target, 
 		int damage) {
 		
 		m_actor = actor;
 		m_apCost = apCost;
-		m_strategy = enemyMeleeStrategy;
+		m_definition = definition;
 		m_target = target;
 		m_damage = damage;
 
@@ -28,13 +28,10 @@ public sealed class MeleeAction : IUnitAction {
 
 	public bool TryPrepare() {
 
-		if (m_strategy == null || m_damage <= 0 || m_target.Caster != m_actor)
+		if (m_definition == null || m_damage <= 0)
 			return false;
-		
-		if (m_target.Targets == null || m_target.Targets.Count != 1)
-			return false;
-		
-		return m_strategy.IsValidTarget(m_actor, m_target.Targets[0]);
+
+		return AbilityTargetValidator.IsSelectionValid(m_definition, m_actor, m_target);
 
 	}
 

@@ -5,6 +5,7 @@ public class ProjectileAction : IUnitAction {
 	
 	private readonly Unit m_actor;
 	private readonly int m_APCost;
+	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_abilityTarget;
 	private readonly Projectile m_projectilePrefab;
 	private readonly ProjectileConfiguration m_projectileConfiguration;
@@ -17,6 +18,7 @@ public class ProjectileAction : IUnitAction {
 	public ProjectileAction(
 		Unit actor,
 		int APCost, 
+		AbilityDefinition definition,
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration,
@@ -24,6 +26,7 @@ public class ProjectileAction : IUnitAction {
 
 		m_actor = actor;
 		m_APCost = APCost;
+		m_definition = definition;
 		m_abilityTarget = abilityTarget;
 		m_projectilePrefab = projectilePrefab;
 		m_projectileConfiguration = projectileConfiguration;
@@ -46,7 +49,7 @@ public class ProjectileAction : IUnitAction {
 		if (m_projectilePrefab == null)
 			return false;
 
-		if (m_abilityTarget.Targets == null || m_abilityTarget.Targets.Count != 1)
+		if (!AbilityTargetValidator.IsSelectionValid(m_definition, m_actor, m_abilityTarget))
 			return false;
 
 		WorldTarget target = m_abilityTarget.Targets[0];

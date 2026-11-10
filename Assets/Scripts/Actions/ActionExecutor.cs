@@ -39,6 +39,11 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 		if (target.Caster != caster)
 			return false;
 
+		AbilityTargetRules rules = ability.Definition.TargetRules;
+		if (rules != null && rules.IsConfigured &&
+			!AbilityTargetValidator.IsSelectionValid(ability.Definition, caster, target))
+			return false;
+
 		IUnitAction action = ability.Definition.CreateAction(caster, target);
 		
 		if (action == null || action.Actor != caster)

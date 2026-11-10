@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 // TODO:
@@ -71,12 +70,9 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 				return;
 			}
 
-			List<WorldTarget> targets = new List<WorldTarget>();
-			targets.Add(target);
-
 			AbilityTarget abilityTarget = new() {
 				Caster = m_caster,
-				Targets = targets
+				Targets = Array.Empty<WorldTarget>()
 			};
 
 			m_isFinished = true;
@@ -100,13 +96,12 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 
 		private bool IsCasterValid() {
 			
-			if (m_caster == null || !m_caster.isActiveAndEnabled)
-				return false;
+			AbilityTarget selfTarget = new() {
+				Caster = m_caster,
+				Targets = Array.Empty<WorldTarget>()
+			};
 
-			if (!m_caster.IsAlive || m_caster.IsKnockdown)
-				return false;
-
-			if (!m_caster.IsOnGrid)
+			if (!AbilityTargetValidator.IsSelectionValid(m_abilityDefinition, m_caster, selfTarget))
 				return false;
 
 			if (m_actionExecutor == null || !m_actionExecutor.isActiveAndEnabled)

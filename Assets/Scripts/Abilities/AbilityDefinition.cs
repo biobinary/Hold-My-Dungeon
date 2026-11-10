@@ -7,6 +7,9 @@ public abstract class AbilityDefinition : ScriptableObject {
     [SerializeField] private Sprite m_abilityIcon;
     [SerializeField] private AbilityTargetingStrategy m_abilityStrategy;
 
+    [Header("Rules")]
+    [SerializeField] private AbilityTargetRules m_targetRules = new();
+
     [Header("Ability Configurations")]
     [SerializeField, Min(1)] private int m_APCost = 1;
     [SerializeField] private float m_range = 1.0f;
@@ -16,6 +19,7 @@ public abstract class AbilityDefinition : ScriptableObject {
     public string AbilityID => m_abilityID;
     public Sprite Icon => m_abilityIcon;
     public AbilityTargetingStrategy TargetingStrategy => m_abilityStrategy;
+    public AbilityTargetRules TargetRules => m_targetRules;
     public int APCost => m_APCost;
     public float Range => m_range;
     public int Cooldown => Mathf.Max(0, m_cooldown);

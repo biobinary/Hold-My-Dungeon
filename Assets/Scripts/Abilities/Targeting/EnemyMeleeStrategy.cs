@@ -4,8 +4,6 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SingleMeleeStrategy", menuName = "Abilities/Targeting/Single Melee")]
 public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 
-	[SerializeField] private LayerMask m_obstacleLayers = ~0;
-
 	public override IAbilityTargetingSession CreateSession(
 		Unit caster, 
 		ActionExecutor actionExecutor, 
@@ -14,85 +12,12 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 		AbilityDefinition abilityDefinition) {
 		
 		return new Session(
-			this,
+			abilityDefinition,
 			caster, 
 			actionExecutor, 
-			combatManager,
-			m_obstacleLayers
+			combatManager
 		);
 	
-	}
-
-	public bool IsValidTarget(Unit caster, WorldTarget target) {
-
-		if (!IsUnitValid(caster) || caster.UnitFaction == UnitFaction.None)
-			return false;
-
-		Collider collider = target.Collider;
-		if (!target.HasHit || collider == null || !collider.enabled ||
-			!collider.gameObject.activeInHierarchy)
-			return false;
-
-		Unit targetUnit = collider.GetComponentInParent<Unit>();
-		if (!IsUnitValid(targetUnit) || targetUnit == caster)
-			return false;
-
-		if (targetUnit.UnitFaction == UnitFaction.None || targetUnit.UnitFaction == caster.UnitFaction)
-			return false;
-
-		GridSystem grid = caster.GridSystem;
-		if (grid == null || !ReferenceEquals(grid, targetUnit.GridSystem))
-			return false;
-
-		if (!grid.TryGetGridObject(caster.GridPosition, out GridObject casterCell) ||
-			casterCell == null || !casterCell.ContainsUnit(caster))
-			return false;
-
-		if (!grid.TryGetGridObject(targetUnit.GridPosition, out GridObject targetCell) ||
-			targetCell == null || !targetCell.ContainsUnit(targetUnit))
-			return false;
-
-		Vector2Int offset = targetUnit.GridPosition - caster.GridPosition;
-		if (offset == Vector2Int.zero || Mathf.Abs(offset.x) > 1 || Mathf.Abs(offset.y) > 1)
-			return false;
-
-		Vector3 destination = collider.bounds.center;
-		Vector3 origin = caster.transform.position;
-		origin.y = destination.y;
-		Vector3 direction = destination - origin;
-
-		float distance = direction.magnitude;
-		if (distance <= Mathf.Epsilon)
-			return false;
-
-		RaycastHit[] hits = Physics.RaycastAll(
-			origin,
-			direction / distance,
-			distance,
-			m_obstacleLayers,
-			QueryTriggerInteraction.Ignore
-		);
-
-		foreach (RaycastHit hit in hits) {
-
-			Collider obstruction = hit.collider;
-			if (obstruction == null || obstruction.transform.IsChildOf(caster.transform))
-				continue;
-
-			if (obstruction.transform.IsChildOf(targetUnit.transform))
-				continue;
-
-			return false;
-
-		}
-
-		return true;
-
-	}
-
-	private bool IsUnitValid(Unit unit) {
-		return unit != null && unit.isActiveAndEnabled && unit.IsAlive &&
-			!unit.IsKnockdown && unit.IsOnGrid;
 	}
 
 	private sealed class Session : IAbilityTargetingSession {
@@ -103,18 +28,17 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 		private readonly Unit m_caster;
 		private readonly ActionExecutor m_executor;
 		private readonly CombatManager m_combatManager;
-		private readonly EnemyMeleeStrategy m_enemyMeleeStrategy;
+		private readonly AbilityDefinition m_abilityDefinition;
 		
 		private bool m_finished;
 
 		public Session(
-			EnemyMeleeStrategy enemyMeleeStrategy,
+			AbilityDefinition abilityDefinition,
 			Unit caster,
 			ActionExecutor executor, 
-			CombatManager combatManager,
-			LayerMask obstacleLayers) {
+			CombatManager combatManager) {
 			
-			m_enemyMeleeStrategy = enemyMeleeStrategy;
+			m_abilityDefinition = abilityDefinition;
 			m_caster = caster;
 			m_executor = executor;
 			m_combatManager = combatManager;
@@ -148,7 +72,7 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 				return;
 			}
 
-			if (!m_enemyMeleeStrategy.IsValidTarget(m_caster, target))
+			if (!AbilityTargetValidator.IsCandidateValid(m_abilityDefinition, m_caster, target))
 				return;
 
 			m_finished = true;

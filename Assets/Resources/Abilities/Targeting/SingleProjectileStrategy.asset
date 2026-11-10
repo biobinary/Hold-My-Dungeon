@@ -12,6 +12,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9b9b0c1868f4be7b64dd6c31016cb41, type: 3}
   m_Name: SingleProjectileStrategy
   m_EditorClassIdentifier: Assembly-CSharp::SingleProjectileStrategy
-  m_collisionLayers:
-    serializedVersion: 2
-    m_Bits: 119

@@ -12,6 +12,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 785e4b66602e70d4bb7604d04dbc61eb, type: 3}
   m_Name: EnemyMeleeStrategy
   m_EditorClassIdentifier: Assembly-CSharp::SingleMeleeStrategy
-  m_obstacleLayers:
-    serializedVersion: 2
-    m_Bits: 257
