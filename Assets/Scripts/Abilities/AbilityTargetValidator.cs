@@ -3,7 +3,9 @@ using UnityEngine;
 public static class AbilityTargetValidator {
 
 	public static bool IsSelectionValid(
-		AbilityDefinition definition, Unit caster, AbilityTarget selection) {
+		AbilityDefinition definition, 
+		Unit caster, 
+		AbilityTarget selection) {
 
 		if (selection.Caster != caster || definition == null)
 			return false;
@@ -21,14 +23,38 @@ public static class AbilityTargetValidator {
 
 		}
 
-		if (rules.Selection != AbilityTargetSelection.SingleUnit &&
-			rules.Selection != AbilityTargetSelection.SingleWorldTarget)
+		if(rules.Selection == AbilityTargetSelection.MultiWorldTarget) {
+			
+			if (selection.Targets == null || selection.Targets.Count != rules.TargetCount)
+				return false;
+
+
+			foreach(WorldTarget target in selection.Targets) {
+
+				if (!IsCandidateValid(definition, caster, target))
+					return false;
+
+			}
+
+			return true;
+
+		} else if (
+			rules.Selection == AbilityTargetSelection.SingleUnit || 
+			rules.Selection == AbilityTargetSelection.SingleWorldTarget) {
+
+			if (selection.Targets == null || selection.Targets.Count != 1)
+				return false;
+
+			return IsCandidateValid(
+				definition, 
+				caster, 
+				selection.Targets[0]
+			);
+
+		} else {
 			return false;
 
-		if (selection.Targets == null || selection.Targets.Count != 1)
-			return false;
-
-		return IsCandidateValid(definition, caster, selection.Targets[0]);
+		}
 
 	}
 
@@ -39,7 +65,8 @@ public static class AbilityTargetValidator {
 			return false;
 
 		AbilityTargetRules rules = definition.TargetRules;
-		if (rules.Selection == AbilityTargetSelection.SingleWorldTarget)
+		if (rules.Selection == AbilityTargetSelection.SingleWorldTarget || 
+			rules.Selection == AbilityTargetSelection.MultiWorldTarget )
 			return IsWorldTargetValid(definition, rules, caster, candidate);
 
 		if (rules.Selection != AbilityTargetSelection.SingleUnit)
@@ -113,6 +140,7 @@ public static class AbilityTargetValidator {
 		Vector2Int targetPosition;
 		Unit target = collider.GetComponentInParent<Unit>();
 		if (target != null) {
+			
 			if (!IsUnitValid(target) || target == caster)
 				return false;
 
@@ -124,8 +152,10 @@ public static class AbilityTargetValidator {
 				return false;
 
 			targetPosition = target.GridPosition;
+		
 		} else if (!grid.TryGetGridPosition(candidate.Position, out targetPosition)) {
 			return false;
+		
 		}
 
 		if (!grid.IsValidGridPosition(targetPosition))
@@ -187,14 +217,19 @@ public static class AbilityTargetValidator {
 			return false;
 
 		switch (relation) {
+		
 			case AbilityTargetRelation.Enemy:
 				return target.UnitFaction != caster.UnitFaction;
+			
 			case AbilityTargetRelation.Ally:
 				return target.UnitFaction == caster.UnitFaction;
+			
 			case AbilityTargetRelation.Any:
 				return true;
+			
 			default:
 				return false;
+		
 		}
 
 	}

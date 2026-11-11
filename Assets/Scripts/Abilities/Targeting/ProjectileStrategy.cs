@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SingleProjectileStrategy", menuName = "Abilities/Targeting/Single Projectile")]
-public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
+[CreateAssetMenu(fileName = "ProjectileStrategy", menuName = "Abilities/Targeting/Single Projectile")]
+public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 
 	public override IAbilityTargetingSession CreateSession(
 		Unit caster,
@@ -39,6 +40,10 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 		private RaycastHit[] m_hits = new RaycastHit[16];
 		private bool m_isFinished;
 
+		private List<WorldTarget> m_targetCandidates = new();
+		private List<long> m_targetCandidatePreviewIDs = new();
+		private long m_currentCandidatePreviewID = -1;
+
 		public Session(
 			Unit caster,
 			ActionExecutor actionExecutor,
@@ -72,24 +77,43 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 				!TryUpdateTarget(target, out WorldTarget resolvedTarget))
 				return;
 
+			m_targetCandidates.Add(resolvedTarget);
+			m_targetCandidatePreviewIDs.Add(m_currentCandidatePreviewID);
+			m_currentCandidatePreviewID = -1;
+			
+			if (m_targetCandidates.Count != m_abilityDefinition.TargetRules.TargetCount) {
+				return;
+
+			}
+
 			m_isFinished = true;
 			m_previewPresenter?.ClearPreview();
 			
 			OnComplete?.Invoke(new AbilityTarget {
 				Caster = m_caster,
-				Targets = new[] { resolvedTarget }
+				Targets = m_targetCandidates
 			});
 
 		}
 
 		public void Back() {
+			
+			if(m_targetCandidates.Count != 0) {
 
-			if (m_isFinished)
+				int lastIndex = m_targetCandidates.Count - 1;
+				long previewId = m_targetCandidatePreviewIDs[lastIndex];
+				
+				if (previewId >= 0)
+					m_previewPresenter?.HideLineTarget(previewId);
+
+				m_targetCandidates.RemoveAt(lastIndex);
+				m_targetCandidatePreviewIDs.RemoveAt(lastIndex);
+				
 				return;
 
-			m_isFinished = true;
-			m_previewPresenter?.ClearPreview();
-			OnCancel?.Invoke();
+			}
+			
+			Cancel();
 
 		}
 
@@ -103,22 +127,60 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 			resolvedTarget = default;
 
 			if (!IsCasterValid()) {
-				Back();
+				Cancel();
 				return false;
 			}
 
 			Vector3 origin = m_caster.ProjectileOrigin.position;
 
 			if (!TryResolveTarget(mouseTarget, origin, out resolvedTarget)) {
-				m_previewPresenter?.ClearPreview();
+				
+				if(m_currentCandidatePreviewID >= 0) {
+					
+					m_previewPresenter?.HideLineTarget(
+						m_currentCandidatePreviewID
+					);
+					m_currentCandidatePreviewID = -1;
+
+				}
+				
 				return false;
+
 			}
 
 			if (m_caster.UnitMotor != null)
 				m_caster.UnitMotor.FaceTowards(resolvedTarget.Position);
 
-			bool isValid = AbilityTargetValidator.IsCandidateValid(m_abilityDefinition, m_caster, resolvedTarget);
-			m_previewPresenter?.ShowTargetLine(origin, resolvedTarget.Position, isValid);
+			bool isValid = AbilityTargetValidator.IsCandidateValid(
+				m_abilityDefinition, 
+				m_caster, 
+				resolvedTarget
+			);
+
+			if (m_previewPresenter == null)
+				return isValid;
+
+			if (m_currentCandidatePreviewID < 0) {
+				
+				m_previewPresenter.TryShowLineTarget(
+					origin,
+					resolvedTarget.Position,
+					isValid,
+					out m_currentCandidatePreviewID
+				);
+
+
+			} else {
+
+				m_previewPresenter.ShowLineTarget(
+					m_currentCandidatePreviewID,
+					origin,
+					resolvedTarget.Position,
+					isValid
+				);
+
+			}
+
 			return isValid;
 
 		}
@@ -244,6 +306,17 @@ public sealed class SingleProjectileStrategy : AbilityTargetingStrategy {
 				return false;
 
 			return true;
+
+		}
+
+		private void Cancel() {
+			
+			if (m_isFinished)
+				return;
+
+			m_isFinished = true;
+			m_previewPresenter?.ClearPreview();
+			OnCancel?.Invoke();
 
 		}
 

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ProjectileAction : IUnitAction {
@@ -52,28 +53,7 @@ public class ProjectileAction : IUnitAction {
 		if (!AbilityTargetValidator.IsSelectionValid(m_definition, m_actor, m_abilityTarget))
 			return false;
 
-		WorldTarget target = m_abilityTarget.Targets[0];
-		Collider collider = target.Collider;
-
-		bool isColliderValid = (
-			collider != null &&
-			collider.enabled &&
-			!collider.isTrigger &&
-			!collider.transform.IsChildOf(m_actor.transform)
-		);
-
-		if (!target.HasHit || 
-			!isColliderValid ||
-			(m_projectileConfiguration.CollisionLayers.value & (1 << collider.gameObject.layer)) == 0)
-			return false;
-
-		Unit targetUnit = collider.GetComponentInParent<Unit>();
-		if (targetUnit != null && 
-			(!targetUnit.isActiveAndEnabled || !targetUnit.IsAlive || targetUnit.IsKnockdown))
-			return false;
-
-		float distanceSquared = (target.Position - m_actor.ProjectileOrigin.position).sqrMagnitude;
-		return distanceSquared > Mathf.Epsilon && !float.IsInfinity(distanceSquared);
+		return true;
 
 	}
 
@@ -82,39 +62,63 @@ public class ProjectileAction : IUnitAction {
 		if (!TryPrepare())
 			yield break;
 
-		WorldTarget target = m_abilityTarget.Targets[0];
-		Vector3 targetPosition = target.Position;
-		float extraTravelDistance = 0f;
-
-		Unit targetUnit = target.Collider.GetComponentInParent<Unit>();
-		if (targetUnit != null) {
-			Bounds hurtboxBounds = target.Collider.bounds;
-			targetPosition = hurtboxBounds.center;
-			extraTravelDistance = hurtboxBounds.extents.magnitude;
-		}
-
-		Projectile projectile = Object.Instantiate(
-			m_projectilePrefab,
-			m_actor.ProjectileOrigin.position,
-			Quaternion.identity
+		List<Projectile> projectiles = new List<Projectile>(
+			m_abilityTarget.Targets.Count
 		);
 
 		try {
 		
-			if (!projectile.Launch(
-				m_actor, 
-				targetPosition, 
-				m_projectileConfiguration, 
-				m_baseDamage,
-				extraTravelDistance))
-				yield break;
+			foreach (WorldTarget target in m_abilityTarget.Targets) {
+			
+				Vector3 targetPosition = target.Position;
+				float extraTravelDistance = 0f;
 
-			while (projectile != null && !projectile.IsFinished) {
+				Unit targetUnit = target.Collider.GetComponentInParent<Unit>();
+				
+				if (targetUnit != null) {
+					Bounds hurtboxBounds = target.Collider.bounds;
+					targetPosition = hurtboxBounds.center;
+					extraTravelDistance = hurtboxBounds.extents.magnitude;
+				}
+
+				Projectile projectile = Object.Instantiate(
+					m_projectilePrefab,
+					m_actor.ProjectileOrigin.position,
+					Quaternion.identity
+				);
+
+				projectiles.Add(projectile);
+
+				if (!projectile.Launch(
+					m_actor,
+					targetPosition,
+					m_projectileConfiguration,
+					m_baseDamage,
+					extraTravelDistance))
+					yield break;
+
+			}
+
+			while (true) {
 			
 				if (m_actor == null || !m_actor.isActiveAndEnabled)
 					yield break;
 
 				if(!m_actor.IsAlive || m_actor.IsKnockdown)
+					yield break;
+
+				bool hasActiveProjectile = false;
+				
+				foreach (Projectile projectile in projectiles) {
+				
+					if (projectile != null && !projectile.IsFinished) {
+						hasActiveProjectile = true;
+						break;
+					}
+
+				}
+
+				if (!hasActiveProjectile)
 					yield break;
 
 				yield return null;
@@ -123,8 +127,12 @@ public class ProjectileAction : IUnitAction {
 
 		} finally {
 			
-			if (projectile != null)
-				projectile.Cancel();
+			foreach (Projectile projectile in projectiles) {
+			
+				if (projectile != null && !projectile.IsFinished)
+					projectile.Cancel();
+			
+			}
 
 		}
 
