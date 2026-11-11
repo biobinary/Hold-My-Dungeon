@@ -1,27 +1,32 @@
+
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SingleMeleeStrategy", menuName = "Abilities/Targeting/Single Melee")]
+[CreateAssetMenu(
+	fileName = "SingleMeleeStrategy",
+	menuName = "Abilities/Targeting/Single Melee"
+)]
 public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 
 	public override IAbilityTargetingSession CreateSession(
-		Unit caster, 
-		ActionExecutor actionExecutor, 
+		Unit caster,
+		ActionExecutor actionExecutor,
 		CombatManager combatManager,
-		TargetingPreviewPresenter previewPresenter, 
+		TargetingPreviewPresenter previewPresenter,
 		AbilityDefinition abilityDefinition) {
-		
+
 		return new Session(
 			abilityDefinition,
-			caster, 
-			actionExecutor, 
-			combatManager
+			caster,
+			actionExecutor,
+			combatManager,
+			previewPresenter
 		);
-	
 	}
 
 	private sealed class Session : IAbilityTargetingSession {
-		
+
 		public event Action<AbilityTarget> OnComplete;
 		public event Action OnCancel;
 
@@ -29,97 +34,210 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 		private readonly ActionExecutor m_executor;
 		private readonly CombatManager m_combatManager;
 		private readonly AbilityDefinition m_abilityDefinition;
-		
+		private readonly TargetingPreviewPresenter m_previewPresenter;
+
+		private readonly List<Vector2Int> m_enemyPositions = new();
+
+		private readonly float m_rangeRadius;
+
+		private long m_areaRingId = -1;
 		private bool m_finished;
 
 		public Session(
 			AbilityDefinition abilityDefinition,
 			Unit caster,
-			ActionExecutor executor, 
-			CombatManager combatManager) {
-			
+			ActionExecutor executor,
+			CombatManager combatManager,
+			TargetingPreviewPresenter previewPresenter) {
+
 			m_abilityDefinition = abilityDefinition;
 			m_caster = caster;
 			m_executor = executor;
 			m_combatManager = combatManager;
+			m_previewPresenter = previewPresenter;
+
+			if (m_caster == null)
+				return;
+
+			GridSystem grid = m_caster.GridSystem;
+
+			if (grid == null || !grid.HasActiveGrid)
+				return;
+
+			m_rangeRadius = grid.GetCellSize() * 1.5f;
 
 		}
 
 		public void OnEnter() {
-			
 			if (!IsCasterValid())
 				Back();
-
 		}
 
 		public void Tick(WorldTarget target) {
-			
-			if (!m_finished && !IsCasterValid())
-				Back();
 
-			if(m_caster.UnitMotor != null)
-				m_caster.UnitMotor?.FaceTowards(target.Position);
-
-		}
-
-		public void Next(WorldTarget target) {
-			
 			if (m_finished)
 				return;
-			
+
 			if (!IsCasterValid()) {
 				Back();
 				return;
 			}
 
-			if (!AbilityTargetValidator.IsCandidateValid(m_abilityDefinition, m_caster, target))
+			UpdateCasterFacing(target);
+			UpdateAreaPreview();
+			UpdateEnemyPreview(target);
+
+		}
+
+		public void Next(WorldTarget target) {
+
+			if (m_finished)
+				return;
+
+			if (!IsCasterValid()) {
+				Back();
+				return;
+			}
+
+			if (!IsTargetValid(target))
 				return;
 
 			m_finished = true;
-			
-			OnComplete?.Invoke(
-				new AbilityTarget { 
-					Caster = m_caster, 
-					Targets = new[] { target } 
-				}
-			);
-		
+
+			OnComplete?.Invoke(new AbilityTarget {
+				Caster = m_caster,
+				Targets = new[] { target }
+			});
+
 		}
 
 		public void Back() {
-			
+
 			if (m_finished)
 				return;
-			
+
 			m_finished = true;
 			OnCancel?.Invoke();
-
 		}
 
 		public void OnExit() {
 			m_finished = true;
+			ClearPreview();
 		}
+
+		#region Validation
 
 		private bool IsCasterValid() {
 
-			if(m_caster == null)
+			if (m_caster == null || !m_caster.isActiveAndEnabled)
 				return false;
 
-			if(!m_caster.isActiveAndEnabled || !m_caster.IsAlive || m_caster.IsKnockdown)
+			if (!m_caster.IsAlive || m_caster.IsKnockdown)
 				return false;
 
 			if (!m_caster.IsOnGrid)
 				return false;
-			
+
+			if (m_caster.GridSystem == null ||
+				!m_caster.GridSystem.HasActiveGrid)
+				return false;
+
 			if (m_executor == null || !m_executor.isActiveAndEnabled)
 				return false;
-			
+
 			if (m_executor.IsExecuting || m_combatManager == null)
 				return false;
-			
+
+			if (m_abilityDefinition == null || m_previewPresenter == null)
+				return false;
+
 			return m_combatManager.CanAct(m_caster);
+		}
+
+		private bool IsTargetValid(WorldTarget target) {
+			return AbilityTargetValidator.IsCandidateValid(
+				m_abilityDefinition,
+				m_caster,
+				target
+			);
+		}
+
+		#endregion
+
+		#region Caster
+
+		private void UpdateCasterFacing(WorldTarget target) {
+			m_caster.UnitMotor?.FaceTowards(target.Position);
+		}
+
+		#endregion
+
+		#region Preview
+
+		private void UpdateAreaPreview() {
+
+			Vector3 center = m_caster.transform.position;
+
+			if (m_areaRingId < 0) {
+				m_previewPresenter.TryShowAreaRing(
+					center,
+					m_rangeRadius,
+					out m_areaRingId
+				);
+
+				return;
+			}
+
+			m_previewPresenter.ShowAreaRing(
+				m_areaRingId,
+				center,
+				m_rangeRadius
+			);
+		}
+
+		private void UpdateEnemyPreview(WorldTarget target) {
+
+			m_enemyPositions.Clear();
+
+			if (IsTargetValid(target)) {
+
+				GridSystem grid = m_caster.GridSystem;
+
+				if (grid.TryGetGridPosition(
+					target.Position,
+					out Vector2Int gridPosition)) {
+
+					m_enemyPositions.Add(gridPosition);
+				}
+			}
+
+			m_previewPresenter.SetSelectedEnemyCells(
+				m_enemyPositions
+			);
 
 		}
+
+		private void ClearAreaPreview() {
+
+			if (m_areaRingId < 0)
+				return;
+
+			m_previewPresenter?.HideAreaRing(m_areaRingId);
+			m_areaRingId = -1;
+
+		}
+
+		private void ClearEnemyHighlight() {
+			m_enemyPositions.Clear();
+			m_previewPresenter?.SetSelectedEnemyCells(m_enemyPositions);
+		}
+
+		private void ClearPreview() {
+			ClearAreaPreview();
+			ClearEnemyHighlight();
+		}
+
+		#endregion
 
 	}
 

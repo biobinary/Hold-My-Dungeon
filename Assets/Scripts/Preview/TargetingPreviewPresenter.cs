@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Sisus.Init;
 
 [Service(LoadScene = "PreloadScene")]
@@ -8,7 +9,9 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	private GridSystem m_gridSystem;
 
 	[Header("Views")]
-	[SerializeField] private GridPreviewView m_gridPreviewView;
+	[FormerlySerializedAs("m_gridPreviewView")]
+	[SerializeField] private GridPathPreviewView m_gridPathPreviewView;
+	[SerializeField] private GridEnemyPreviewView m_gridEnemyPreviewView;
 	[SerializeField] private LineRenderer m_targetLineRenderer;
 	[SerializeField] private PathIndicatorView m_pathIndicatorView;
 	[SerializeField] private AreaRingIndicatorView m_areaRingIndicatorView;
@@ -19,6 +22,8 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	[SerializeField] private Color m_invalidTargetColor = Color.red;
 	
 	private readonly List<(Vector2Int, Vector3)> m_validPositions = new();
+	private readonly List<(Vector2Int, Vector3)> m_enemyPositions = new();
+	private readonly HashSet<Vector2Int> m_uniqueEnemyCells = new();
 	private readonly GradientColorKey[] m_targetLineColorKeys = new GradientColorKey[2];
 	private Gradient m_targetLineGradient;
 	private Color m_targetLineColor;
@@ -30,7 +35,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	public void ShowGridHighlight(IReadOnlyList<Vector2Int> validGridPositions) {
 
 		if (!isActiveAndEnabled || m_gridSystem == null || !m_gridSystem.HasActiveGrid ||
-			m_gridPreviewView == null || validGridPositions == null || validGridPositions.Count == 0) {
+			m_gridPathPreviewView == null || validGridPositions == null || validGridPositions.Count == 0) {
 			ClearGridPathAndLine();
 			return;
 		}
@@ -47,7 +52,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 				m_validPositions.Add((gridPosition, worldPosition));
 		}
 
-		m_gridPreviewView.ShowGridHighlight(
+		m_gridPathPreviewView.ShowGridHighlight(
 			m_validPositions,
 			m_gridSystem.GetCellSize()
 		);
@@ -63,7 +68,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 		}
 
 		m_validPositions.Clear();
-		m_gridPreviewView?.Clear();
+		m_gridPathPreviewView?.Clear();
 
 		Color color = isValid ? m_validTargetColor : m_invalidTargetColor;
 		int pointCount = Mathf.Max(3, m_targetLinePointCount);
@@ -86,10 +91,42 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 		if (!isActiveAndEnabled || m_gridSystem == null || !m_gridSystem.HasActiveGrid)
 			gridPosition = null;
 
-		if (m_gridPreviewView == null)
+		if (m_gridPathPreviewView == null)
 			return;
 
-		m_gridPreviewView.SetHoveredCell(gridPosition);
+		m_gridPathPreviewView.SetHoveredCell(gridPosition);
+
+	}
+
+	public void SetSelectedEnemyCells(IReadOnlyList<Vector2Int> cells) {
+
+		if (m_gridEnemyPreviewView == null)
+			return;
+
+		if (!isActiveAndEnabled || cells == null || cells.Count == 0) {
+			m_gridEnemyPreviewView.Clear();
+			return;
+		}
+
+		if (m_gridSystem == null || !m_gridSystem.HasActiveGrid) {
+			m_gridEnemyPreviewView.Clear();
+			return;
+		}
+
+		m_enemyPositions.Clear();
+		m_uniqueEnemyCells.Clear();
+
+		foreach (Vector2Int cell in cells) {
+			
+			if (!m_uniqueEnemyCells.Add(cell))
+				continue;
+
+			if (m_gridSystem.TryGetWorldPosition(cell, out Vector3 worldPosition))
+				m_enemyPositions.Add((cell, worldPosition));
+
+		}
+
+		m_gridEnemyPreviewView.ShowCells(m_enemyPositions, m_gridSystem.GetCellSize());
 
 	}
 
@@ -127,12 +164,9 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	}
 
 	public void ClearPreview() {
-
 		ClearGridPathAndLine();
-
-		if (m_areaRingIndicatorView != null)
-			m_areaRingIndicatorView.Clear();
-
+		m_areaRingIndicatorView?.Clear();
+		m_gridEnemyPreviewView?.Clear();
 	}
 
 	private void UpdateTargetLineGradient(Color color) {
@@ -160,7 +194,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	private void ClearGridPathAndLine() {
 		
 		m_validPositions.Clear();
-		m_gridPreviewView?.Clear();
+		m_gridPathPreviewView?.Clear();
 		m_pathIndicatorView?.Clear();
 
 		if (m_targetLineRenderer != null) {

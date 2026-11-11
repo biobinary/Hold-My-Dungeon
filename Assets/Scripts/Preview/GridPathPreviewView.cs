@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
-public class GridPreviewView : MonoBehaviour {
+public class GridPathPreviewView : MonoBehaviour {
 	
 	[Header("References")]
 	[SerializeField] private GameObject m_gridMarkerPrefab;

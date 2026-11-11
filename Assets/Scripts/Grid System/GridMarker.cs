@@ -18,7 +18,7 @@ public class GridMarker : MonoBehaviour {
 
 	private Renderer m_renderer;
 	private MaterialPropertyBlock m_normalProperties;
-	private MaterialPropertyBlock m_hoverProperties;
+	private MaterialPropertyBlock m_colorProperties;
 	private Transform m_visual;
 	private Vector3 m_originalVisualLocalPosition;
 	private float m_hoverOffset;
@@ -69,10 +69,10 @@ public class GridMarker : MonoBehaviour {
 		m_originalVisualLocalPosition = m_visual.localPosition;
 		
 		m_normalProperties = new MaterialPropertyBlock();
-		m_hoverProperties = new MaterialPropertyBlock();
+		m_colorProperties = new MaterialPropertyBlock();
 		
 		m_renderer.GetPropertyBlock(m_normalProperties);
-		m_renderer.GetPropertyBlock(m_hoverProperties);
+		m_renderer.GetPropertyBlock(m_colorProperties);
 		
 		return true;
 	
@@ -101,15 +101,21 @@ public class GridMarker : MonoBehaviour {
 
 		m_isHovered = hovered;
 		
-		if (hovered) {
-			m_hoverProperties.SetColor(BorderColorId, m_hoverBorderColor);
-			m_hoverProperties.SetColor(FillColorId, m_hoverFillColor);
-			m_renderer.SetPropertyBlock(m_hoverProperties);
-		
-		} else {
+		if (hovered)
+			SetColors(m_hoverBorderColor, m_hoverFillColor);
+		else
 			RestoreColors();
-		
-		}
+
+	}
+
+	public void SetColors(Color borderColor, Color fillColor) {
+
+		if (!Initialize())
+			return;
+
+		m_colorProperties.SetColor(BorderColorId, borderColor);
+		m_colorProperties.SetColor(FillColorId, fillColor);
+		m_renderer.SetPropertyBlock(m_colorProperties);
 
 	}
 

@@ -164,7 +164,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d4c2e568daee0c49877cb0ee6e8b2d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetingPreviewPresenter
-  m_gridPreviewView: {fileID: 1262866573}
+  m_gridPathPreviewView: {fileID: 1262866573}
+  m_gridEnemyPreviewView: {fileID: 1262866576}
   m_targetLineRenderer: {fileID: 1500000002}
   m_pathIndicatorView: {fileID: 2018245576}
   m_areaRingIndicatorView: {fileID: 1664827202}
@@ -267,56 +268,12 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1262866572}
+  - {fileID: 1262866575}
   - {fileID: 1500000001}
   - {fileID: 2018245575}
   - {fileID: 1664827201}
   m_Father: {fileID: 33143007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1664827200
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1664827201}
-  - component: {fileID: 1664827202}
-  m_Layer: 0
-  m_Name: Area Ring Indicator View
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1664827201
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1664827200}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 542787877}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1664827202
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1664827200}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b28acc8a734bb2c439e1d85d065b4932, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AreaRingIndicatorView
-  m_indicatorPrefab: {fileID: 9202122578268051015, guid: 0688772d8b15d7344baeeeb0bc311079, type: 3}
 --- !u!1 &960482634
 GameObject:
   m_ObjectHideFlags: 0
@@ -475,7 +432,7 @@ GameObject:
   - component: {fileID: 1262866572}
   - component: {fileID: 1262866573}
   m_Layer: 0
-  m_Name: Grid View
+  m_Name: Grid Path Preview View
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -507,9 +464,57 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a9ae1885324b78d4e86655753091f00d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GridPreviewView
+  m_EditorClassIdentifier: Assembly-CSharp::GridPathPreviewView
   m_gridMarkerPrefab: {fileID: 1788625787616931853, guid: d0578dbe0f6d3474389eaab64766b6e2, type: 3}
   m_surfaceOffset: 0.02
+--- !u!1 &1262866574
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1262866575}
+  - component: {fileID: 1262866576}
+  m_Layer: 0
+  m_Name: Grid Enemy Preview View
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1262866575
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1262866574}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 542787877}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1262866576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1262866574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70e4277c22e44913a23d80d970e239eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GridEnemyPreviewView
+  m_gridMarkerPrefab: {fileID: 3523644982459292856, guid: d0578dbe0f6d3474389eaab64766b6e2, type: 3}
+  m_surfaceOffset: 0.03
+  m_borderColor: {r: 1, g: 0.1, b: 0.1, a: 1}
+  m_fillColor: {r: 1, g: 0.35, b: 0.35, a: 1}
 --- !u!1 &1500000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -679,6 +684,52 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!1 &1664827200
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1664827201}
+  - component: {fileID: 1664827202}
+  m_Layer: 0
+  m_Name: Area Ring Indicator View
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1664827201
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1664827200}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 542787877}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1664827202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1664827200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28acc8a734bb2c439e1d85d065b4932, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AreaRingIndicatorView
+  m_indicatorPrefab: {fileID: 9202122578268051015, guid: 0688772d8b15d7344baeeeb0bc311079, type: 3}
+  m_surfaceOffset: 0.1
 --- !u!1 &2018245574
 GameObject:
   m_ObjectHideFlags: 0
