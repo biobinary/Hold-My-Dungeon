@@ -110,7 +110,10 @@ public static class AbilityTargetValidator {
 	}
 
 	private static bool IsWorldTargetValid(
-		AbilityDefinition definition, AbilityTargetRules rules, Unit caster, WorldTarget candidate) {
+		AbilityDefinition definition, 
+		AbilityTargetRules rules, 
+		Unit caster, 
+		WorldTarget candidate) {
 
 		if (!IsUnitValid(caster))
 			return false;
@@ -161,11 +164,22 @@ public static class AbilityTargetValidator {
 		if (!grid.IsValidGridPosition(targetPosition))
 			return false;
 
-		if (rules.RangeMode != AbilityTargetRangeMode.GridDistance)
-			return false;
-
-		if (Vector2Int.Distance(caster.GridPosition, targetPosition) > Mathf.Max(0f, definition.Range))
-			return false;
+		switch (rules.RangeMode) {
+		
+			case AbilityTargetRangeMode.GridDistance:
+				if (Vector2Int.Distance(caster.GridPosition, targetPosition) > Mathf.Max(0f, definition.Range))
+					return false;
+				break;
+			
+			case AbilityTargetRangeMode.WorldDistance:
+				if (!IsWithinWorldRange(caster.transform.position, candidate.Position, definition.Range))
+					return false;
+				break;
+			
+			default:
+				return false;
+		
+		}
 
 		Vector3 direction = candidate.Position - origin.position;
 		float distance = direction.magnitude;
@@ -182,7 +196,12 @@ public static class AbilityTargetValidator {
 	}
 
 	private static bool HasWorldTargetLineOfSight(
-		Unit caster, Collider target, Vector3 origin, Vector3 direction, float distance, LayerMask layers) {
+		Unit caster, 
+		Collider target, 
+		Vector3 origin, 
+		Vector3 direction, 
+		float distance, 
+		LayerMask layers) {
 
 		const float endpointTolerance = 0.01f;
 		RaycastHit[] hits = Physics.RaycastAll(
@@ -190,6 +209,7 @@ public static class AbilityTargetValidator {
 
 		float nearestDistance = float.PositiveInfinity;
 		Collider nearestCollider = null;
+		
 		foreach (RaycastHit hit in hits) {
 			Collider collider = hit.collider;
 			if (collider == null || !collider.enabled || !collider.gameObject.activeInHierarchy)
@@ -237,19 +257,31 @@ public static class AbilityTargetValidator {
 	private static bool IsInRange(
 		AbilityDefinition definition, AbilityTargetRules rules, Unit caster, Unit target) {
 
+		if (rules.RangeMode == AbilityTargetRangeMode.WorldDistance)
+			return IsWithinWorldRange(caster.transform.position, target.transform.position, definition.Range);
+
 		Vector2Int offset = target.GridPosition - caster.GridPosition;
 		if (offset == Vector2Int.zero)
 			return false;
 
 		switch (rules.RangeMode) {
+			
 			case AbilityTargetRangeMode.Adjacent:
 				return Mathf.Abs(offset.x) <= 1 && Mathf.Abs(offset.y) <= 1;
+			
 			case AbilityTargetRangeMode.GridDistance:
 				return Vector2Int.Distance(caster.GridPosition, target.GridPosition) <= Mathf.Max(0f, definition.Range);
+
 			default:
 				return false;
+
 		}
 
+	}
+
+	private static bool IsWithinWorldRange(Vector3 origin, Vector3 destination, float range) {
+		Vector2 offset = new Vector2(destination.x - origin.x, destination.z - origin.z);
+		return offset.magnitude <= Mathf.Max(0f, range);
 	}
 
 	private static bool HasLineOfSight(Unit caster, Unit target, Collider collider, LayerMask obstacleLayers) {

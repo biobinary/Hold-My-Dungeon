@@ -64,7 +64,11 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 			if (grid == null || !grid.HasActiveGrid)
 				return;
 
-			m_rangeRadius = grid.GetCellSize() * 1.5f;
+			bool isWorldDistance = (
+				m_abilityDefinition.TargetRules.RangeMode == AbilityTargetRangeMode.WorldDistance
+			);
+
+			m_rangeRadius = isWorldDistance ? m_abilityDefinition.Range : grid.GetCellSize() * 1.5f;
 
 		}
 

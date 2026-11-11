@@ -44,6 +44,9 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 		private List<long> m_targetCandidatePreviewIDs = new();
 		private long m_currentCandidatePreviewID = -1;
 
+		private long m_casterRangeId = -1;
+		private readonly float m_rangeRadius;
+
 		public Session(
 			Unit caster,
 			ActionExecutor actionExecutor,
@@ -60,6 +63,18 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 				? abilityDefinition.TargetRules.TargetLayers.value
 				: 0;
 
+			GridSystem grid = m_caster.GridSystem;
+
+			if (grid == null || !grid.HasActiveGrid)
+				return;
+
+			bool isWorldDistance = (
+				m_abilityDefinition.TargetRules.RangeMode == AbilityTargetRangeMode.WorldDistance
+			);
+
+			m_rangeRadius = isWorldDistance ? 
+				m_abilityDefinition.Range : m_abilityDefinition.Range * grid.GetCellSize();
+
 		}
 
 		public void OnEnter() {
@@ -67,8 +82,12 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 		}
 
 		public void Tick(WorldTarget target) {
+			
+			UpdateCasterRangePreview();
+			
 			if (!m_isFinished)
 				TryUpdateTarget(target, out _);
+
 		}
 
 		public void Next(WorldTarget target) {
@@ -119,6 +138,7 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 
 		public void OnExit() {
 			m_isFinished = true;
+			ClearCasterRangePreview();
 			m_previewPresenter?.ClearPreview();
 		}
 
@@ -157,31 +177,72 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 				resolvedTarget
 			);
 
-			if (m_previewPresenter == null)
-				return isValid;
-
 			if (m_currentCandidatePreviewID < 0) {
 				
-				m_previewPresenter.TryShowLineTarget(
-					origin,
-					resolvedTarget.Position,
-					isValid,
-					out m_currentCandidatePreviewID
-				);
+				if(m_previewPresenter != null) {
+
+					m_previewPresenter.TryShowLineTarget(
+						origin,
+						resolvedTarget.Position,
+						isValid,
+						out m_currentCandidatePreviewID
+					);	
+
+				}
 
 
 			} else {
 
-				m_previewPresenter.ShowLineTarget(
-					m_currentCandidatePreviewID,
-					origin,
-					resolvedTarget.Position,
-					isValid
-				);
+				if (m_previewPresenter != null) {
+
+					m_previewPresenter.ShowLineTarget(
+						m_currentCandidatePreviewID,
+						origin,
+						resolvedTarget.Position,
+						isValid
+					);
+				
+				}
 
 			}
 
 			return isValid;
+
+		}
+
+		private void UpdateCasterRangePreview() {
+
+			if (m_previewPresenter == null)
+				return;
+
+			Vector3 center = m_caster.transform.position;
+
+			if (m_casterRangeId < 0) {
+				
+				m_previewPresenter.TryShowAreaRing(
+					center,
+					m_rangeRadius,
+					out m_casterRangeId
+				);
+
+				return;
+			}
+
+			m_previewPresenter.ShowAreaRing(
+				m_casterRangeId,
+				center,
+				m_rangeRadius
+			);
+
+		}
+
+		private void ClearCasterRangePreview() {
+
+			if (m_casterRangeId < 0 || m_previewPresenter == null)
+				return;
+
+			m_previewPresenter?.HideAreaRing(m_casterRangeId);
+			m_casterRangeId = -1;
 
 		}
 

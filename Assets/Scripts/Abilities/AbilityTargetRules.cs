@@ -17,7 +17,8 @@ public enum AbilityTargetRelation {
 
 public enum AbilityTargetRangeMode {
 	Adjacent,
-	GridDistance
+	GridDistance,
+	WorldDistance
 }
 
 [Serializable]
