@@ -12,21 +12,13 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	[FormerlySerializedAs("m_gridPreviewView")]
 	[SerializeField] private GridPathPreviewView m_gridPathPreviewView;
 	[SerializeField] private GridEnemyPreviewView m_gridEnemyPreviewView;
-	[SerializeField] private LineRenderer m_targetLineRenderer;
 	[SerializeField] private PathIndicatorView m_pathIndicatorView;
 	[SerializeField] private AreaRingIndicatorView m_areaRingIndicatorView;
-
-	[Header("Target Line")]
-	[SerializeField, Min(3)] private int m_targetLinePointCount = 5;
-	[SerializeField] private Color m_validTargetColor = Color.green;
-	[SerializeField] private Color m_invalidTargetColor = Color.red;
+	[SerializeField] private TargetingLineView m_targetingLineView;
 	
 	private readonly List<(Vector2Int, Vector3)> m_validPositions = new();
 	private readonly List<(Vector2Int, Vector3)> m_enemyPositions = new();
 	private readonly HashSet<Vector2Int> m_uniqueEnemyCells = new();
-	private readonly GradientColorKey[] m_targetLineColorKeys = new GradientColorKey[2];
-	private Gradient m_targetLineGradient;
-	private Color m_targetLineColor;
 
 	protected override void Init(GridSystem gridSystem) {
 		m_gridSystem = gridSystem;
@@ -40,11 +32,6 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 			return;
 		}
 
-		if (m_targetLineRenderer != null) {
-			m_targetLineRenderer.enabled = false;
-			m_targetLineRenderer.positionCount = 0;
-		}
-
 		m_validPositions.Clear();
 
 		foreach (Vector2Int gridPosition in validGridPositions) {
@@ -56,33 +43,6 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 			m_validPositions,
 			m_gridSystem.GetCellSize()
 		);
-
-	}
-
-	public void ShowTargetLine(Vector3 start, Vector3 end, bool isValid) {
-
-		if (!isActiveAndEnabled || 
-			m_targetLineRenderer == null) {
-			ClearGridPathAndLine();
-			return;
-		}
-
-		m_validPositions.Clear();
-		m_gridPathPreviewView?.Clear();
-
-		Color color = isValid ? m_validTargetColor : m_invalidTargetColor;
-		int pointCount = Mathf.Max(3, m_targetLinePointCount);
-		
-		m_targetLineRenderer.useWorldSpace = true;
-		m_targetLineRenderer.positionCount = pointCount;
-		
-		for (int i = 0; i < pointCount; i++) {
-			float t = (float)i / (pointCount - 1);
-			m_targetLineRenderer.SetPosition(i, Vector3.Lerp(start, end, t));
-		}
-
-		UpdateTargetLineGradient(color);
-		m_targetLineRenderer.enabled = true;
 
 	}
 
@@ -163,32 +123,40 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
 	}
 
+	public bool TryShowLineTarget(Vector3 start, Vector3 end, bool isValid, out long id) {
+
+		id = -1;
+		if (!isActiveAndEnabled || m_targetingLineView == null)
+			return false;
+
+		return m_targetingLineView.TryShowLine(
+			start, 
+			end, 
+			isValid,
+			out id
+		);
+
+	}
+
+	public void ShowLineTarget(long id, Vector3 start, Vector3 end, bool isValid) {
+
+		if (isActiveAndEnabled && m_targetingLineView != null)
+			m_targetingLineView.ShowLine(id, start, end, isValid);
+
+	}
+
+	public void HideLineTarget(long id) {
+
+		if (m_targetingLineView != null)
+			m_targetingLineView.HideLine(id);
+
+	}
+
 	public void ClearPreview() {
 		ClearGridPathAndLine();
 		m_areaRingIndicatorView?.Clear();
 		m_gridEnemyPreviewView?.Clear();
-	}
-
-	private void UpdateTargetLineGradient(Color color) {
-
-		if (m_targetLineGradient == null) {
-			m_targetLineGradient = new Gradient();
-			m_targetLineGradient.SetAlphaKeys(new[] {
-				new GradientAlphaKey(0.0f, 0.0f),
-				new GradientAlphaKey(1.0f, 0.25f),
-				new GradientAlphaKey(1.0f, 0.75f),
-				new GradientAlphaKey(0.0f, 1.0f)
-			});
-		} else if (m_targetLineColor.Equals(color)) {
-			return;
-		}
-
-		m_targetLineColor = color;
-		m_targetLineColorKeys[0] = new GradientColorKey(color, 0.0f);
-		m_targetLineColorKeys[1] = new GradientColorKey(color, 1.0f);
-		m_targetLineGradient.SetColorKeys(m_targetLineColorKeys);
-		m_targetLineRenderer.colorGradient = m_targetLineGradient;
-
+		m_targetingLineView?.Clear();
 	}
 
 	private void ClearGridPathAndLine() {
@@ -196,11 +164,6 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 		m_validPositions.Clear();
 		m_gridPathPreviewView?.Clear();
 		m_pathIndicatorView?.Clear();
-
-		if (m_targetLineRenderer != null) {
-			m_targetLineRenderer.enabled = false;
-			m_targetLineRenderer.positionCount = 0;
-		}
 
 	}
 

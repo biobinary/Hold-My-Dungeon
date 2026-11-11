@@ -4,9 +4,8 @@ using UnityEngine.Pool;
 
 public class AreaRingIndicatorView : MonoBehaviour {
 
-	private const float SurfaceOffset = 0.02f;
-
 	[SerializeField] private AreaRingIndicator m_indicatorPrefab;
+	[SerializeField] private float m_surfaceOffset = 0.02f;
 
 	private readonly Dictionary<long, AreaRingIndicator> m_activeIndicators = new();
 	private IObjectPool<AreaRingIndicator> m_indicatorPool;
@@ -45,7 +44,7 @@ public class AreaRingIndicatorView : MonoBehaviour {
 			return false;
 		}
 
-		indicator.transform.position = center + Vector3.up * SurfaceOffset;
+		indicator.transform.position = center + Vector3.up * m_surfaceOffset;
 		id = ++m_lastIndicatorId;
 		m_activeIndicators.Add(id, indicator);
 		indicator.gameObject.SetActive(true);
@@ -63,7 +62,7 @@ public class AreaRingIndicatorView : MonoBehaviour {
 			return;
 		}
 
-		indicator.transform.position = center + Vector3.up * SurfaceOffset;
+		indicator.transform.position = center + Vector3.up * m_surfaceOffset;
 
 	}
 
