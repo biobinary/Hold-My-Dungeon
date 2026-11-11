@@ -11,6 +11,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	[SerializeField] private GridPreviewView m_gridPreviewView;
 	[SerializeField] private LineRenderer m_targetLineRenderer;
 	[SerializeField] private PathIndicatorView m_pathIndicatorView;
+	[SerializeField] private AreaRingIndicatorView m_areaRingIndicatorView;
 
 	[Header("Target Line")]
 	[SerializeField, Min(3)] private int m_targetLinePointCount = 5;
@@ -18,6 +19,9 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	[SerializeField] private Color m_invalidTargetColor = Color.red;
 	
 	private readonly List<(Vector2Int, Vector3)> m_validPositions = new();
+	private readonly GradientColorKey[] m_targetLineColorKeys = new GradientColorKey[2];
+	private Gradient m_targetLineGradient;
+	private Color m_targetLineColor;
 
 	protected override void Init(GridSystem gridSystem) {
 		m_gridSystem = gridSystem;
@@ -27,7 +31,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
 		if (!isActiveAndEnabled || m_gridSystem == null || !m_gridSystem.HasActiveGrid ||
 			m_gridPreviewView == null || validGridPositions == null || validGridPositions.Count == 0) {
-			ClearPreview();
+			ClearGridPathAndLine();
 			return;
 		}
 
@@ -54,7 +58,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
 		if (!isActiveAndEnabled || 
 			m_targetLineRenderer == null) {
-			ClearPreview();
+			ClearGridPathAndLine();
 			return;
 		}
 
@@ -72,24 +76,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 			m_targetLineRenderer.SetPosition(i, Vector3.Lerp(start, end, t));
 		}
 
-		Gradient gradient = new Gradient();
-
-		GradientColorKey[] colorKey = new GradientColorKey[] {
-			new GradientColorKey(color, 0.0f),
-			new GradientColorKey(color, 1.0f)
-		};
-
-		GradientAlphaKey[] alphaKey = new GradientAlphaKey[] {
-			new GradientAlphaKey(0.0f, 0.0f),
-			new GradientAlphaKey(1.0f, 0.25f),
-			new GradientAlphaKey(1.0f, 0.75f),
-			new GradientAlphaKey(0.0f, 1.0f)
-		};
-
-		gradient.SetColorKeys(colorKey);
-		gradient.SetAlphaKeys(alphaKey);
-
-		m_targetLineRenderer.colorGradient = gradient;
+		UpdateTargetLineGradient(color);
 		m_targetLineRenderer.enabled = true;
 
 	}
@@ -115,7 +102,62 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
 	}
 
+	public bool TryShowAreaRing(Vector3 center, float radius, out long id) {
+
+		id = -1;
+		if (!isActiveAndEnabled || m_areaRingIndicatorView == null)
+			return false;
+
+		return m_areaRingIndicatorView.TryShowIndicator(center, radius, out id);
+
+	}
+
+	public void ShowAreaRing(long id, Vector3 center, float radius) {
+
+		if (isActiveAndEnabled && m_areaRingIndicatorView != null)
+			m_areaRingIndicatorView.ShowIndicator(id, center, radius);
+
+	}
+
+	public void HideAreaRing(long id) {
+
+		if (m_areaRingIndicatorView != null)
+			m_areaRingIndicatorView.HideIndicator(id);
+
+	}
+
 	public void ClearPreview() {
+
+		ClearGridPathAndLine();
+
+		if (m_areaRingIndicatorView != null)
+			m_areaRingIndicatorView.Clear();
+
+	}
+
+	private void UpdateTargetLineGradient(Color color) {
+
+		if (m_targetLineGradient == null) {
+			m_targetLineGradient = new Gradient();
+			m_targetLineGradient.SetAlphaKeys(new[] {
+				new GradientAlphaKey(0.0f, 0.0f),
+				new GradientAlphaKey(1.0f, 0.25f),
+				new GradientAlphaKey(1.0f, 0.75f),
+				new GradientAlphaKey(0.0f, 1.0f)
+			});
+		} else if (m_targetLineColor.Equals(color)) {
+			return;
+		}
+
+		m_targetLineColor = color;
+		m_targetLineColorKeys[0] = new GradientColorKey(color, 0.0f);
+		m_targetLineColorKeys[1] = new GradientColorKey(color, 1.0f);
+		m_targetLineGradient.SetColorKeys(m_targetLineColorKeys);
+		m_targetLineRenderer.colorGradient = m_targetLineGradient;
+
+	}
+
+	private void ClearGridPathAndLine() {
 		
 		m_validPositions.Clear();
 		m_gridPreviewView?.Clear();
