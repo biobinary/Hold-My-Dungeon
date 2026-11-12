@@ -234,10 +234,9 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 			if (isValid)
 				m_hoverImpactCenter = groundTarget.Position;
 
-			UpdateRing(
+			UpdateImpactRing(
 				ref m_hoverRingId, 
 				groundTarget.Position, 
-				m_abilityDefinition.ImpactRadius,
 				isValid
 			);
 			
@@ -250,19 +249,20 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 			if (m_previewPresenter == null)
 				return;
 
-			float radius = m_abilityDefinition.ImpactRadius;
-			CollectValidImpactCenters(radius);
+			AbilityTargetRules rules = m_abilityDefinition.TargetRules;
+			CollectValidImpactCenters();
 
 			m_areaUnitPreview.Update(
 				m_caster, 
-				m_abilityDefinition.TargetRules.Relation, 
+				rules.Relation, 
+				rules.RangeMode,
 				m_validImpactCenters, 
-				radius
+				m_abilityDefinition.ImpactRadius
 			);
 
 		}
 
-		private void CollectValidImpactCenters(float radius) {
+		private void CollectValidImpactCenters() {
 
 			m_validImpactCenters.Clear();
 
@@ -280,7 +280,7 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				Vector3 center = selection.Target.Position;
 				
 				if (selection.IsValid != isValid || selection.RingId < 0) {
-					UpdateRing(ref selection.RingId, center, radius, isValid);
+					UpdateImpactRing(ref selection.RingId, center, isValid);
 					selection.IsValid = isValid;
 					m_selectedTargets[i] = selection;
 				}
@@ -317,6 +317,25 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				return default;
 
 			return new WorldTarget(hit);
+
+		}
+
+		private void UpdateImpactRing(ref long id, Vector3 center, bool isValid) {
+			
+			float radius = m_abilityDefinition.ImpactRadius;
+			
+			if (m_abilityDefinition.TargetRules.RangeMode == AbilityTargetRangeMode.GridDistance) {
+				
+				GridSystem grid = m_caster.GridSystem;
+				radius *= grid.GetCellSize();
+			
+				if (grid.TryGetGridPosition(center, out Vector2Int cell) &&
+					grid.TryGetWorldPosition(cell, out Vector3 cellCenter))
+					center = cellCenter;
+			
+			}
+
+			UpdateRing(ref id, center, radius, isValid);
 
 		}
 

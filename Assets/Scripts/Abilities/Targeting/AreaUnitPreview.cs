@@ -5,6 +5,7 @@ internal sealed class AreaUnitPreview {
 
 	private readonly TargetingPreviewPresenter m_presenter;
 	private readonly List<Unit> m_gridUnits = new();
+	private readonly List<Vector2Int> m_gridImpactCenters = new();
 	private readonly Dictionary<Vector2Int, UnitFaction> m_affectedCells = new();
 	private readonly Dictionary<Vector2Int, long> m_unitMarkerIds = new();
 	private readonly List<Vector2Int> m_cellsToClear = new();
@@ -16,6 +17,7 @@ internal sealed class AreaUnitPreview {
 	public void Update(
 		Unit caster,
 		AbilityTargetRelation relation,
+		AbilityTargetRangeMode rangeMode,
 		IReadOnlyList<Vector3> impactCenters,
 		float radius) {
 
@@ -27,7 +29,11 @@ internal sealed class AreaUnitPreview {
 			return;
 		}
 
-		CollectAffectedCells(caster, relation, impactCenters, radius * radius);
+		bool useGridDistance = rangeMode == AbilityTargetRangeMode.GridDistance;
+		if (useGridDistance)
+			CollectGridImpactCenters(caster.GridSystem, impactCenters);
+
+		CollectAffectedCells(caster, relation, impactCenters, radius * radius, useGridDistance);
 		UpdateUnitGridMarkers();
 
 	}
@@ -43,11 +49,23 @@ internal sealed class AreaUnitPreview {
 	
 	}
 
+	private void CollectGridImpactCenters(GridSystem grid, IReadOnlyList<Vector3> impactCenters) {
+		m_gridImpactCenters.Clear();
+
+		for (int i = 0; i < impactCenters.Count; i++) {
+			if (!grid.TryGetGridPosition(impactCenters[i], out Vector2Int cell))
+				continue;
+			if (grid.IsValidGridPosition(cell))
+				m_gridImpactCenters.Add(cell);
+		}
+	}
+
 	private void CollectAffectedCells(
 		Unit caster, 
 		AbilityTargetRelation relation, 
 		IReadOnlyList<Vector3> impactCenters, 
-		float radiusSquared) {
+		float radiusSquared,
+		bool useGridDistance) {
 
 		m_affectedCells.Clear();
 		caster.GridSystem.GridMap.CopyUnits(m_gridUnits);
@@ -72,16 +90,36 @@ internal sealed class AreaUnitPreview {
 			if (relation == AbilityTargetRelation.Enemy && isAlly)
 				continue;
 			
-			if (!IsWithinImpactRadius(unit.transform.position, impactCenters, radiusSquared))
+			Vector2Int gridPosition = unit.GridPosition;
+			bool isWithinImpactRadius = useGridDistance
+				? IsWithinGridImpactRadius(gridPosition, radiusSquared)
+				: IsWithinImpactRadius(unit.transform.position, impactCenters, radiusSquared);
+			
+			if (!isWithinImpactRadius)
 				continue;
 
-			Vector2Int gridPosition = unit.GridPosition;
 			if (isAlly && m_affectedCells.ContainsKey(gridPosition))
 				continue;
 
 			m_affectedCells[gridPosition] = faction;
 
 		}
+
+	}
+
+	private bool IsWithinGridImpactRadius(Vector2Int position, float radiusSquared) {
+		
+		foreach (Vector2Int center in m_gridImpactCenters) {
+		
+			float x = (float)position.x - center.x;
+			float z = (float)position.y - center.y;
+			
+			if (x * x + z * z <= radiusSquared)
+				return true;
+		
+		}
+
+		return false;
 
 	}
 

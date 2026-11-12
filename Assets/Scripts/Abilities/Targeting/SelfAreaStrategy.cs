@@ -145,28 +145,41 @@ public sealed class SelfAreaStrategy : AbilityTargetingStrategy {
 				return;
 
 			Unit caster = m_target.Caster;
+			AbilityTargetRules rules = m_abilityDefinition.TargetRules;
 			Vector3 center = caster.transform.position;
-			float radius = m_abilityDefinition.ImpactRadius;
+			float impactRadius = m_abilityDefinition.ImpactRadius;
+			float ringRadius = impactRadius;
+
+			if (rules.RangeMode == AbilityTargetRangeMode.GridDistance) {
+				GridSystem grid = caster.GridSystem;
+				if (!grid.TryGetWorldPosition(caster.GridPosition, out center)) {
+					Back();
+					return;
+				}
+
+				ringRadius *= grid.GetCellSize();
+			}
 			
 			if (m_ringId < 0)
 				m_previewPresenter.TryShowAreaRing(
 					center, 
-					radius, 
+					ringRadius, 
 					out m_ringId
 				);
 			else
 				m_previewPresenter.ShowAreaRing(
 					m_ringId, 
 					center, 
-					radius
+					ringRadius
 				);
 
 			m_impactCenters[0] = center;
 			m_areaUnitPreview.Update(
 				caster, 
-				m_abilityDefinition.TargetRules.Relation, 
+				rules.Relation, 
+				rules.RangeMode,
 				m_impactCenters, 
-				radius
+				impactRadius
 			);
 		
 		}
