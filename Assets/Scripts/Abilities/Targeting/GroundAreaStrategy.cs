@@ -34,13 +34,10 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 		private readonly CombatManager m_combatManager;
 		private readonly TargetingPreviewPresenter m_previewPresenter;
 		private readonly AbilityDefinition m_abilityDefinition;
+		private readonly AreaUnitPreview m_areaUnitPreview;
 		
 		private readonly List<(WorldTarget Target, long RingId, bool IsValid)> m_selectedTargets = new();
 		private readonly List<Vector3> m_validImpactCenters = new();
-		private readonly List<Unit> m_gridUnits = new();
-		private readonly Dictionary<Vector2Int, UnitFaction> m_affectedCells = new();
-		private readonly Dictionary<Vector2Int, long> m_unitMarkerIds = new();
-		private readonly List<Vector2Int> m_cellsToClear = new();
 
 		private GridMap m_gridMap;
 		private int m_requiredTargetCount;
@@ -62,12 +59,15 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 			m_combatManager = combatManager;
 			m_previewPresenter = previewPresenter;
 			m_abilityDefinition = abilityDefinition;
+			m_areaUnitPreview = new AreaUnitPreview(previewPresenter);
 
 		}
 
 		public void OnEnter() {
 
-			if (!AbilityTargetValidator.TryGetGroundAreaTargetCount(m_abilityDefinition, out m_requiredTargetCount)) {
+			if (!AbilityTargetValidator.TryGetGroundAreaTargetCount(
+				m_abilityDefinition, 
+				out m_requiredTargetCount)) {
 				Cancel();
 				return;
 			}
@@ -161,7 +161,7 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				HideRing(selection.RingId);
 
 			m_selectedTargets.Clear();
-			ClearUnitGridPreview();
+			m_areaUnitPreview.Clear();
 
 		}
 
@@ -253,13 +253,12 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 			float radius = m_abilityDefinition.ImpactRadius;
 			CollectValidImpactCenters(radius);
 
-			if (m_validImpactCenters.Count == 0) {
-				ClearUnitGridPreview();
-				return;
-			}
-
-			CollectAffectedCells(radius * radius);
-			UpdateUnitGridMarkers();
+			m_areaUnitPreview.Update(
+				m_caster, 
+				m_abilityDefinition.TargetRules.Relation, 
+				m_validImpactCenters, 
+				radius
+			);
 
 		}
 
@@ -290,103 +289,6 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 					m_validImpactCenters.Add(center);
 
 			}
-
-		}
-
-		private void CollectAffectedCells(float radiusSquared) {
-
-			m_affectedCells.Clear();
-			m_caster.GridSystem.GridMap.CopyUnits(m_gridUnits);
-
-			foreach (Unit unit in m_gridUnits) {
-				
-				if (unit == null || !unit.isActiveAndEnabled || !unit.IsAlive || !unit.IsOnGrid)
-					continue;
-
-				UnitFaction faction = unit.UnitFaction;
-				if (faction == UnitFaction.None)
-					continue;
-
-				AbilityTargetRules rules = m_abilityDefinition.TargetRules;
-				bool isAlly = faction == m_caster.UnitFaction;
-
-				if (rules.Relation == AbilityTargetRelation.Ally && !isAlly)
-					continue;
-
-				if (rules.Relation == AbilityTargetRelation.Enemy && isAlly)
-					continue;
-
-				if (!IsWithinImpactRadius(unit.transform.position, radiusSquared))
-					continue;
-
-				Vector2Int gridPosition = unit.GridPosition;
-				if (faction == m_caster.UnitFaction && m_affectedCells.ContainsKey(gridPosition))
-					continue;
-
-				m_affectedCells[gridPosition] = faction;
-			
-			}
-
-		}
-
-		private bool IsWithinImpactRadius(Vector3 position, float radiusSquared) {
-
-			foreach (Vector3 center in m_validImpactCenters) {
-				
-				float x = position.x - center.x;
-				float z = position.z - center.z;
-
-				if (x * x + z * z <= radiusSquared)
-					return true;
-			
-			}
-
-			return false;
-
-		}
-
-		private void UpdateUnitGridMarkers() {
-
-			m_cellsToClear.Clear();
-			foreach (var marker in m_unitMarkerIds) {
-				
-				if (m_affectedCells.ContainsKey(marker.Key))
-					continue;
-
-				m_previewPresenter.HideUnitGridIndicator(marker.Value);
-				m_cellsToClear.Add(marker.Key);
-			
-			}
-
-			foreach (Vector2Int gridPosition in m_cellsToClear)
-				m_unitMarkerIds.Remove(gridPosition);
-
-			foreach (var cell in m_affectedCells) {
-				Vector2Int gridPosition = cell.Key;
-				UnitFaction faction = cell.Value;
-
-				if (m_unitMarkerIds.TryGetValue(gridPosition, out long id)) {
-					if (m_previewPresenter.UpdateUnitGridIndicator(id, gridPosition, faction))
-						continue;
-
-					m_unitMarkerIds.Remove(gridPosition);
-				}
-
-				if (m_previewPresenter.TryShowUnitGridIndicator(gridPosition, faction, out id))
-					m_unitMarkerIds.Add(gridPosition, id);
-			
-			}
-
-		}
-
-		private void ClearUnitGridPreview() {
-
-			if (m_previewPresenter != null) {
-				foreach (long id in m_unitMarkerIds.Values)
-					m_previewPresenter.HideUnitGridIndicator(id);
-			}
-
-			m_unitMarkerIds.Clear();
 
 		}
 
@@ -435,7 +337,11 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 
 			}
 
-			UpdateRing(ref m_rangeRingId, center, radius);
+			UpdateRing(
+				ref m_rangeRingId, 
+				center, 
+				radius
+			);
 
 		}
 
