@@ -34,5 +34,5 @@ MonoBehaviour:
   m_impactRadius: 0
   m_cooldown: 2
   m_animationData:
-    prepareState: 
-    castState: 
+    prepareState: Magic_Prepare
+    castState: Magic_Attack_02

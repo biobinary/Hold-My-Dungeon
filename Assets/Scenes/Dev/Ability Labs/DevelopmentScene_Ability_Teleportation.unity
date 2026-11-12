@@ -1948,8 +1948,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5447094655941560560, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_startingAbilities.Array.size
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5447094655941560560, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: a8ddb19eb32a32f4fb91a3d520971982, type: 2}
     - target: {fileID: 5447094655941560560, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: 'm_startingAbilities.Array.data[2]'
       value: 
