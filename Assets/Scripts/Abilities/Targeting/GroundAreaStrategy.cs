@@ -307,6 +307,15 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				if (faction == UnitFaction.None)
 					continue;
 
+				AbilityTargetRules rules = m_abilityDefinition.TargetRules;
+				bool isAlly = faction == m_caster.UnitFaction;
+
+				if (rules.Relation == AbilityTargetRelation.Ally && !isAlly)
+					continue;
+
+				if (rules.Relation == AbilityTargetRelation.Enemy && isAlly)
+					continue;
+
 				if (!IsWithinImpactRadius(unit.transform.position, radiusSquared))
 					continue;
 

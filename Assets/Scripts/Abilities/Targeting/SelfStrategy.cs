@@ -1,10 +1,8 @@
 using System;
 using UnityEngine;
 
-// TODO:
-// Set Visual Preview
 [CreateAssetMenu(fileName = "SelfTargetingStrategy", menuName = "Abilities/Targeting/Self")]
-public class SelfTargetingStrategy : AbilityTargetingStrategy {
+public class SelfStrategy : AbilityTargetingStrategy {
 
 	public override IAbilityTargetingSession CreateSession(
 		Unit caster,
@@ -35,6 +33,8 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 		private readonly AbilityDefinition m_abilityDefinition;
 		private bool m_isFinished;
 
+		private long m_selfPreviewId = -1;
+
 		public Session(
 			Unit caster, 
 			ActionExecutor actionExecutor,
@@ -51,13 +51,19 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 		}
 
 		public void OnEnter() {
+			
 			if (!IsCasterValid())
 				Back();
+
 		}
 
 		public void Tick(WorldTarget target) {
+
+			ShowUnitGridPreview();
+
 			if (!m_isFinished && !IsCasterValid())
 				Back();
+
 		}
 
 		public void Next(WorldTarget target) {
@@ -92,6 +98,8 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 
 		public void OnExit() {
 			m_isFinished = true;
+			HideUnitGridPreview();
+			m_previewPresenter?.ClearPreview();
 		}
 
 		private bool IsCasterValid() {
@@ -115,6 +123,52 @@ public class SelfTargetingStrategy : AbilityTargetingStrategy {
 
 			return m_combatManager.CanAct(m_caster);
 		
+		}
+
+		private void ShowUnitGridPreview() {
+
+			if (m_previewPresenter == null)
+				return;
+
+			if (!IsCasterValid())
+				return;
+
+			Vector2Int casterGridPos = m_caster.GridPosition;
+
+			if (m_selfPreviewId < 0) {
+
+				m_previewPresenter.TryShowUnitGridIndicator(
+					casterGridPos,
+					m_caster.UnitFaction,
+					out m_selfPreviewId
+				);
+
+				return;
+
+			}
+
+			if (!m_previewPresenter.UpdateUnitGridIndicator(
+					m_selfPreviewId,
+					casterGridPos,
+					m_caster.UnitFaction)) {
+				m_selfPreviewId = -1;
+			}
+
+
+		}
+
+		private void HideUnitGridPreview() {
+
+			if (m_selfPreviewId >= 0) {
+
+				m_previewPresenter?.HideUnitGridIndicator(
+					m_selfPreviewId
+				);
+
+				m_selfPreviewId = -1;
+
+			}
+
 		}
 
 	}
