@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class GridMap {
@@ -180,6 +181,17 @@ public sealed class GridMap {
 
 		gridObject = m_gridObjectArray[position.x, position.y];
 		return true;
+
+	}
+
+	internal void CopyUnits(List<Unit> results) {
+
+		results.Clear();
+		if (!IsInitialized)
+			return;
+
+		foreach (GridObject cell in m_gridObjectArray)
+			cell.AppendUnitsTo(results);
 
 	}
 

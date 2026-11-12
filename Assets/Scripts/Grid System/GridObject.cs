@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -59,6 +59,10 @@ public class GridObject {
         OnUnitsChanged?.Invoke();
         return true;
 
+    }
+
+    internal void AppendUnitsTo(List<Unit> results) {
+        results.AddRange(m_units);
     }
 
     public bool ContainsUnit(Unit unit) => m_units.Contains(unit);
