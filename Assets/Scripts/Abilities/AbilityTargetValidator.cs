@@ -14,6 +14,13 @@ public static class AbilityTargetValidator {
 		if (rules == null)
 			return false;
 
+		if (rules.Selection == AbilityTargetSelection.SingleGridCell) {
+			if (selection.Targets != null && selection.Targets.Count != 0)
+				return false;
+
+			return IsGridCellValid(definition, caster, selection.GridCell);
+		}
+
 		if (rules.Selection == AbilityTargetSelection.Self) {
 			
 			if (selection.Targets != null && selection.Targets.Count != 0)
@@ -116,6 +123,109 @@ public static class AbilityTargetValidator {
 
 		return true;
 
+	}
+
+	public static bool IsGridCellValid(
+		AbilityDefinition definition,
+		Unit caster,
+		GridObject candidate) {
+
+		if (definition == null || candidate == null)
+			return false;
+
+		AbilityTargetRules rules = definition.TargetRules;
+		if (rules == null || rules.Selection != AbilityTargetSelection.SingleGridCell)
+			return false;
+
+		if (!IsUnitValid(caster))
+			return false;
+
+		GridSystem grid = caster.GridSystem;
+		if (!grid.TryGetGridObject(caster.GridPosition, out GridObject casterCell) ||
+			!casterCell.ContainsUnit(caster))
+			return false;
+
+		Vector2Int cell = candidate.gridPosition;
+		if (!grid.TryGetGridObject(cell, out GridObject activeCell) ||
+			!ReferenceEquals(activeCell, candidate))
+			return false;
+
+		Vector3 center = grid.GridMap.GridToWorld(cell.x, cell.y);
+		if (!IsGridCellInRange(definition, rules, caster, cell, center))
+			return false;
+
+		if (rules.RequireEmptyCell) {
+			if (candidate.ContainsUnit(caster) || candidate.HasOtherUnit(caster))
+				return false;
+		}
+
+		if (rules.RequireWalkableCell) {
+			UnitMotor motor = caster.UnitMotor;
+			if (motor == null || !grid.Query.CanOccupyCell(caster, motor.Controller, cell))
+				return false;
+		}
+
+		if (rules.RequireLineOfSight)
+			return HasGridCellLineOfSight(caster, center, rules.ObstacleLayers);
+
+		return true;
+	}
+
+	private static bool IsGridCellInRange(
+		AbilityDefinition definition,
+		AbilityTargetRules rules,
+		Unit caster,
+		Vector2Int cell,
+		Vector3 center) {
+
+		if (rules.RangeMode == AbilityTargetRangeMode.Adjacent) {
+			Vector2Int offset = cell - caster.GridPosition;
+			if (offset == Vector2Int.zero)
+				return false;
+
+			return Mathf.Abs(offset.x) <= 1 && Mathf.Abs(offset.y) <= 1;
+		}
+
+		if (!IsFinite(definition.Range) || definition.Range < 0f)
+			return false;
+
+		return IsWorldTargetInRange(definition, rules, caster, cell, center);
+	}
+
+	private static bool HasGridCellLineOfSight(
+		Unit caster,
+		Vector3 center,
+		LayerMask obstacleLayers) {
+
+		Transform origin = caster.ProjectileOrigin;
+		if (origin == null || !origin.gameObject.activeInHierarchy)
+			return false;
+
+		Vector3 start = origin.position;
+		Vector3 direction = center - start;
+		float distance = direction.magnitude;
+		if (!IsFinite(distance))
+			return false;
+
+		if (distance <= Mathf.Epsilon)
+			return true;
+
+		int layers = obstacleLayers.value;
+		int floorLayer = LayerMask.NameToLayer("Floor");
+		if (floorLayer >= 0)
+			layers &= ~(1 << floorLayer);
+
+		foreach (RaycastHit hit in Physics.RaycastAll(
+			start, direction / distance, distance, layers, QueryTriggerInteraction.Ignore)) {
+
+			Collider obstruction = hit.collider;
+			if (obstruction == null || obstruction.transform.IsChildOf(caster.transform))
+				continue;
+
+			return false;
+		}
+
+		return true;
 	}
 
 	internal static bool TryGetGroundAreaTargetCount(AbilityDefinition definition, out int count) {

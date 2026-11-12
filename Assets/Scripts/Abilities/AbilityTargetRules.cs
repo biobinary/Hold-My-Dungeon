@@ -8,7 +8,8 @@ public enum AbilityTargetSelection {
 	SingleWorldTarget,
 	MultiWorldTarget,
 	SingleGroundArea,
-	MultiGroundArea
+	MultiGroundArea,
+	SingleGridCell
 }
 
 public enum AbilityTargetRelation {
@@ -33,6 +34,8 @@ public sealed class AbilityTargetRules {
 	[SerializeField] private bool m_requireLineOfSight = true;
 	[SerializeField] private LayerMask m_obstacleLayers = ~0;
 	[SerializeField] private LayerMask m_targetLayers = ~0;
+	[SerializeField] private bool m_requireEmptyCell;
+	[SerializeField] private bool m_requireWalkableCell;
 
 	public bool IsConfigured => m_selection != AbilityTargetSelection.Legacy;
 	public AbilityTargetSelection Selection => m_selection;
@@ -42,5 +45,7 @@ public sealed class AbilityTargetRules {
 	public bool RequireLineOfSight => m_requireLineOfSight;
 	public LayerMask ObstacleLayers => m_obstacleLayers;
 	public LayerMask TargetLayers => m_targetLayers;
+	public bool RequireEmptyCell => m_requireEmptyCell;
+	public bool RequireWalkableCell => m_requireWalkableCell;
 
 }

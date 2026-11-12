@@ -271,11 +271,14 @@ public class PlayerInteractionController : MonoBehaviour<
 
 		} finally {
 			m_previewPresenter?.ClearPreview();
-			m_inputHandler?.ClearHoveredTarget();
+			m_inputHandler?.SetWorldRaycastMaskOverride(null);
 		}
 
 		m_activeMode = nextMode;
 		ActiveAbility = activeAbility?.Definition;
+
+		if (ActiveAbility?.TargetRules?.Selection == AbilityTargetSelection.SingleGridCell)
+			m_inputHandler?.SetWorldRaycastMaskOverride(LayerMask.GetMask("Floor"));
 
 		m_activeMode?.OnEnter();
 

@@ -22,6 +22,7 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 	private InputAction m_leftClickAction;
 	private InputAction m_positionAction;
 	private InputAction m_rightClickAction;
+	private int? m_worldRaycastMaskOverride;
 
 	private WorldTarget m_hoveredTarget = default;
 	public WorldTarget HoveredTarget => m_hoveredTarget;
@@ -95,12 +96,13 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 			return default;
 
 		Ray ray = m_camera.ScreenPointToRay(screenPosition);
+		int layerMask = m_worldRaycastMaskOverride ?? ~m_excludedWorldLayers.value;
 
 		if (!Physics.Raycast(
 			ray,
 			out RaycastHit hit,
 			m_maxDistance,
-			~m_excludedWorldLayers.value,
+			layerMask,
 			QueryTriggerInteraction.Ignore)) {
 			
 			return default;
@@ -120,6 +122,11 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 			   mouse != null &&
 			   eventSystem.IsPointerOverGameObject(mouse.deviceId);
 
+	}
+
+	public void SetWorldRaycastMaskOverride(int? layerMask) {
+		m_worldRaycastMaskOverride = layerMask;
+		ClearHoveredTarget();
 	}
 
 	public void ClearHoveredTarget() {
