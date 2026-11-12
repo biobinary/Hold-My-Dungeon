@@ -28,7 +28,7 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 513
   m_APCost: 1
-  m_range: 20
+  m_range: 16
   m_impactRadius: 8
   m_cooldown: 0
   m_animationData:
