@@ -232,9 +232,9 @@ MonoBehaviour:
   m_rightClickReference: {fileID: 2554838255053280019, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_camera: {fileID: 0}
   m_maxDistance: 1000
-  m_worldLayers:
+  m_excludedWorldLayers:
     serializedVersion: 2
-    m_Bits: 119
+    m_Bits: 128
 --- !u!1 &471351353
 GameObject:
   m_ObjectHideFlags: 0

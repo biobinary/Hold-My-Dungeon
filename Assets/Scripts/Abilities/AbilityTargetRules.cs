@@ -6,7 +6,9 @@ public enum AbilityTargetSelection {
 	SingleUnit,
 	Self,
 	SingleWorldTarget,
-	MultiWorldTarget
+	MultiWorldTarget,
+	SingleGroundArea,
+	MultiGroundArea
 }
 
 public enum AbilityTargetRelation {

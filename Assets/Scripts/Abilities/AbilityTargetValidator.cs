@@ -23,7 +23,11 @@ public static class AbilityTargetValidator {
 
 		}
 
-		if(rules.Selection == AbilityTargetSelection.MultiWorldTarget) {
+		if (rules.Selection == AbilityTargetSelection.MultiWorldTarget ||
+			rules.Selection == AbilityTargetSelection.MultiGroundArea) {
+
+			if (rules.Selection == AbilityTargetSelection.MultiGroundArea && rules.TargetCount < 1)
+				return false;
 			
 			if (selection.Targets == null || selection.Targets.Count != rules.TargetCount)
 				return false;
@@ -40,7 +44,8 @@ public static class AbilityTargetValidator {
 
 		} else if (
 			rules.Selection == AbilityTargetSelection.SingleUnit || 
-			rules.Selection == AbilityTargetSelection.SingleWorldTarget) {
+			rules.Selection == AbilityTargetSelection.SingleWorldTarget ||
+			rules.Selection == AbilityTargetSelection.SingleGroundArea) {
 
 			if (selection.Targets == null || selection.Targets.Count != 1)
 				return false;
@@ -65,6 +70,10 @@ public static class AbilityTargetValidator {
 			return false;
 
 		AbilityTargetRules rules = definition.TargetRules;
+		if (rules.Selection == AbilityTargetSelection.SingleGroundArea ||
+			rules.Selection == AbilityTargetSelection.MultiGroundArea)
+			return IsGroundAreaTargetValid(definition, rules, caster, candidate);
+
 		if (rules.Selection == AbilityTargetSelection.SingleWorldTarget || 
 			rules.Selection == AbilityTargetSelection.MultiWorldTarget )
 			return IsWorldTargetValid(definition, rules, caster, candidate);
@@ -107,6 +116,92 @@ public static class AbilityTargetValidator {
 
 		return true;
 
+	}
+
+	internal static bool TryGetGroundAreaTargetCount(AbilityDefinition definition, out int count) {
+		
+		count = 0;
+		
+		if (definition == null)
+			return false;
+
+		AbilityTargetRules rules = definition.TargetRules;
+		if (rules == null)
+			return false;
+
+		if (rules.RangeMode != AbilityTargetRangeMode.GridDistance &&
+			rules.RangeMode != AbilityTargetRangeMode.WorldDistance)
+			return false;
+
+		if (!IsFinite(definition.Range) || definition.Range < 0f)
+			return false;
+
+		if (!IsFinite(definition.ImpactRadius) || definition.ImpactRadius <= 0f)
+			return false;
+
+		if (rules.Selection == AbilityTargetSelection.SingleGroundArea) {
+			count = 1;
+			return true;
+		}
+
+		if (rules.Selection != AbilityTargetSelection.MultiGroundArea || rules.TargetCount < 1)
+			return false;
+
+		count = rules.TargetCount;
+		return true;
+	}
+
+	private static bool IsGroundAreaTargetValid(
+		AbilityDefinition definition,
+		AbilityTargetRules rules,
+		Unit caster,
+		WorldTarget candidate) {
+
+		if (!TryGetGroundAreaTargetCount(definition, out _) || !IsUnitValid(caster))
+			return false;
+
+		GridSystem grid = caster.GridSystem;
+		if (!grid.TryGetGridObject(caster.GridPosition, out GridObject casterCell) ||
+			casterCell == null || !casterCell.ContainsUnit(caster))
+			return false;
+
+		Collider floor = candidate.Collider;
+		if (!candidate.HasHit || floor == null || !floor.enabled || floor.isTrigger)
+			return false;
+
+		if (!floor.gameObject.activeInHierarchy)
+			return false;
+
+		if ((rules.TargetLayers.value & (1 << floor.gameObject.layer)) == 0)
+			return false;
+
+		if (floor.GetComponentInParent<Unit>() != null)
+			return false;
+
+		Vector3 point = candidate.Position;
+		if (!IsFinite(point.x) || !IsFinite(point.y) || !IsFinite(point.z))
+			return false;
+
+		if (!grid.TryGetGridPosition(point, out Vector2Int cell) || !grid.IsValidGridPosition(cell))
+			return false;
+
+		if (!IsWorldTargetInRange(definition, rules, caster, cell, point))
+			return false;
+
+		if (!rules.RequireLineOfSight)
+			return true;
+
+		Transform origin = caster.ProjectileOrigin;
+		if (origin == null || !origin.gameObject.activeInHierarchy)
+			return false;
+
+		Vector3 direction = point - origin.position;
+		float distance = direction.magnitude;
+		if (!IsFinite(distance) || distance <= Mathf.Epsilon)
+			return false;
+
+		return HasWorldTargetLineOfSight(caster, floor, origin.position, direction, distance, rules.ObstacleLayers);
+	
 	}
 
 	private static bool IsWorldTargetValid(
@@ -164,22 +259,8 @@ public static class AbilityTargetValidator {
 		if (!grid.IsValidGridPosition(targetPosition))
 			return false;
 
-		switch (rules.RangeMode) {
-		
-			case AbilityTargetRangeMode.GridDistance:
-				if (Vector2Int.Distance(caster.GridPosition, targetPosition) > Mathf.Max(0f, definition.Range))
-					return false;
-				break;
-			
-			case AbilityTargetRangeMode.WorldDistance:
-				if (!IsWithinWorldRange(caster.transform.position, candidate.Position, definition.Range))
-					return false;
-				break;
-			
-			default:
-				return false;
-		
-		}
+		if (!IsWorldTargetInRange(definition, rules, caster, targetPosition, candidate.Position))
+			return false;
 
 		Vector3 direction = candidate.Position - origin.position;
 		float distance = direction.magnitude;
@@ -193,6 +274,32 @@ public static class AbilityTargetValidator {
 
 		return true;
 
+	}
+
+	private static bool IsWorldTargetInRange(
+		AbilityDefinition definition,
+		AbilityTargetRules rules,
+		Unit caster,
+		Vector2Int targetCell,
+		Vector3 targetPoint) {
+
+		switch (rules.RangeMode) {
+
+			case AbilityTargetRangeMode.GridDistance:
+				return Vector2Int.Distance(caster.GridPosition, targetCell) <= Mathf.Max(0f, definition.Range);
+
+			case AbilityTargetRangeMode.WorldDistance:
+				return IsWithinWorldRange(caster.transform.position, targetPoint, definition.Range);
+
+			default:
+				return false;
+
+		}
+
+	}
+
+	private static bool IsFinite(float value) {
+		return !float.IsNaN(value) && !float.IsInfinity(value);
 	}
 
 	private static bool HasWorldTargetLineOfSight(
@@ -299,6 +406,7 @@ public static class AbilityTargetValidator {
 			origin, direction / distance, distance, obstacleLayers, QueryTriggerInteraction.Ignore);
 
 		foreach (RaycastHit hit in hits) {
+			
 			Collider obstruction = hit.collider;
 			if (obstruction == null || obstruction.transform.IsChildOf(caster.transform))
 				continue;
@@ -307,6 +415,7 @@ public static class AbilityTargetValidator {
 				continue;
 
 			return false;
+		
 		}
 
 		return true;

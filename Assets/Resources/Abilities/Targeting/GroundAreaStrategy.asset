@@ -9,6 +9,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e9b9b0c1868f4be7b64dd6c31016cb41, type: 3}
-  m_Name: SingleProjectileStrategy
-  m_EditorClassIdentifier: Assembly-CSharp::SingleProjectileStrategy
+  m_Script: {fileID: 11500000, guid: 11c2a3e1dce9b32428ff4feb3eea910b, type: 3}
+  m_Name: GroundAreaStrategy
+  m_EditorClassIdentifier: Assembly-CSharp::GroundAreaStrategy

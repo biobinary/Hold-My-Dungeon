@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using UnityEngine;
 
 public abstract class AbilityDefinition : ScriptableObject {
@@ -13,6 +14,7 @@ public abstract class AbilityDefinition : ScriptableObject {
     [Header("Ability Configurations")]
     [SerializeField, Min(1)] private int m_APCost = 1;
     [SerializeField] private float m_range = 1.0f;
+    [SerializeField, Min(0)] private float m_impactRadius = 0.0f;
     [SerializeField, Min(0)] private int m_cooldown = 0;
     [SerializeField] private AbilityAnimationData m_animationData;
 
@@ -22,6 +24,7 @@ public abstract class AbilityDefinition : ScriptableObject {
     public AbilityTargetRules TargetRules => m_targetRules;
     public int APCost => m_APCost;
     public float Range => m_range;
+    public float ImpactRadius => m_impactRadius;
     public int Cooldown => Mathf.Max(0, m_cooldown);
     public AbilityAnimationData AnimationData => m_animationData;
 

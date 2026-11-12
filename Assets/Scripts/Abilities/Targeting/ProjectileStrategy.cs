@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.UI.Image;
 
-[CreateAssetMenu(fileName = "ProjectileStrategy", menuName = "Abilities/Targeting/Single Projectile")]
+[CreateAssetMenu(fileName = "ProjectileStrategy", menuName = "Abilities/Targeting/Projectile")]
 public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 
 	public override IAbilityTargetingSession CreateSession(
@@ -34,7 +33,6 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 		private readonly TargetingPreviewPresenter m_previewPresenter;
 		private readonly ActionExecutor m_actionExecutor;
 		private readonly CombatManager m_combatManager;
-
 		private readonly AbilityDefinition m_abilityDefinition;
 		private readonly int m_collisionLayers;
 
@@ -194,14 +192,11 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 
 		private void UpdateCasterRangePreview() {
 
-			if (m_previewPresenter == null)
-				return;
-
 			Vector3 center = m_caster.transform.position;
 
 			if (m_casterRangeId < 0) {
 				
-				m_previewPresenter.TryShowAreaRing(
+				m_previewPresenter?.TryShowAreaRing(
 					center,
 					m_rangeRadius,
 					out m_casterRangeId
@@ -210,7 +205,7 @@ public sealed class ProjectileStrategy : AbilityTargetingStrategy {
 				return;
 			}
 
-			m_previewPresenter.ShowAreaRing(
+			m_previewPresenter?.ShowAreaRing(
 				m_casterRangeId,
 				center,
 				m_rangeRadius

@@ -19,12 +19,17 @@ MonoBehaviour:
     m_selection: 1
     m_relation: 0
     m_rangeMode: 0
+    m_targetCount: 1
     m_requireLineOfSight: 1
     m_obstacleLayers:
       serializedVersion: 2
-      m_Bits: 257
+      m_Bits: 256
+    m_targetLayers:
+      serializedVersion: 2
+      m_Bits: 64
   m_APCost: 1
   m_range: 1
+  m_impactRadius: 0
   m_cooldown: 0
   m_animationData:
     prepareState: Physic_Melee_Prepare
