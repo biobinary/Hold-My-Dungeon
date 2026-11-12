@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d52365b799fbac42a9753839e09f94b, type: 3}
+  m_Name: p_Teleportation
+  m_EditorClassIdentifier: Assembly-CSharp::TeleportAbilityDefinition
+  m_abilityID: Teleportation
+  m_abilityIcon: {fileID: 21300000, guid: 16bfff0cd2ec8bc49bdfd4dbff284973, type: 3}
+  m_abilityStrategy: {fileID: 11400000, guid: 124566a9705ac254eb1472316cfd84d5, type: 2}
+  m_targetRules:
+    m_selection: 7
+    m_relation: 2
+    m_rangeMode: 1
+    m_targetCount: 1
+    m_requireLineOfSight: 1
+    m_obstacleLayers:
+      serializedVersion: 2
+      m_Bits: 449
+    m_targetLayers:
+      serializedVersion: 2
+      m_Bits: 512
+    m_requireEmptyCell: 1
+    m_requireWalkableCell: 1
+  m_APCost: 2
+  m_range: 32
+  m_impactRadius: 0
+  m_cooldown: 2
+  m_animationData:
+    prepareState: 
+    castState: 
