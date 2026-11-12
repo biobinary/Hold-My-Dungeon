@@ -127,8 +127,8 @@ public class TargetingLineView : MonoBehaviour {
 			m_targetLineGradient = new Gradient();
 			m_targetLineGradient.SetAlphaKeys(new[] {
 				new GradientAlphaKey(0.0f, 0.0f),
-				new GradientAlphaKey(1.0f, 0.25f),
-				new GradientAlphaKey(1.0f, 0.75f),
+				new GradientAlphaKey(1.0f, 0.15f),
+				new GradientAlphaKey(1.0f, 0.85f),
 				new GradientAlphaKey(0.0f, 1.0f)
 			});
 
