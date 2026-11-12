@@ -15,7 +15,8 @@ public class TurnSystemPresenter {
         m_view = view;
 
         m_view.SetVisibility(
-            m_combatManager.ActiveFaction != UnitFaction.Player
+            m_combatManager.ActiveFaction != UnitFaction.Player &&
+            m_combatManager.ActiveFaction != UnitFaction.None
         );
 
     }
@@ -26,8 +27,9 @@ public class TurnSystemPresenter {
             return;
 
 		m_view.SetVisibility(
-	        m_combatManager.ActiveFaction != UnitFaction.Player
-        );
+	        m_combatManager.ActiveFaction != UnitFaction.Player &&
+			m_combatManager.ActiveFaction != UnitFaction.None
+		);
 
 	}
 

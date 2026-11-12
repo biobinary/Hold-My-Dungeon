@@ -286,6 +286,16 @@ public class UnitMotor : MonoBehaviour {
 
 	}
 
+	public void Teleport(Vector3 position) {
+
+		Stop();
+
+		m_characterController.enabled = false;
+		transform.position = position;
+		m_characterController.enabled = true;
+
+	}
+
 	public IEnumerator WaitUntilArrived() {
 
 		while (isActiveAndEnabled && IsFollowingPath)

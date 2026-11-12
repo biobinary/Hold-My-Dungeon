@@ -24,10 +24,16 @@ public static class AbilityTargetValidator {
 			return false;
 
 		if (rules.Selection == AbilityTargetSelection.SingleGridCell) {
+			
 			if (selection.Targets != null && selection.Targets.Count != 0)
 				return false;
 
-			return IsGridCellValid(definition, caster, selection.GridCell);
+			return IsGridCellValid(
+				definition, 
+				caster, 
+				selection.GridCell
+			);
+
 		}
 
 		if (rules.Selection == AbilityTargetSelection.Self) {
@@ -168,12 +174,12 @@ public static class AbilityTargetValidator {
 		if (!rules.RequireLineOfSight)
 			return true;
 
-		int layers = rules.ObstacleLayers.value;
-		int floorLayer = LayerMask.NameToLayer("Floor");
-		if (floorLayer >= 0)
-			layers &= ~(1 << floorLayer);
+		int obstacleLayers = rules.ObstacleLayers.value;
+		int targetLayers = rules.TargetLayers.value;
+		obstacleLayers &= ~targetLayers;
 
-		return HasPointLineOfSight(caster, center, layers);
+		return HasPointLineOfSight(caster, center, obstacleLayers);
+
 	}
 
 	private static bool IsGridCellInRange(
