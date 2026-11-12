@@ -36,7 +36,7 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 		private readonly AbilityDefinition m_abilityDefinition;
 		private readonly AreaUnitPreview m_areaUnitPreview;
 		
-		private readonly List<(WorldTarget Target, long RingId, bool IsValid)> m_selectedTargets = new();
+		private readonly List<(Vector3 Point, long RingId, bool IsValid)> m_selectedTargets = new();
 		private readonly List<Vector3> m_validImpactCenters = new();
 
 		private GridMap m_gridMap;
@@ -103,12 +103,12 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				return;
 			}
 
-			if (!TryUpdateHover(target, out WorldTarget groundTarget)) {
+			if (!TryUpdateHover(target, out Vector3 groundPoint)) {
 				UpdateImpactGridPreview();
 				return;
 			}
 
-			m_selectedTargets.Add((groundTarget, m_hoverRingId, m_hoverImpactCenter.HasValue));
+			m_selectedTargets.Add((groundPoint, m_hoverRingId, m_hoverImpactCenter.HasValue));
 			m_hoverRingId = -1;
 			m_hoverImpactCenter = null;
 
@@ -117,14 +117,14 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				return;
 			}
 
-			WorldTarget[] targets = new WorldTarget[m_selectedTargets.Count];
-			for (int i = 0; i < targets.Length; i++)
-				targets[i] = m_selectedTargets[i].Target;
+			Vector3[] groundPoints = new Vector3[m_selectedTargets.Count];
+			for (int i = 0; i < groundPoints.Length; i++)
+				groundPoints[i] = m_selectedTargets[i].Point;
 
 			OnExit();
 			OnComplete?.Invoke(new AbilityTarget {
 				Caster = m_caster,
-				Targets = targets
+				GroundPoints = groundPoints
 			});
 
 		}
@@ -182,6 +182,9 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 			if (gridSystem == null || !m_caster.IsOnGrid)
 				return false;
 
+			if (!ReferenceEquals(gridSystem.GridMap, m_gridMap))
+				return false;
+
 			if (!gridSystem.TryGetGridObject(m_caster.GridPosition, out GridObject cell))
 				return false;
 
@@ -210,12 +213,11 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 
 		}
 
-		private bool TryUpdateHover(WorldTarget pointerTarget, out WorldTarget groundTarget) {
+		private bool TryUpdateHover(WorldTarget pointerTarget, out Vector3 groundPoint) {
 
-			groundTarget = ResolveGroundTarget(pointerTarget);
 			m_hoverImpactCenter = null;
 			
-			if (!groundTarget.HasHit) {
+			if (!TryResolveGroundPoint(pointerTarget, out groundPoint)) {
 				HideRing(m_hoverRingId);
 				m_hoverRingId = -1;
 				return false;
@@ -223,20 +225,20 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 
 			UnitMotor motor = m_caster.UnitMotor;
 			if (motor != null)
-				motor.FaceTowards(groundTarget.Position);
+				motor.FaceTowards(groundPoint);
 
-			bool isValid = AbilityTargetValidator.IsCandidateValid(
+			bool isValid = AbilityTargetValidator.IsGroundAreaTargetValid(
 				m_abilityDefinition,
 				m_caster,
-				groundTarget
+				groundPoint
 			);
 
 			if (isValid)
-				m_hoverImpactCenter = groundTarget.Position;
+				m_hoverImpactCenter = groundPoint;
 
 			UpdateImpactRing(
 				ref m_hoverRingId, 
-				groundTarget.Position, 
+				groundPoint, 
 				isValid
 			);
 			
@@ -249,16 +251,8 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 			if (m_previewPresenter == null)
 				return;
 
-			AbilityTargetRules rules = m_abilityDefinition.TargetRules;
 			CollectValidImpactCenters();
-
-			m_areaUnitPreview.Update(
-				m_caster, 
-				rules.Relation, 
-				rules.RangeMode,
-				m_validImpactCenters, 
-				m_abilityDefinition.ImpactRadius
-			);
+			m_areaUnitPreview.Update(m_abilityDefinition, m_caster, m_validImpactCenters);
 
 		}
 
@@ -273,11 +267,11 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				
 				var selection = m_selectedTargets[i];
 				
-				bool isValid = AbilityTargetValidator.IsCandidateValid(
-					m_abilityDefinition, m_caster, selection.Target
+				bool isValid = AbilityTargetValidator.IsGroundAreaTargetValid(
+					m_abilityDefinition, m_caster, selection.Point
 				);
 
-				Vector3 center = selection.Target.Position;
+				Vector3 center = selection.Point;
 				
 				if (selection.IsValid != isValid || selection.RingId < 0) {
 					UpdateImpactRing(ref selection.RingId, center, isValid);
@@ -292,20 +286,13 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 
 		}
 
-		private WorldTarget ResolveGroundTarget(WorldTarget pointerTarget) {
+		private bool TryResolveGroundPoint(WorldTarget pointerTarget, out Vector3 point) {
 
-			Collider pointerCollider = pointerTarget.Collider;
-			
-			if (!pointerTarget.HasHit || pointerCollider == null)
-				return default;
+			point = default;
+			if (!pointerTarget.HasHit || pointerTarget.Collider == null)
+				return false;
 
-			return RaycastGround(pointerTarget.Position);
-
-		}
-
-		private WorldTarget RaycastGround(Vector3 point) {
-			
-			Vector3 origin = point + Vector3.up * GroundRayOffset;
+			Vector3 origin = pointerTarget.Position + Vector3.up * GroundRayOffset;
 			
 			if (!Physics.Raycast(
 					origin,
@@ -314,10 +301,14 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 					Mathf.Infinity,
 					m_abilityDefinition.TargetRules.TargetLayers,
 					QueryTriggerInteraction.Ignore))
-				return default;
+				return false;
 
-			return new WorldTarget(hit);
+			Collider floor = hit.collider;
+			if (floor == null || floor.GetComponentInParent<Unit>() != null)
+				return false;
 
+			point = hit.point;
+			return true;
 		}
 
 		private void UpdateImpactRing(ref long id, Vector3 center, bool isValid) {

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public static class AbilityTargetValidator {
 
+	private const float GroundPointEndpointTolerance = 0.01f;
+
 	public static bool IsSelectionValid(
 		AbilityDefinition definition, 
 		Unit caster, 
@@ -12,6 +14,13 @@ public static class AbilityTargetValidator {
 
 		AbilityTargetRules rules = definition.TargetRules;
 		if (rules == null)
+			return false;
+
+		if (rules.Selection == AbilityTargetSelection.SingleGroundArea ||
+			rules.Selection == AbilityTargetSelection.MultiGroundArea)
+			return IsGroundAreaSelectionValid(definition, caster, selection);
+
+		if (selection.GroundPoints != null && selection.GroundPoints.Count != 0)
 			return false;
 
 		if (rules.Selection == AbilityTargetSelection.SingleGridCell) {
@@ -30,11 +39,7 @@ public static class AbilityTargetValidator {
 
 		}
 
-		if (rules.Selection == AbilityTargetSelection.MultiWorldTarget ||
-			rules.Selection == AbilityTargetSelection.MultiGroundArea) {
-
-			if (rules.Selection == AbilityTargetSelection.MultiGroundArea && rules.TargetCount < 1)
-				return false;
+		if (rules.Selection == AbilityTargetSelection.MultiWorldTarget) {
 			
 			if (selection.Targets == null || selection.Targets.Count != rules.TargetCount)
 				return false;
@@ -51,8 +56,7 @@ public static class AbilityTargetValidator {
 
 		} else if (
 			rules.Selection == AbilityTargetSelection.SingleUnit || 
-			rules.Selection == AbilityTargetSelection.SingleWorldTarget ||
-			rules.Selection == AbilityTargetSelection.SingleGroundArea) {
+			rules.Selection == AbilityTargetSelection.SingleWorldTarget) {
 
 			if (selection.Targets == null || selection.Targets.Count != 1)
 				return false;
@@ -77,10 +81,6 @@ public static class AbilityTargetValidator {
 			return false;
 
 		AbilityTargetRules rules = definition.TargetRules;
-		if (rules.Selection == AbilityTargetSelection.SingleGroundArea ||
-			rules.Selection == AbilityTargetSelection.MultiGroundArea)
-			return IsGroundAreaTargetValid(definition, rules, caster, candidate);
-
 		if (rules.Selection == AbilityTargetSelection.SingleWorldTarget || 
 			rules.Selection == AbilityTargetSelection.MultiWorldTarget )
 			return IsWorldTargetValid(definition, rules, caster, candidate);
@@ -165,10 +165,15 @@ public static class AbilityTargetValidator {
 				return false;
 		}
 
-		if (rules.RequireLineOfSight)
-			return HasGridCellLineOfSight(caster, center, rules.ObstacleLayers);
+		if (!rules.RequireLineOfSight)
+			return true;
 
-		return true;
+		int layers = rules.ObstacleLayers.value;
+		int floorLayer = LayerMask.NameToLayer("Floor");
+		if (floorLayer >= 0)
+			layers &= ~(1 << floorLayer);
+
+		return HasPointLineOfSight(caster, center, layers);
 	}
 
 	private static bool IsGridCellInRange(
@@ -192,37 +197,59 @@ public static class AbilityTargetValidator {
 		return IsWorldTargetInRange(definition, rules, caster, cell, center);
 	}
 
-	private static bool HasGridCellLineOfSight(
+	private static bool HasPointLineOfSight(
 		Unit caster,
-		Vector3 center,
-		LayerMask obstacleLayers) {
+		Vector3 point,
+		LayerMask obstacleLayers,
+		float endpointTolerance = 0f) {
 
 		Transform origin = caster.ProjectileOrigin;
 		if (origin == null || !origin.gameObject.activeInHierarchy)
 			return false;
 
 		Vector3 start = origin.position;
-		Vector3 direction = center - start;
+		Vector3 direction = point - start;
 		float distance = direction.magnitude;
 		if (!IsFinite(distance))
 			return false;
 
-		if (distance <= Mathf.Epsilon)
+		if (distance <= Mathf.Max(Mathf.Epsilon, endpointTolerance))
 			return true;
 
-		int layers = obstacleLayers.value;
-		int floorLayer = LayerMask.NameToLayer("Floor");
-		if (floorLayer >= 0)
-			layers &= ~(1 << floorLayer);
-
 		foreach (RaycastHit hit in Physics.RaycastAll(
-			start, direction / distance, distance, layers, QueryTriggerInteraction.Ignore)) {
+			start, direction / distance, distance - endpointTolerance,
+			obstacleLayers, QueryTriggerInteraction.Ignore)) {
 
 			Collider obstruction = hit.collider;
 			if (obstruction == null || obstruction.transform.IsChildOf(caster.transform))
 				continue;
 
 			return false;
+		}
+
+		return true;
+	}
+
+	private static bool IsGroundAreaSelectionValid(
+		AbilityDefinition definition,
+		Unit caster,
+		AbilityTarget selection) {
+
+		if (!TryGetGroundAreaTargetCount(definition, out int count))
+			return false;
+
+		if (selection.GroundPoints == null || selection.GroundPoints.Count != count)
+			return false;
+
+		if (selection.GridCell != null)
+			return false;
+
+		if (selection.Targets != null && selection.Targets.Count != 0)
+			return false;
+
+		foreach (Vector3 point in selection.GroundPoints) {
+			if (!IsGroundAreaTargetValid(definition, caster, point))
+				return false;
 		}
 
 		return true;
@@ -261,13 +288,15 @@ public static class AbilityTargetValidator {
 		return true;
 	}
 
-	private static bool IsGroundAreaTargetValid(
+	public static bool IsGroundAreaTargetValid(
 		AbilityDefinition definition,
-		AbilityTargetRules rules,
 		Unit caster,
-		WorldTarget candidate) {
+		Vector3 point) {
 
-		if (!TryGetGroundAreaTargetCount(definition, out _) || !IsUnitValid(caster))
+		if (!TryGetGroundAreaTargetCount(definition, out _))
+			return false;
+
+		if (!IsUnitValid(caster))
 			return false;
 
 		GridSystem grid = caster.GridSystem;
@@ -275,43 +304,30 @@ public static class AbilityTargetValidator {
 			casterCell == null || !casterCell.ContainsUnit(caster))
 			return false;
 
-		Collider floor = candidate.Collider;
-		if (!candidate.HasHit || floor == null || !floor.enabled || floor.isTrigger)
+		if (!TryGetGroundCell(grid, point, out Vector2Int cell))
 			return false;
 
-		if (!floor.gameObject.activeInHierarchy)
-			return false;
-
-		if ((rules.TargetLayers.value & (1 << floor.gameObject.layer)) == 0)
-			return false;
-
-		if (floor.GetComponentInParent<Unit>() != null)
-			return false;
-
-		Vector3 point = candidate.Position;
-		if (!IsFinite(point.x) || !IsFinite(point.y) || !IsFinite(point.z))
-			return false;
-
-		if (!grid.TryGetGridPosition(point, out Vector2Int cell) || !grid.IsValidGridPosition(cell))
-			return false;
-
+		AbilityTargetRules rules = definition.TargetRules;
 		if (!IsWorldTargetInRange(definition, rules, caster, cell, point))
 			return false;
 
 		if (!rules.RequireLineOfSight)
 			return true;
 
-		Transform origin = caster.ProjectileOrigin;
-		if (origin == null || !origin.gameObject.activeInHierarchy)
-			return false;
-
-		Vector3 direction = point - origin.position;
-		float distance = direction.magnitude;
-		if (!IsFinite(distance) || distance <= Mathf.Epsilon)
-			return false;
-
-		return HasWorldTargetLineOfSight(caster, floor, origin.position, direction, distance, rules.ObstacleLayers);
+		return HasPointLineOfSight(caster, point, rules.ObstacleLayers, GroundPointEndpointTolerance);
 	
+	}
+
+	internal static bool TryGetGroundCell(GridSystem grid, Vector3 point, out Vector2Int cell) {
+
+		cell = default;
+		if (!IsFinite(point.x) || !IsFinite(point.y) || !IsFinite(point.z))
+			return false;
+
+		if (!grid.TryGetGridPosition(point, out cell))
+			return false;
+
+		return grid.IsValidGridPosition(cell);
 	}
 
 	private static bool IsWorldTargetValid(
@@ -448,7 +464,7 @@ public static class AbilityTargetValidator {
 			!unit.IsKnockdown && unit.IsOnGrid;
 	}
 
-	private static bool IsRelationValid(AbilityTargetRelation relation, Unit caster, Unit target) {
+	internal static bool IsRelationValid(AbilityTargetRelation relation, Unit caster, Unit target) {
 
 		if (target.UnitFaction == UnitFaction.None)
 			return false;

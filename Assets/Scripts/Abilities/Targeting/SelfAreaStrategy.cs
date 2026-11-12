@@ -147,8 +147,7 @@ public sealed class SelfAreaStrategy : AbilityTargetingStrategy {
 			Unit caster = m_target.Caster;
 			AbilityTargetRules rules = m_abilityDefinition.TargetRules;
 			Vector3 center = caster.transform.position;
-			float impactRadius = m_abilityDefinition.ImpactRadius;
-			float ringRadius = impactRadius;
+			float ringRadius = m_abilityDefinition.ImpactRadius;
 
 			if (rules.RangeMode == AbilityTargetRangeMode.GridDistance) {
 				GridSystem grid = caster.GridSystem;
@@ -174,13 +173,7 @@ public sealed class SelfAreaStrategy : AbilityTargetingStrategy {
 				);
 
 			m_impactCenters[0] = center;
-			m_areaUnitPreview.Update(
-				caster, 
-				rules.Relation, 
-				rules.RangeMode,
-				m_impactCenters, 
-				impactRadius
-			);
+			m_areaUnitPreview.Update(m_abilityDefinition, caster, m_impactCenters);
 		
 		}
 
