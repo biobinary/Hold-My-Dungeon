@@ -6,6 +6,8 @@ public sealed class AreaRingIndicator : MonoBehaviour {
 	private static readonly int ThicknessId = Shader.PropertyToID("_Thickness");
 	private static readonly int FeatherId = Shader.PropertyToID("_Feather");
 	private static readonly int GlowWidthId = Shader.PropertyToID("_Glow_Width");
+	private static readonly int RingColorId = Shader.PropertyToID("_Ring_Color");
+	private static readonly int FillColorId = Shader.PropertyToID("_Fill_Color");
 
 	[Header("References")]
 	[SerializeField] private GameObject m_visual;
@@ -17,6 +19,7 @@ public sealed class AreaRingIndicator : MonoBehaviour {
 	private Transform m_visualTransform;
 	private MeshRenderer m_meshRenderer;
 	private MaterialPropertyBlock m_propertyBlock;
+	private Color? m_targetColor;
 
 	public float Radius { get; private set; }
 
@@ -48,6 +51,25 @@ public sealed class AreaRingIndicator : MonoBehaviour {
 
 		Radius = radius;
 		return true;
+
+	}
+
+	internal void SetTargetColor(Color? color) {
+		
+		if (System.Nullable.Equals(m_targetColor, color))
+			return;
+
+		Material material = m_meshRenderer.sharedMaterial;
+		m_meshRenderer.GetPropertyBlock(m_propertyBlock);
+		
+		if (material.HasProperty(RingColorId))
+			m_propertyBlock.SetColor(RingColorId, color ?? material.GetColor(RingColorId));
+		
+		if (material.HasProperty(FillColorId))
+			m_propertyBlock.SetColor(FillColorId, color ?? material.GetColor(FillColorId));
+		
+		m_meshRenderer.SetPropertyBlock(m_propertyBlock);
+		m_targetColor = color;
 
 	}
 

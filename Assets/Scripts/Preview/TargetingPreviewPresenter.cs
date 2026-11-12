@@ -124,20 +124,27 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	}
 
 	public bool TryShowAreaRing(Vector3 center, float radius, out long id) {
+		return TryShowAreaRing(center, radius, true, out id);	
+	}
 
+	public bool TryShowAreaRing(Vector3 center, float radius, bool isValid, out long id) {
+		
 		id = -1;
 		if (!isActiveAndEnabled || m_areaRingIndicatorView == null)
 			return false;
 
-		return m_areaRingIndicatorView.TryShowIndicator(center, radius, out id);
+		return m_areaRingIndicatorView.TryShowIndicator(center, radius, isValid, out id);
 
 	}
-
 	public void ShowAreaRing(long id, Vector3 center, float radius) {
+		ShowAreaRing(id, center, radius, true);
+	}
 
+	public void ShowAreaRing(long id, Vector3 center, float radius, bool isValid) {
+	
 		if (isActiveAndEnabled && m_areaRingIndicatorView != null)
-			m_areaRingIndicatorView.ShowIndicator(id, center, radius);
-
+			m_areaRingIndicatorView.ShowIndicator(id, center, radius, isValid);
+	
 	}
 
 	public void HideAreaRing(long id) {

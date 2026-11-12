@@ -218,7 +218,8 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 			UpdateRing(
 				ref m_hoverRingId, 
 				groundTarget.Position, 
-				m_abilityDefinition.ImpactRadius
+				m_abilityDefinition.ImpactRadius,
+				isValid
 			);
 			
 			return true;
@@ -274,17 +275,19 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 
 		}
 
-		private void UpdateRing(ref long id, Vector3 center, float radius) {
+		private void UpdateRing(ref long id, Vector3 center, float radius, bool isValid = true) {
 
 			if (m_previewPresenter == null)
 				return;
 
 			if (id < 0) {
-				m_previewPresenter.TryShowAreaRing(center, radius, out id);
+				m_previewPresenter.TryShowAreaRing(center, radius, isValid, out id);
 				return;
 			}
 
-			m_previewPresenter.ShowAreaRing(id, center, radius);
+			m_previewPresenter.ShowAreaRing(
+				id, center, radius, isValid
+			);
 
 		}
 

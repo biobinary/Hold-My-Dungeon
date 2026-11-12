@@ -6,6 +6,8 @@ public class AreaRingIndicatorView : MonoBehaviour {
 
 	[SerializeField] private AreaRingIndicator m_indicatorPrefab;
 	[SerializeField] private float m_surfaceOffset = 0.02f;
+	[SerializeField] private Color m_validTargetColor = Color.green;
+	[SerializeField] private Color m_invalidTargetColor = Color.red;
 
 	private readonly Dictionary<long, AreaRingIndicator> m_activeIndicators = new();
 	private IObjectPool<AreaRingIndicator> m_indicatorPool;
@@ -29,7 +31,7 @@ public class AreaRingIndicatorView : MonoBehaviour {
 
 	}
 
-	internal bool TryShowIndicator(Vector3 center, float radius, out long id) {
+	internal bool TryShowIndicator(Vector3 center, float radius, bool isValid, out long id) {
 
 		id = -1;
 		if (!isActiveAndEnabled || m_indicatorPool == null)
@@ -44,15 +46,20 @@ public class AreaRingIndicatorView : MonoBehaviour {
 			return false;
 		}
 
+		Color ringColor = isValid ? m_validTargetColor : m_invalidTargetColor;
+
 		indicator.transform.position = center + Vector3.up * m_surfaceOffset;
+		indicator.SetTargetColor(ringColor);
+
 		id = ++m_lastIndicatorId;
 		m_activeIndicators.Add(id, indicator);
 		indicator.gameObject.SetActive(true);
+		
 		return true;
 
 	}
 
-	internal void ShowIndicator(long id, Vector3 center, float radius) {
+	internal void ShowIndicator(long id, Vector3 center, float radius, bool isValid) {
 
 		if (!m_activeIndicators.TryGetValue(id, out AreaRingIndicator indicator))
 			return;
@@ -62,7 +69,10 @@ public class AreaRingIndicatorView : MonoBehaviour {
 			return;
 		}
 
+		Color ringColor = isValid ? m_validTargetColor : m_invalidTargetColor;
+
 		indicator.transform.position = center + Vector3.up * m_surfaceOffset;
+		indicator.SetTargetColor(ringColor);
 
 	}
 

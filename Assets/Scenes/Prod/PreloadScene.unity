@@ -282,7 +282,7 @@ MonoBehaviour:
   m_linePrefab: {fileID: 387495320301086006, guid: d3f67f19e6cbc584394da1f3d1e8c834, type: 3}
   m_targetLinePointCount: 5
   m_validTargetColor: {r: 1, g: 0.94509804, b: 0.85882354, a: 1}
-  m_invalidTargetColor: {r: 1, g: 0.21960784, b: 0.14901961, a: 1}
+  m_invalidTargetColor: {r: 0.898, g: 0.31341964, b: 0.31341964, a: 1}
 --- !u!1 &542787876
 GameObject:
   m_ObjectHideFlags: 0
@@ -611,6 +611,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AreaRingIndicatorView
   m_indicatorPrefab: {fileID: 9202122578268051015, guid: 0688772d8b15d7344baeeeb0bc311079, type: 3}
   m_surfaceOffset: 0.1
+  m_validTargetColor: {r: 1, g: 1, b: 1, a: 1}
+  m_invalidTargetColor: {r: 1, g: 0.101960786, b: 0.101960786, a: 1}
 --- !u!1 &2018245574
 GameObject:
   m_ObjectHideFlags: 0
