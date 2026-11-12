@@ -165,7 +165,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetingPreviewPresenter
   m_gridPathPreviewView: {fileID: 1262866573}
-  m_gridEnemyPreviewView: {fileID: 1262866576}
+  m_gridUnitPreviewView: {fileID: 1262866576}
   m_pathIndicatorView: {fileID: 2018245576}
   m_areaRingIndicatorView: {fileID: 1664827202}
   m_targetingLineView: {fileID: 471351355}
@@ -523,7 +523,7 @@ GameObject:
   - component: {fileID: 1262866575}
   - component: {fileID: 1262866576}
   m_Layer: 0
-  m_Name: Grid Enemy Preview View
+  m_Name: Grid Unit Preview View
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -555,11 +555,16 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70e4277c22e44913a23d80d970e239eb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GridEnemyPreviewView
+  m_EditorClassIdentifier: Assembly-CSharp::GridUnitPreviewView
   m_gridMarkerPrefab: {fileID: 3523644982459292856, guid: d0578dbe0f6d3474389eaab64766b6e2, type: 3}
   m_surfaceOffset: 0.03
-  m_borderColor: {r: 1, g: 0.1, b: 0.1, a: 1}
-  m_fillColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  m_factionColorPresets:
+  - Faction: 1
+    BorderColor: {r: 1, g: 0.1, b: 0.1, a: 1}
+    FillColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  - Faction: 0
+    BorderColor: {r: 0, g: 0.6, b: 0, a: 1}
+    FillColor: {r: 0.47000006, g: 1, b: 0.20499998, a: 1}
 --- !u!1 &1664827200
 GameObject:
   m_ObjectHideFlags: 0

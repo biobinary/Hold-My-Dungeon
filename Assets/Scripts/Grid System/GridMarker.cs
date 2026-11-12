@@ -26,6 +26,7 @@ public class GridMarker : MonoBehaviour {
 	private bool m_isHovered;
 	
 	private Vector2Int m_gridPosition = default;
+	private UnitFaction m_faction = UnitFaction.None;
 	public Vector2Int GridPosition => m_gridPosition;
 
 	private void Awake() {
@@ -78,17 +79,22 @@ public class GridMarker : MonoBehaviour {
 	
 	}
 
-	public void Setup(Vector2Int gridPosition, Vector3 worldPosition, float scale) {
+	public void Setup(
+		Vector2Int gridPosition,
+		Vector3 worldPosition,
+		float cellSize,
+		UnitFaction faction = UnitFaction.None) {
 		
 		if (!Initialize())
 			return;
 
-		if (m_gridPosition != gridPosition)
+		if (m_gridPosition != gridPosition || m_faction != faction)
 			ResetVisuals();
 
 		m_gridPosition = gridPosition;
+		m_faction = faction;
 		transform.position = worldPosition;
-		transform.localScale = Vector3.one * scale;
+		transform.localScale = Vector3.one * cellSize;
 		
 		ApplyHoverPosition();
 

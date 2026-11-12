@@ -1,6 +1,5 @@
 
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -36,11 +35,10 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 		private readonly AbilityDefinition m_abilityDefinition;
 		private readonly TargetingPreviewPresenter m_previewPresenter;
 
-		private readonly List<Vector2Int> m_enemyPositions = new();
-
 		private readonly float m_rangeRadius;
 
 		private long m_areaRingId = -1;
+		private long m_gridIndicatorId = -1;
 		private bool m_finished;
 
 		public Session(
@@ -89,7 +87,7 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 
 			UpdateCasterFacing(target);
 			UpdateAreaPreview();
-			UpdateEnemyPreview(target);
+			UpdateGridPreview(target);
 
 		}
 
@@ -103,8 +101,10 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 				return;
 			}
 
-			if (!IsTargetValid(target))
+			if (!IsTargetValid(target)) {
+				ClearGridPreview();
 				return;
+			}
 
 			m_finished = true;
 
@@ -159,11 +159,13 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 		}
 
 		private bool IsTargetValid(WorldTarget target) {
+			
 			return AbilityTargetValidator.IsCandidateValid(
 				m_abilityDefinition,
 				m_caster,
 				target
 			);
+
 		}
 
 		#endregion
@@ -199,25 +201,36 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 			);
 		}
 
-		private void UpdateEnemyPreview(WorldTarget target) {
+		private void UpdateGridPreview(WorldTarget target) {
 
-			m_enemyPositions.Clear();
-
-			if (IsTargetValid(target)) {
-
-				GridSystem grid = m_caster.GridSystem;
-
-				if (grid.TryGetGridPosition(
-					target.Position,
-					out Vector2Int gridPosition)) {
-
-					m_enemyPositions.Add(gridPosition);
-				}
+			if (!IsTargetValid(target)) {
+				ClearGridPreview();
+				return;
 			}
 
-			m_previewPresenter.SetSelectedEnemyCells(
-				m_enemyPositions
-			);
+			Unit targetUnit = target.Collider.GetComponentInParent<Unit>();
+			if (targetUnit == null) {
+				ClearGridPreview();
+				return;
+			}
+
+			Vector2Int gridPosition = targetUnit.GridPosition;
+			UnitFaction faction = targetUnit.UnitFaction;
+
+			if (m_gridIndicatorId < 0) {
+				
+				m_previewPresenter.TryShowUnitGridIndicator(
+					gridPosition, 
+					faction, 
+					out m_gridIndicatorId
+				);
+
+				return;
+
+			}
+
+			if (!m_previewPresenter.UpdateUnitGridIndicator(m_gridIndicatorId, gridPosition, faction))
+				m_gridIndicatorId = -1;
 
 		}
 
@@ -231,14 +244,19 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 
 		}
 
-		private void ClearEnemyHighlight() {
-			m_enemyPositions.Clear();
-			m_previewPresenter?.SetSelectedEnemyCells(m_enemyPositions);
+		private void ClearGridPreview() {
+
+			if (m_gridIndicatorId < 0)
+				return;
+
+			m_previewPresenter?.HideUnitGridIndicator(m_gridIndicatorId);
+			m_gridIndicatorId = -1;
+
 		}
 
 		private void ClearPreview() {
 			ClearAreaPreview();
-			ClearEnemyHighlight();
+			ClearGridPreview();
 		}
 
 		#endregion

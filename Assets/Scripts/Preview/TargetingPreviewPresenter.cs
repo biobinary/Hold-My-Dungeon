@@ -11,14 +11,13 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	[Header("Views")]
 	[FormerlySerializedAs("m_gridPreviewView")]
 	[SerializeField] private GridPathPreviewView m_gridPathPreviewView;
-	[SerializeField] private GridEnemyPreviewView m_gridEnemyPreviewView;
+	[FormerlySerializedAs("m_gridEnemyPreviewView")]
+	[SerializeField] private GridUnitPreviewView m_gridUnitPreviewView;
 	[SerializeField] private PathIndicatorView m_pathIndicatorView;
 	[SerializeField] private AreaRingIndicatorView m_areaRingIndicatorView;
 	[SerializeField] private TargetingLineView m_targetingLineView;
 	
 	private readonly List<(Vector2Int, Vector3)> m_validPositions = new();
-	private readonly List<(Vector2Int, Vector3)> m_enemyPositions = new();
-	private readonly HashSet<Vector2Int> m_uniqueEnemyCells = new();
 
 	protected override void Init(GridSystem gridSystem) {
 		m_gridSystem = gridSystem;
@@ -58,35 +57,60 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
 	}
 
-	public void SetSelectedEnemyCells(IReadOnlyList<Vector2Int> cells) {
+	public bool TryShowUnitGridIndicator(Vector2Int gridPosition, UnitFaction faction, out long id) {
 
-		if (m_gridEnemyPreviewView == null)
-			return;
+		id = -1;
+		if (!TryGetGridIndicatorPlacement(gridPosition, out Vector3 worldPosition, out float cellSize))
+			return false;
 
-		if (!isActiveAndEnabled || cells == null || cells.Count == 0) {
-			m_gridEnemyPreviewView.Clear();
-			return;
+		return m_gridUnitPreviewView.TryShowIndicator(
+			gridPosition,
+			worldPosition,
+			cellSize,
+			faction,
+			out id
+		);
+
+	}
+
+	public bool UpdateUnitGridIndicator(long id, Vector2Int gridPosition, UnitFaction faction) {
+
+		if (!TryGetGridIndicatorPlacement(gridPosition, out Vector3 worldPosition, out float cellSize)) {
+			HideUnitGridIndicator(id);
+			return false;
 		}
 
-		if (m_gridSystem == null || !m_gridSystem.HasActiveGrid) {
-			m_gridEnemyPreviewView.Clear();
-			return;
-		}
+		return m_gridUnitPreviewView.UpdateIndicator(
+			id,
+			gridPosition,
+			worldPosition,
+			cellSize,
+			faction
+		);
 
-		m_enemyPositions.Clear();
-		m_uniqueEnemyCells.Clear();
+	}
 
-		foreach (Vector2Int cell in cells) {
-			
-			if (!m_uniqueEnemyCells.Add(cell))
-				continue;
+	public void HideUnitGridIndicator(long id) {
+		if (m_gridUnitPreviewView != null)
+			m_gridUnitPreviewView.HideIndicator(id);
+	}
 
-			if (m_gridSystem.TryGetWorldPosition(cell, out Vector3 worldPosition))
-				m_enemyPositions.Add((cell, worldPosition));
+	private bool TryGetGridIndicatorPlacement(
+		Vector2Int gridPosition,
+		out Vector3 worldPosition,
+		out float cellSize) {
 
-		}
+		worldPosition = default;
+		cellSize = 0f;
 
-		m_gridEnemyPreviewView.ShowCells(m_enemyPositions, m_gridSystem.GetCellSize());
+		if (!isActiveAndEnabled || m_gridUnitPreviewView == null || m_gridSystem == null)
+			return false;
+
+		if (!m_gridSystem.TryGetWorldPosition(gridPosition, out worldPosition))
+			return false;
+
+		cellSize = m_gridSystem.GetCellSize();
+		return cellSize > 0f;
 
 	}
 
@@ -155,7 +179,7 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 	public void ClearPreview() {
 		ClearGridPathAndLine();
 		m_areaRingIndicatorView?.Clear();
-		m_gridEnemyPreviewView?.Clear();
+		m_gridUnitPreviewView?.Clear();
 		m_targetingLineView?.Clear();
 	}
 
