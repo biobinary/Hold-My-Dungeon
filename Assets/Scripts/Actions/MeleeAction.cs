@@ -10,16 +10,15 @@ public sealed class MeleeAction : IUnitAction {
 	private readonly int m_damage;
 
 	public Unit Actor => m_actor;
-	public int APCost => m_apCost;
+	public int APCost => m_definition != null ? m_definition.APCost : 0;
 
 	public MeleeAction(
-		Unit actor, int apCost, 
+		Unit actor,
 		AbilityDefinition definition, 
 		AbilityTarget target, 
 		int damage) {
 		
 		m_actor = actor;
-		m_apCost = apCost;
 		m_definition = definition;
 		m_target = target;
 		m_damage = damage;

@@ -5,7 +5,6 @@ using UnityEngine;
 public class ProjectileAction : IUnitAction {
 	
 	private readonly Unit m_actor;
-	private readonly int m_APCost;
 	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_abilityTarget;
 	private readonly Projectile m_projectilePrefab;
@@ -14,11 +13,10 @@ public class ProjectileAction : IUnitAction {
 
 	public Unit Actor => m_actor;
 
-	public int APCost => m_APCost;
+	public int APCost => m_definition != null ? m_definition.APCost : 0;
 
 	public ProjectileAction(
 		Unit actor,
-		int APCost, 
 		AbilityDefinition definition,
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
@@ -26,7 +24,6 @@ public class ProjectileAction : IUnitAction {
 		int baseDamage) {
 
 		m_actor = actor;
-		m_APCost = APCost;
 		m_definition = definition;
 		m_abilityTarget = abilityTarget;
 		m_projectilePrefab = projectilePrefab;

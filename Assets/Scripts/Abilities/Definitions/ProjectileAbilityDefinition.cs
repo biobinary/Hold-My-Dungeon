@@ -12,7 +12,6 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 		
 		IUnitAction projectileAction = new ProjectileAction(
 			caster,
-			APCost,
 			this,
 			target,
 			m_projectilePrefab,

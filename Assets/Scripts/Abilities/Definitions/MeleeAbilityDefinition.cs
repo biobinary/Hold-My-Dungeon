@@ -9,8 +9,7 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 	public override IUnitAction CreateAction(Unit caster, AbilityTarget target) {
 		
 		IUnitAction action = new MeleeAction(
-			caster, 
-			APCost, 
+			caster,
 			this,
 			target,
 			m_baseDamage
