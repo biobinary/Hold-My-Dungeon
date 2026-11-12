@@ -17,7 +17,7 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 	[Header("World Targeting")]
 	[SerializeField] private Camera m_camera;
 	[SerializeField, Min(0f)] private float m_maxDistance = 1000f;
-	[SerializeField] private LayerMask m_worldLayers = ~0;
+	[SerializeField] private LayerMask m_excludedWorldLayers = 0;
 
 	private InputAction m_leftClickAction;
 	private InputAction m_positionAction;
@@ -100,7 +100,7 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 			ray,
 			out RaycastHit hit,
 			m_maxDistance,
-			m_worldLayers,
+			~m_excludedWorldLayers.value,
 			QueryTriggerInteraction.Ignore)) {
 			
 			return default;
