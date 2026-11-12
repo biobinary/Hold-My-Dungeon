@@ -156,6 +156,10 @@ crashlytics-build.properties
 # Restore the raw assets separately from the licensed distribution.
 /[Aa]ssets/Thirdparty/Ciathyza/Gridbox Prototype Materials/
 /[Aa]ssets/Thirdparty/Ciathyza/Gridbox Prototype Materials.meta
+
+# Paid Lana Studio assets.
+/Assets/Thirdparty/Lana Studio/
+/Assets/Thirdparty/Lana Studio.meta
 # Also cover the original import location if the package is imported again.
 /[Aa]ssets/Ciathyza/Gridbox Prototype Materials/
 /[Aa]ssets/Ciathyza/Gridbox Prototype Materials.meta
