@@ -32,7 +32,7 @@ MonoBehaviour:
   m_APCost: 2
   m_range: 32
   m_impactRadius: 0
-  m_cooldown: 2
+  m_cooldown: 3
   m_animationData:
     prepareState: Magic_Prepare
     castState: Magic_Attack_02

@@ -617,7 +617,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitVFXAnchors
   m_casterAnchor: {fileID: 4102518555337956970}
-  m_casterBody: {fileID: 2323001606961629151}
+  m_casterHand: {fileID: 8014992070074920880}
 --- !u!1001 &1065594776510029702
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1026,11 +1026,6 @@ Transform:
 --- !u!137 &1010296926325741662 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -9165797768001435688, guid: 27c4239c55548d74fb143196948d735c, type: 3}
-  m_PrefabInstance: {fileID: 1065594776510029702}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2323001606961629151 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3383669428380522585, guid: 27c4239c55548d74fb143196948d735c, type: 3}
   m_PrefabInstance: {fileID: 1065594776510029702}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &3239244052727854396 stripped
@@ -1844,6 +1839,11 @@ CharacterJoint:
 --- !u!95 &6891445744061178391 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 27c4239c55548d74fb143196948d735c, type: 3}
+  m_PrefabInstance: {fileID: 1065594776510029702}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8014992070074920880 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7058046747855499318, guid: 27c4239c55548d74fb143196948d735c, type: 3}
   m_PrefabInstance: {fileID: 1065594776510029702}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &8307052805003796583 stripped
