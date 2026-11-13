@@ -242,7 +242,7 @@ public class GroundAreaStrategy : AbilityTargetingStrategy {
 				isValid
 			);
 			
-			return true;
+			return isValid;
 
 		}
 

@@ -11,7 +11,8 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 		IUnitAction groundAreaAction = new GroundAreaAction(
 			caster, 
 			this, 
-			target
+			target,
+			abilityVFXController
 		);
 
 		return new CastAction(
