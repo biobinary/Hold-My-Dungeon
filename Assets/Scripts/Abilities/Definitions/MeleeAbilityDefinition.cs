@@ -20,9 +20,7 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 	
 		return new CastAction(
 			action, 
-			AnimationData, 
-			abilityVFXController, 
-			this
+			AnimationData
 		);
 	
 	}

@@ -16,8 +16,8 @@ public class CastAction : IUnitAction {
 	public CastAction(
 		IUnitAction action, 
 		AbilityAnimationData animationData,
-		AbilityVFXController abilityVFXController,
-		AbilityDefinition abilityDefinition) {
+		AbilityVFXController abilityVFXController = null,
+		AbilityDefinition abilityDefinition = null) {
 		
 		m_inner = action ?? throw new ArgumentNullException(nameof(action));
 		m_animationData = animationData;

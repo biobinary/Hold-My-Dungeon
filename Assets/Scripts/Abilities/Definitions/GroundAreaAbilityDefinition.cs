@@ -1,17 +1,24 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "AreaAbilityDefinition", menuName = "Abilities/Definition/Ground Area")]
-public sealed class AreaAbilityDefinition : AbilityDefinition {
+public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 
 	public override IUnitAction CreateAction(
 		Unit caster, 
 		AbilityTarget target, 
 		AbilityVFXController abilityVFXController = null) {
 		
-		return new GroundAreaAction(
+		IUnitAction groundAreaAction = new GroundAreaAction(
 			caster, 
 			this, 
 			target
+		);
+
+		return new CastAction(
+			groundAreaAction,
+			AnimationData,
+			abilityVFXController,
+			this
 		);
 
 	}
