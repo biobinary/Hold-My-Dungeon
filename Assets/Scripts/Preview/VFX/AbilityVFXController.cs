@@ -146,7 +146,7 @@ public sealed class AbilityVFXController {
 		anchor = null;
 
 		if (point == AbilityVFXSpawnPoint.HitPoint) {
-		
+
 			if (!context.HasHitPoint)
 				return false;
 
@@ -155,7 +155,8 @@ public sealed class AbilityVFXController {
 			Vector3 normal = context.HitNormal;
 
 			if (normal.sqrMagnitude > 0.0001f) {
-				rotation = Quaternion.LookRotation(
+				rotation = Quaternion.FromToRotation(
+					Vector3.up,
 					normal.normalized
 				);
 			}
