@@ -23,7 +23,12 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 			m_baseDamage
 		);
 		
-		return new CastAction(projectileAction, AnimationData);
+		return new CastAction(
+			projectileAction, 
+			AnimationData, 
+			abilityVFXController, 
+			this
+		);
 
 	}
 

@@ -17,7 +17,9 @@ public class TeleportAbilityDefinition : AbilityDefinition {
 
 		return new CastAction(
 			projectileAction, 
-			AnimationData
+			AnimationData,
+			abilityVFXController,
+			this
 		);
 
 	}

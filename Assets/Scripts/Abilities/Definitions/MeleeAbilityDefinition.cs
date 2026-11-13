@@ -18,7 +18,12 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 			m_baseDamage
 		);
 	
-		return new CastAction(action, AnimationData);
+		return new CastAction(
+			action, 
+			AnimationData, 
+			abilityVFXController, 
+			this
+		);
 	
 	}
 }

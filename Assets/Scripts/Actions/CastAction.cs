@@ -5,13 +5,25 @@ public class CastAction : IUnitAction {
 
 	private readonly IUnitAction m_inner;
 	private readonly AbilityAnimationData m_animationData;
+	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilityDefinition m_abilityDefinition;
 
 	public Unit Actor => m_inner.Actor;
 	public int APCost => m_inner.APCost;
 
-	public CastAction(IUnitAction action, AbilityAnimationData animationData) {
+	private VFXHandle m_castVFXHandle;
+
+	public CastAction(
+		IUnitAction action, 
+		AbilityAnimationData animationData,
+		AbilityVFXController abilityVFXController,
+		AbilityDefinition abilityDefinition) {
+		
 		m_inner = action ?? throw new ArgumentNullException(nameof(action));
 		m_animationData = animationData;
+		m_abilityVFXController = abilityVFXController;
+		m_abilityDefinition = abilityDefinition;
+
 	}
 
 	private bool IsActorValid(Unit actor) {
@@ -60,6 +72,20 @@ public class CastAction : IUnitAction {
 			onInterrupted: _ => castEnded = true))
 			yield break;
 
+		UnitVFXAnchors vfxAnchors = Actor.GetComponent<UnitVFXAnchors>();
+
+		if (vfxAnchors != null && 
+			m_abilityVFXController != null &&
+			m_abilityDefinition != null) {
+
+			m_castVFXHandle?.Stop();
+			m_castVFXHandle = m_abilityVFXController.PlayCast(
+				m_abilityDefinition.VFXProfile,
+				vfxAnchors.CreateContext()
+			);
+
+		}
+
 		try {
 
 			while (!released && !castEnded) {
@@ -74,6 +100,9 @@ public class CastAction : IUnitAction {
 			if (!released || !IsActorValid(actor))
 				yield break;
 
+			m_castVFXHandle?.Stop();
+			m_castVFXHandle = null;
+
 			yield return m_inner.Execute();
 
 			while (!castEnded) {
@@ -86,6 +115,9 @@ public class CastAction : IUnitAction {
 			}
 
 		} finally {
+
+			m_castVFXHandle?.Stop();
+			m_castVFXHandle = null;
 
 			if (animator != null && animator.IsCasting)
 				animator.InterruptCast();

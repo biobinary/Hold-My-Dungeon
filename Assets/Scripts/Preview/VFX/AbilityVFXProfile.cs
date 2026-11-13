@@ -4,6 +4,7 @@ using UnityEngine;
 
 public enum AbilityVFXPhase {
 	Prepare,
+	Cast,
 	Release,
 	Impact
 }

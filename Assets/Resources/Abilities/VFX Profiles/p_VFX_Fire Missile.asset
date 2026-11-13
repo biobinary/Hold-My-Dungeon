@@ -18,7 +18,12 @@ MonoBehaviour:
     SpawnPoint: 1
     FollowAnchor: 1
     KeepPrefabRotation: 0
-  - Phase: 2
+  - Phase: 1
+    Prefab: {fileID: 8531304303765183968, guid: 4d7bc5a145b54b9418f3b8a9b5b60f5b, type: 3}
+    SpawnPoint: 1
+    FollowAnchor: 1
+    KeepPrefabRotation: 0
+  - Phase: 3
     Prefab: {fileID: 7826649050045176652, guid: f9c9722778899264395b8287a1df2716, type: 3}
     SpawnPoint: 2
     FollowAnchor: 0

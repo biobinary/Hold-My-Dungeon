@@ -18,6 +18,21 @@ public sealed class AbilityVFXController {
 		return handle;
 	
 	}
+	
+	public VFXHandle PlayCast(AbilityVFXProfile profile, AbilityVFXContext context) {
+
+		var handle = new VFXHandle();
+
+		SpawnPhase(
+			profile,
+			AbilityVFXPhase.Cast,
+			context,
+			handle
+		);
+
+		return handle;
+
+	}
 
 	public void PlayRelease(AbilityVFXProfile profile, AbilityVFXContext context) {
 		
