@@ -6,6 +6,11 @@ public class Projectile : MonoBehaviour {
 
 	private const float EndpointTolerance = 0.01f;
 
+	[Header("References")]
+	[SerializeField] private ProjectileVisual m_projectileVisual;
+
+	public ProjectileVisual ProjectileVisual => m_projectileVisual;
+
 	private ProjectileConfiguration m_projectileConfiguration;
 	private Unit m_owner;
 	private Vector3 m_direction;
@@ -182,14 +187,11 @@ public class Projectile : MonoBehaviour {
 
 		try {
 
-			// TODO:
-			// - Spawn Impact VFX Prefab
-
-			//if (m_impactVFXPrefab != null) {
-			//	Quaternion rotation = Quaternion.FromToRotation(Vector3.forward, hit.normal);
-			//	GameObject impact = Instantiate(m_impactVFXPrefab, hit.point, rotation);
-			//	Destroy(impact, m_impactVFXLifetime);
-			//}
+			if(m_projectileVisual != null)
+				m_projectileVisual.PlayImpactVFX(
+					hit.point, 
+					hit.normal
+				);
 
 			Unit targetUnit = hit.collider.GetComponentInParent<Unit>();
 			

@@ -9,7 +9,9 @@ public class ProjectileAction : IUnitAction {
 	private readonly AbilityTarget m_abilityTarget;
 	private readonly Projectile m_projectilePrefab;
 	private readonly ProjectileConfiguration m_projectileConfiguration;
+	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly int m_baseDamage;
+	private readonly UnitVFXAnchors m_unitVFXAnchors;
 
 	public Unit Actor => m_actor;
 
@@ -21,6 +23,7 @@ public class ProjectileAction : IUnitAction {
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration,
+		AbilityVFXController abilityVFXController,
 		int baseDamage) {
 
 		m_actor = actor;
@@ -28,7 +31,11 @@ public class ProjectileAction : IUnitAction {
 		m_abilityTarget = abilityTarget;
 		m_projectilePrefab = projectilePrefab;
 		m_projectileConfiguration = projectileConfiguration;
+		m_abilityVFXController = abilityVFXController;
 		m_baseDamage = baseDamage;
+
+		m_unitVFXAnchors = 
+			m_actor.GetComponent<UnitVFXAnchors>();
 
 	}
 
@@ -85,6 +92,16 @@ public class ProjectileAction : IUnitAction {
 				);
 
 				projectiles.Add(projectile);
+
+				if(projectile.ProjectileVisual != null) {
+
+					projectile.ProjectileVisual.ConfigureImpactVFX(
+						m_abilityVFXController,
+						m_definition.VFXProfile,
+						m_unitVFXAnchors != null ? m_unitVFXAnchors.CreateContext() : default
+					);
+
+				}
 
 				if (!projectile.Launch(
 					m_actor,

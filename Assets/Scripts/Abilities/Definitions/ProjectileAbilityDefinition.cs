@@ -19,6 +19,7 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 			target,
 			m_projectilePrefab,
 			m_projectileConfiguration,
+			abilityVFXController,
 			m_baseDamage
 		);
 		

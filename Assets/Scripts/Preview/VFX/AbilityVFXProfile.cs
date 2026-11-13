@@ -20,6 +20,7 @@ public sealed class AbilityVFXEntry {
 	public GameObject Prefab;
 	public AbilityVFXSpawnPoint SpawnPoint;
 	public bool FollowAnchor;
+	public bool KeepPrefabRotation;
 }
 
 

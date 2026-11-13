@@ -76,6 +76,11 @@ public sealed class AbilityVFXController {
 				? anchor
 				: null;
 
+			if (entry.SpawnPoint == AbilityVFXSpawnPoint.HitPoint &&
+				entry.KeepPrefabRotation) {
+				rotation = entry.Prefab.transform.rotation;
+			}
+
 			GameObject instance = Object.Instantiate(
 				entry.Prefab,
 				position,
