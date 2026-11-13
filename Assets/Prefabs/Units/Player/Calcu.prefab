@@ -617,7 +617,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitVFXAnchors
   m_casterAnchor: {fileID: 4102518555337956970}
-  m_casterHand: {fileID: 8014992070074920880}
+  m_casterRightHand: {fileID: 8014992070074920880}
+  m_casterLeftHand: {fileID: 85495069461224104}
 --- !u!1001 &1065594776510029702
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -955,6 +956,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 3919550401672681277}
   m_SourcePrefab: {fileID: 100100000, guid: 27c4239c55548d74fb143196948d735c, type: 3}
+--- !u!4 &85495069461224104 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8077630765205240530, guid: 27c4239c55548d74fb143196948d735c, type: 3}
+  m_PrefabInstance: {fileID: 1065594776510029702}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &146552927029912279 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 27c4239c55548d74fb143196948d735c, type: 3}

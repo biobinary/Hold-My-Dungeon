@@ -144,8 +144,11 @@ public sealed class AbilityVFXController {
 			AbilityVFXSpawnPoint.Caster =>
 				context.Caster,
 
-			AbilityVFXSpawnPoint.Hand =>
-				context.Hand,
+			AbilityVFXSpawnPoint.RightHand =>
+				context.RightHand,
+
+			AbilityVFXSpawnPoint.LeftHand => 
+				context.LeftHand,
 
 			_ => null
 
