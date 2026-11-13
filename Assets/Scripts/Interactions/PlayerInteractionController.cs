@@ -8,7 +8,8 @@ public class PlayerInteractionController : MonoBehaviour<
 	UnitSelectionController,
 	CombatManager,
 	ActionExecutor, 
-	TargetingPreviewPresenter> {
+	TargetingPreviewPresenter,
+	AbilityVFXController> {
 
 	public event Action<AbilityDefinition> OnActiveAbilityChanged;
 	public event Action<int> OnExpectedActionPointChanged;
@@ -25,6 +26,7 @@ public class PlayerInteractionController : MonoBehaviour<
 	private CombatManager m_combatManager;
 	private ActionExecutor m_actionExecutor;
 	private TargetingPreviewPresenter m_previewPresenter;
+	private AbilityVFXController m_abilityVFXController;
 
 	private IInteractionMode m_defaultMode;
 	private IInteractionMode m_activeMode;
@@ -34,13 +36,15 @@ public class PlayerInteractionController : MonoBehaviour<
 		UnitSelectionController selectionController, 
 		CombatManager turnSession,
 		ActionExecutor actionExecutor,
-		TargetingPreviewPresenter previewPresenter) {
+		TargetingPreviewPresenter previewPresenter,
+		AbilityVFXController abilityVFXController) {
 		
 		m_gridSystem = gridSystem;
 		m_selectionController = selectionController;
 		m_combatManager = turnSession;
 		m_actionExecutor = actionExecutor;
 		m_previewPresenter = previewPresenter;
+		m_abilityVFXController = abilityVFXController;
 	
 	}
 
@@ -147,6 +151,7 @@ public class PlayerInteractionController : MonoBehaviour<
 			m_actionExecutor,
 			m_combatManager,
 			m_previewPresenter, 
+			m_abilityVFXController,
 			abilityInstance
 		);
 

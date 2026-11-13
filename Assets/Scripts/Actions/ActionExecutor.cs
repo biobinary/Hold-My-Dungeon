@@ -3,11 +3,13 @@ using System.Collections;
 using UnityEngine;
 
 [Service(LoadScene = "PreloadScene")]
-public class ActionExecutor : MonoBehaviour<CombatManager> {
+public class ActionExecutor : MonoBehaviour<
+	CombatManager, AbilityVFXController> {
 
 	public System.Action OnBusyChanged;
 
 	private CombatManager m_combatManager;
+	private AbilityVFXController m_abilityVFXController;
 	private Coroutine m_executionCoroutine;
 	private Unit m_actor;
 
@@ -17,8 +19,13 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 
 	public bool IsExecuting => m_isExecuting;
 
-	protected override void Init(CombatManager combatManager) {
+	protected override void Init(
+		CombatManager combatManager, 
+		AbilityVFXController abilityVFXController) {
+		
 		m_combatManager = combatManager;
+		m_abilityVFXController = abilityVFXController;
+
 	}
 
 	public bool TryExecute(IUnitAction action) {
@@ -44,7 +51,11 @@ public class ActionExecutor : MonoBehaviour<CombatManager> {
 			!AbilityTargetValidator.IsSelectionValid(ability.Definition, caster, target))
 			return false;
 
-		IUnitAction action = ability.Definition.CreateAction(caster, target);
+		IUnitAction action = ability.Definition.CreateAction(
+			caster, 
+			target,
+			m_abilityVFXController
+		);
 		
 		if (action == null || action.Actor != caster)
 			return false;

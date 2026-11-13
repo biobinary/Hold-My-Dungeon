@@ -8,7 +8,11 @@ public class AbilityTargetingMode : IInteractionMode {
 	private readonly ActionExecutor m_actionExecutor;
 	private readonly CombatManager m_combatManager;
 	private readonly TargetingPreviewPresenter m_previewPresenter;
+	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly AbilityInstance m_abilityInstance;
+
+	private readonly UnitVFXAnchors m_vfxAnchors;
+	private VFXHandle m_prepareVFXHandle;
 
 	private IAbilityTargetingSession m_targetingSession;
 	private bool m_isActive;
@@ -22,6 +26,7 @@ public class AbilityTargetingMode : IInteractionMode {
 		ActionExecutor actionExecutor,
 		CombatManager combatManager,
 		TargetingPreviewPresenter previewPresenter, 
+		AbilityVFXController abilityVFXController,
 		AbilityInstance abilityInstance) {
 		
 		m_caster = caster;
@@ -29,7 +34,11 @@ public class AbilityTargetingMode : IInteractionMode {
 		m_actionExecutor = actionExecutor;
 		m_combatManager = combatManager;
 		m_previewPresenter = previewPresenter;
+		m_abilityVFXController = abilityVFXController;
 		m_abilityInstance = abilityInstance;
+
+		m_vfxAnchors = caster != null
+			? caster.GetComponent<UnitVFXAnchors>() : null;
 
 	}
 
@@ -61,6 +70,16 @@ public class AbilityTargetingMode : IInteractionMode {
 		UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
 		if (abilityAnimator != null)
 			abilityAnimator.PlayPrepare(definition.AnimationData);
+
+		if (m_vfxAnchors != null) {
+			
+			m_prepareVFXHandle?.Stop();
+			m_prepareVFXHandle = m_abilityVFXController.PlayPrepare(
+				definition.VFXProfile,
+				m_vfxAnchors.CreateContext()
+			);
+
+		}
 
 		m_targetingSession.OnEnter();
 
@@ -105,11 +124,17 @@ public class AbilityTargetingMode : IInteractionMode {
 			}
 		
 		} finally {
-			
+
+			m_prepareVFXHandle?.Stop();
+			m_prepareVFXHandle = null;
+
 			if (m_caster != null) {
+				
 				UnitAbilityAnimator abilityAnimator = m_caster.UnitAbilityAnimator;
+				
 				if (abilityAnimator != null)
 					abilityAnimator.CancelPrepare();
+
 			}
 		
 		}

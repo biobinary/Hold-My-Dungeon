@@ -6,6 +6,7 @@ public class TeleportationAction : IUnitAction {
 	private readonly Unit m_actor;
 	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_target;
+	private readonly AbilityVFXController m_abilityVFXController;
 
 	public Unit Actor => m_actor;
 	public int APCost => m_definition != null ? m_definition.APCost : 0;
@@ -13,11 +14,32 @@ public class TeleportationAction : IUnitAction {
 	public TeleportationAction(
 		Unit actor, 
 		AbilityDefinition definition, 
-		AbilityTarget target) {
+		AbilityTarget target, 
+		AbilityVFXController abilityVFXController = null) {
 
 		m_actor = actor;
 		m_definition = definition;
 		m_target = target;
+		m_abilityVFXController = abilityVFXController;
+
+	}
+
+	private void PlayReleaseVFX(Vector3 worldPosition) {
+		
+		UnitVFXAnchors vfxAnchors = 
+			m_actor.GetComponent<UnitVFXAnchors>();
+
+		if (vfxAnchors == null || m_abilityVFXController == null)
+			return;
+
+		AbilityVFXContext context = vfxAnchors
+			.CreateContext()
+			.WithImpact(worldPosition, Vector3.zero);
+
+		m_abilityVFXController.PlayRelease(
+			m_definition.VFXProfile, 
+			context
+		);
 
 	}
 
@@ -42,11 +64,12 @@ public class TeleportationAction : IUnitAction {
 		UnitMotor unitMotor = m_actor.UnitMotor;
 		if(unitMotor != null) {
 			unitMotor.Teleport(worldPosition);
+			PlayReleaseVFX(worldPosition);
 			yield break;
 		}
 
-
 		m_actor.transform.position = worldPosition;
+		PlayReleaseVFX(worldPosition);
 		yield break;
 
 	}

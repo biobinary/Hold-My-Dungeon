@@ -1,0 +1,141 @@
+using UnityEngine;
+using Sisus.Init;
+
+[Service]
+public sealed class AbilityVFXController {
+	
+	public VFXHandle PlayPrepare(AbilityVFXProfile profile, AbilityVFXContext context) {
+		
+		var handle = new VFXHandle();
+
+		SpawnPhase(
+			profile,
+			AbilityVFXPhase.Prepare,
+			context,
+			handle
+		);
+
+		return handle;
+	
+	}
+
+	public void PlayRelease(AbilityVFXProfile profile, AbilityVFXContext context) {
+		
+		SpawnPhase(
+			profile,
+			AbilityVFXPhase.Release,
+			context
+		);
+
+	}
+
+	public void PlayImpact(AbilityVFXProfile profile, AbilityVFXContext context) {
+		
+		SpawnPhase(
+			profile,
+			AbilityVFXPhase.Impact,
+			context
+		);
+
+	}
+
+	private void SpawnPhase(
+		AbilityVFXProfile profile,
+		AbilityVFXPhase phase,
+		AbilityVFXContext context,
+		VFXHandle handle = null) {
+		
+		if (profile == null)
+			return;
+
+		foreach (var entry in profile.Entries) {
+		
+			if (entry == null ||
+				entry.Phase != phase ||
+				entry.Prefab == null) {
+				continue;
+			}
+
+			if (!TryResolveSpawn(
+				entry.SpawnPoint,
+				context,
+				out Vector3 position,
+				out Quaternion rotation,
+				out Transform anchor)) {
+				
+				Debug.LogWarning(
+					$"Cannot resolve VFX spawn point: " +
+					$"{entry.SpawnPoint}"
+				);
+
+				continue;
+
+			}
+
+			Transform parent = entry.FollowAnchor
+				? anchor
+				: null;
+
+			GameObject instance = Object.Instantiate(
+				entry.Prefab,
+				position,
+				rotation,
+				parent
+			);
+
+			handle?.Add(instance);
+		
+		}
+
+	}
+
+	private bool TryResolveSpawn(
+		AbilityVFXSpawnPoint point,
+		AbilityVFXContext context,
+		out Vector3 position,
+		out Quaternion rotation,
+		out Transform anchor) {
+		
+		position = Vector3.zero;
+		rotation = Quaternion.identity;
+		anchor = null;
+
+		if (point == AbilityVFXSpawnPoint.HitPoint) {
+		
+			if (!context.HasHitPoint)
+				return false;
+
+			position = context.HitPoint;
+
+			Vector3 normal = context.HitNormal;
+
+			if (normal.sqrMagnitude > 0.0001f) {
+				rotation = Quaternion.LookRotation(
+					normal.normalized
+				);
+			}
+
+			return true;
+
+		}
+
+		anchor = point switch {
+			
+			AbilityVFXSpawnPoint.Caster =>
+				context.Caster,
+
+			_ => null
+
+		};
+
+		if (anchor == null)
+			return false;
+
+		position = anchor.position;
+		rotation = anchor.rotation;
+
+		return true;
+	
+	}
+
+}

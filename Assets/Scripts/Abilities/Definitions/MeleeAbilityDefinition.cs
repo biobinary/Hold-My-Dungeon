@@ -6,7 +6,10 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 	[Header("Melee Properties")]
 	[SerializeField, Min(1)] private int m_baseDamage = 10;
 
-	public override IUnitAction CreateAction(Unit caster, AbilityTarget target) {
+	public override IUnitAction CreateAction(
+		Unit caster, 
+		AbilityTarget target, 
+		AbilityVFXController abilityVFXController = null) {
 		
 		IUnitAction action = new MeleeAction(
 			caster,

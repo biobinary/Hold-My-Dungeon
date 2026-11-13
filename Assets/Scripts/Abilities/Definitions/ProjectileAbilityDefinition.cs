@@ -8,7 +8,10 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 	[SerializeField] private ProjectileConfiguration m_projectileConfiguration;
 	[SerializeField] private int m_baseDamage = 10;
 
-	public override IUnitAction CreateAction(Unit caster, AbilityTarget target) {
+	public override IUnitAction CreateAction(
+		Unit caster, 
+		AbilityTarget target, 
+		AbilityVFXController abilityVFXController = null) {
 		
 		IUnitAction projectileAction = new ProjectileAction(
 			caster,

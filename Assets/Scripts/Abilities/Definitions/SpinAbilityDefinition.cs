@@ -5,7 +5,10 @@ public class SpinAbilityDefinition : AbilityDefinition {
 
 	[SerializeField] private float m_spinDuration = 1.0f;
 
-	public override IUnitAction CreateAction(Unit caster, AbilityTarget target) {
+	public override IUnitAction CreateAction(
+		Unit caster, 
+		AbilityTarget target, 
+		AbilityVFXController abilityVFXController = null) {
 		
 		return new SpinAction(
 			caster, 
