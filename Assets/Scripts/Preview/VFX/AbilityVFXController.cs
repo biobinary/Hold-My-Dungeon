@@ -103,9 +103,34 @@ public sealed class AbilityVFXController {
 				parent
 			);
 
+			if (entry.ScaleToAreaRadius)
+				ApplyImpactScale(
+					instance.transform, 
+					context.RadiusWorld, 
+					entry.ReferenceRadius
+				);
+
 			handle?.Add(instance);
 		
 		}
+
+	}
+
+	private static void ApplyImpactScale(Transform instance, float? radiusWorld, float referenceRadius) {
+
+		if (!radiusWorld.HasValue)
+			return;
+
+		float impactRadius = radiusWorld.Value;
+		if (!(impactRadius > 0f) || float.IsInfinity(impactRadius))
+			return;
+
+		if (!(referenceRadius > 0f) || float.IsInfinity(referenceRadius))
+			return;
+
+		float scaleFactor = impactRadius / referenceRadius;
+		if (scaleFactor > 0f && !float.IsInfinity(scaleFactor))
+			instance.localScale *= scaleFactor;
 
 	}
 

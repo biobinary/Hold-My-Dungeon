@@ -18,11 +18,19 @@ public enum AbilityVFXSpawnPoint {
 
 [Serializable]
 public sealed class AbilityVFXEntry {
+	
 	public AbilityVFXPhase Phase;
 	public GameObject Prefab;
 	public AbilityVFXSpawnPoint SpawnPoint;
+	
 	public bool FollowAnchor;
 	public bool KeepPrefabRotation;
+
+	[Header("Scaling")]
+	public bool ScaleToAreaRadius;
+	[Min(0f), Tooltip("Prefab radius at its authored scale, in world units.")]
+	public float ReferenceRadius;
+
 }
 
 
