@@ -10,7 +10,7 @@ public enum AbilityVFXPhase {
 
 public enum AbilityVFXSpawnPoint {
 	Caster,
-	Body,
+	Hand,
 	HitPoint
 }
 

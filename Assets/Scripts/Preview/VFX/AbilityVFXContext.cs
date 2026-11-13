@@ -4,16 +4,16 @@ using UnityEngine;
 public readonly struct AbilityVFXContext {
 	
 	public Transform Caster { get; }
-	public Transform Body { get; }
+	public Transform Hand { get; }
 
 	public Vector3 HitPoint { get; }
 	public Vector3 HitNormal { get; }
 	public bool HasHitPoint { get; }
 
-	public AbilityVFXContext(Transform caster, Transform body) {
+	public AbilityVFXContext(Transform caster, Transform hand) {
 		
 		Caster = caster;
-		Body = body;
+		Hand = hand;
 
 		HitPoint = Vector3.zero;
 		HitNormal = Vector3.up;
@@ -24,12 +24,12 @@ public readonly struct AbilityVFXContext {
 
 	private AbilityVFXContext(
 		Transform caster, 
-		Transform body,
+		Transform hand,
 		Vector3 hitPoint, 
 		Vector3 hitNormal) {
 		
 		Caster = caster;
-		Body = body;
+		Hand = hand;
 		
 		HitPoint = hitPoint;
 		HitNormal = hitNormal;
@@ -44,7 +44,7 @@ public readonly struct AbilityVFXContext {
 		
 		return new AbilityVFXContext(
 			Caster,
-			Body,
+			Hand,
 			hitPoint,
 			hitNormal
 		);
