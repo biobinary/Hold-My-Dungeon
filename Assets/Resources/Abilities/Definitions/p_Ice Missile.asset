@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: p_Ice Missile
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAbilityDefinition
   m_abilityID: Ice Missile
-  m_abilityIcon: {fileID: 21300000, guid: 8642b888e001d044096baa5dfd69fe8a, type: 3}
+  m_abilityIcon: {fileID: 21300000, guid: 8ee847ba22647904f9f33633c9f7687f, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 79fbfc7561914c7fa8ecc91d62769444, type: 2}
   m_targetRules:
     m_selection: 3
@@ -32,7 +32,7 @@ MonoBehaviour:
   m_APCost: 1
   m_range: 24
   m_impactRadius: 0
-  m_cooldown: 1
+  m_cooldown: 2
   m_animationData:
     prepareState: Magic_Prepare
     castState: Magic_Attack_01

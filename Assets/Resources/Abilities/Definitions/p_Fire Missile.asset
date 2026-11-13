@@ -29,10 +29,10 @@ MonoBehaviour:
       m_Bits: 833
     m_requireEmptyCell: 0
     m_requireWalkableCell: 0
-  m_APCost: 1
-  m_range: 24
+  m_APCost: 2
+  m_range: 22
   m_impactRadius: 0
-  m_cooldown: 1
+  m_cooldown: 2
   m_animationData:
     prepareState: Magic_Prepare
     castState: Magic_Attack_01
@@ -44,4 +44,4 @@ MonoBehaviour:
     CollisionLayers:
       serializedVersion: 2
       m_Bits: 833
-  m_baseDamage: 8
+  m_baseDamage: 10

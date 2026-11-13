@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80003c38664172142a72e076de33c2cf, type: 3}
+  m_Name: p_VFX_Water Missile
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityVFXProfile
+  m_entries:
+  - Phase: 0
+    Prefab: {fileID: 7465871224300665030, guid: f23be65c209c60f49b39152ad5042737, type: 3}
+    SpawnPoint: 1
+    FollowAnchor: 1
+    KeepPrefabRotation: 0
+  - Phase: 1
+    Prefab: {fileID: 7465871224300665030, guid: f23be65c209c60f49b39152ad5042737, type: 3}
+    SpawnPoint: 1
+    FollowAnchor: 1
+    KeepPrefabRotation: 0
+  - Phase: 3
+    Prefab: {fileID: 1602910261756668279, guid: 70d1e463ae45a4049a5e92f1b47af5c9, type: 3}
+    SpawnPoint: 2
+    FollowAnchor: 0
+    KeepPrefabRotation: 1
