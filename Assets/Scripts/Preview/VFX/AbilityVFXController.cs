@@ -124,6 +124,9 @@ public sealed class AbilityVFXController {
 			AbilityVFXSpawnPoint.Caster =>
 				context.Caster,
 
+			AbilityVFXSpawnPoint.Body =>
+				context.Body,
+
 			_ => null
 
 		};

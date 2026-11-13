@@ -27,13 +27,15 @@ MonoBehaviour:
     m_targetLayers:
       serializedVersion: 2
       m_Bits: 833
+    m_requireEmptyCell: 0
+    m_requireWalkableCell: 0
   m_APCost: 1
   m_range: 28
   m_impactRadius: 0
   m_cooldown: 1
   m_animationData:
     prepareState: Magic_Prepare
-    castState: Magic_Attack_Projectile
+    castState: Magic_Attack_01
   m_projectilePrefab: {fileID: 6958668233856033927, guid: 5a91c9e7bc5ddf84b9795203b5f332c3, type: 3}
   m_projectileConfiguration:
     Speed: 24

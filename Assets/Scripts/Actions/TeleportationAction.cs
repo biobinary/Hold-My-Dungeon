@@ -7,7 +7,7 @@ public class TeleportationAction : IUnitAction {
 	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_target;
 	private readonly AbilityVFXController m_abilityVFXController;
-
+	private readonly UnitVFXAnchors m_vfxAnchors;
 	public Unit Actor => m_actor;
 	public int APCost => m_definition != null ? m_definition.APCost : 0;
 
@@ -21,23 +21,35 @@ public class TeleportationAction : IUnitAction {
 		m_definition = definition;
 		m_target = target;
 		m_abilityVFXController = abilityVFXController;
+		m_vfxAnchors = m_actor.GetComponent<UnitVFXAnchors>();
 
 	}
 
-	private void PlayReleaseVFX(Vector3 worldPosition) {
+	private void PlayReleaseVFX() {
 		
-		UnitVFXAnchors vfxAnchors = 
-			m_actor.GetComponent<UnitVFXAnchors>();
-
-		if (vfxAnchors == null || m_abilityVFXController == null)
+		if (m_vfxAnchors == null || m_abilityVFXController == null)
 			return;
 
-		AbilityVFXContext context = vfxAnchors
-			.CreateContext()
-			.WithImpact(worldPosition, Vector3.zero);
+		AbilityVFXContext context = m_vfxAnchors
+			.CreateContext();
 
 		m_abilityVFXController.PlayRelease(
 			m_definition.VFXProfile, 
+			context
+		);
+
+	}
+
+	private void PlayImpactVFX() {
+
+		if (m_vfxAnchors == null || m_abilityVFXController == null)
+			return;
+
+		AbilityVFXContext context = m_vfxAnchors
+			.CreateContext();
+
+		m_abilityVFXController.PlayImpact(
+			m_definition.VFXProfile,
 			context
 		);
 
@@ -61,15 +73,17 @@ public class TeleportationAction : IUnitAction {
 		if(!grid.TryGetWorldPosition(targetGridPos, out Vector3 worldPosition))
 			yield break;
 
+		PlayReleaseVFX();
+
 		UnitMotor unitMotor = m_actor.UnitMotor;
 		if(unitMotor != null) {
 			unitMotor.Teleport(worldPosition);
-			PlayReleaseVFX(worldPosition);
+			PlayImpactVFX();
 			yield break;
 		}
 
 		m_actor.transform.position = worldPosition;
-		PlayReleaseVFX(worldPosition);
+		PlayImpactVFX();
 		yield break;
 
 	}

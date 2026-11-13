@@ -27,6 +27,8 @@ MonoBehaviour:
     m_targetLayers:
       serializedVersion: 2
       m_Bits: 513
+    m_requireEmptyCell: 0
+    m_requireWalkableCell: 0
   m_APCost: 1
   m_range: 16
   m_impactRadius: 8

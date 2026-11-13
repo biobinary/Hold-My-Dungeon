@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80003c38664172142a72e076de33c2cf, type: 3}
+  m_Name: p_VFX_Teleportation
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityVFXProfile
+  m_entries:
+  - Phase: 0
+    Prefab: {fileID: 1981765617392503863, guid: 7eb1809c44218034291b94d8165514b7, type: 3}
+    SpawnPoint: 0
+    FollowAnchor: 0
+  - Phase: 1
+    Prefab: {fileID: 6396912751680872622, guid: 0f25a8cce6a71764d97ccbe6766ea76f, type: 3}
+    SpawnPoint: 0
+    FollowAnchor: 0
+  - Phase: 2
+    Prefab: {fileID: 6396912751680872622, guid: 0f25a8cce6a71764d97ccbe6766ea76f, type: 3}
+    SpawnPoint: 0
+    FollowAnchor: 0
