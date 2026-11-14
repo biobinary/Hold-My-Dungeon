@@ -13,10 +13,10 @@ public class Projectile : MonoBehaviour {
 
 	private ProjectileConfiguration m_projectileConfiguration;
 	private Unit m_owner;
+	private LayerMask m_collisionLayers;
 	private Vector3 m_direction;
 	private float m_remainingDistance;
 	private float m_elapsedTime;
-	private int m_damage;
 
 	private RaycastHit[] m_hits = new RaycastHit[16];
 
@@ -27,7 +27,8 @@ public class Projectile : MonoBehaviour {
 	public bool IsConfigurationValid(ProjectileConfiguration configuration) {
 		return (
 			configuration.Speed > 0f && !float.IsInfinity(configuration.Speed) &&
-			configuration.MaxLifetime > 0f && !float.IsInfinity(configuration.MaxLifetime)
+			configuration.MaxLifetime > 0f && !float.IsInfinity(configuration.MaxLifetime) &&
+			configuration.BaseDamage > 0 && !float.IsInfinity(configuration.BaseDamage)
 		);
 	}
 
@@ -35,7 +36,7 @@ public class Projectile : MonoBehaviour {
 		Unit owner, 
 		Vector3 targetPosition, 
 		ProjectileConfiguration configuration,
-		int damage,
+		LayerMask collisionLayers,
 		float extraTravelDistance = 0f) {
 
 		bool isProjectiveAvailable = (
@@ -51,14 +52,11 @@ public class Projectile : MonoBehaviour {
 			!owner.IsKnockdown
 		);
 
-		bool isDamageValid = damage > 0.0f;
-
 		bool isConfigurationValid = IsConfigurationValid(configuration);
 
 		if (!isProjectiveAvailable || 
 			!isOwnerValid || 
-			!isConfigurationValid || 
-			!isDamageValid)
+			!isConfigurationValid)
 			return false;
 
 		Vector3 offset = targetPosition - transform.position;
@@ -70,8 +68,8 @@ public class Projectile : MonoBehaviour {
 		m_owner = owner;
 		m_direction = offset / distance;
 		m_remainingDistance = distance + Mathf.Max(0f, extraTravelDistance);
+		m_collisionLayers = collisionLayers;
 		m_elapsedTime = 0f;
-		m_damage = damage;
 		m_isLaunched = true;
 		transform.rotation = Quaternion.FromToRotation(Vector3.forward, m_direction);
 		
@@ -142,7 +140,7 @@ public class Projectile : MonoBehaviour {
 				m_direction,
 				m_hits,
 				distance,
-				m_projectileConfiguration.CollisionLayers,
+				m_collisionLayers,
 				QueryTriggerInteraction.Ignore
 			);
 
@@ -219,7 +217,7 @@ public class Projectile : MonoBehaviour {
 				);
 
 				if (canDamage)
-					targetUnit.UnitHealth.TakeDamage(m_damage);
+					ResolveDamageAndStatus(source, targetUnit);	
 
 			}
 		
@@ -228,6 +226,40 @@ public class Projectile : MonoBehaviour {
 			if (this != null)
 				Destroy(gameObject);
 		
+		}
+
+	}
+
+	private void ResolveDamageAndStatus(Unit source, Unit target) {
+
+		DamageContext context = new(
+			source,
+			target,
+			m_projectileConfiguration.DamageType,
+			m_projectileConfiguration.BaseDamage,
+			isProjectile: true
+		);
+
+		DamageResolver.Resolve(context);
+
+		bool isTargetValid = (
+			target.isActiveAndEnabled &
+			target.IsAlive &&
+			!target.IsKnockdown
+		);
+
+		if (isTargetValid) {
+
+			foreach (StatusEffectDefinition effect in
+				m_projectileConfiguration.StatusEffects) {
+
+				if (effect == null)
+					continue;
+
+				target.UnitStatusEffects.TryApply(effect);
+
+			}
+
 		}
 
 	}

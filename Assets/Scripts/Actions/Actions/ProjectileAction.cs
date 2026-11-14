@@ -10,7 +10,6 @@ public class ProjectileAction : IUnitAction {
 	private readonly Projectile m_projectilePrefab;
 	private readonly ProjectileConfiguration m_projectileConfiguration;
 	private readonly AbilityVFXController m_abilityVFXController;
-	private readonly int m_baseDamage;
 	private readonly UnitVFXAnchors m_unitVFXAnchors;
 
 	public Unit Actor => m_actor;
@@ -23,8 +22,7 @@ public class ProjectileAction : IUnitAction {
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration,
-		AbilityVFXController abilityVFXController,
-		int baseDamage) {
+		AbilityVFXController abilityVFXController) {
 
 		m_actor = actor;
 		m_definition = definition;
@@ -32,7 +30,6 @@ public class ProjectileAction : IUnitAction {
 		m_projectilePrefab = projectilePrefab;
 		m_projectileConfiguration = projectileConfiguration;
 		m_abilityVFXController = abilityVFXController;
-		m_baseDamage = baseDamage;
 
 		m_unitVFXAnchors = 
 			m_actor.GetComponent<UnitVFXAnchors>();
@@ -103,11 +100,15 @@ public class ProjectileAction : IUnitAction {
 
 				}
 
+				LayerMask obstacles = m_definition.TargetRules.ObstacleLayers;
+				LayerMask targets = m_definition.TargetRules.TargetLayers;
+				LayerMask collisionLayers = obstacles | targets;
+
 				if (!projectile.Launch(
 					m_actor,
 					targetPosition,
 					m_projectileConfiguration,
-					m_baseDamage,
+					collisionLayers,
 					extraTravelDistance))
 					yield break;
 

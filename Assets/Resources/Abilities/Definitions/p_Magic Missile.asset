@@ -41,7 +41,8 @@ MonoBehaviour:
   m_projectileConfiguration:
     Speed: 24
     MaxLifetime: 5
-    CollisionLayers:
-      serializedVersion: 2
-      m_Bits: 833
+    BaseDamage: 3
+    DamageType: 0
+    StatusEffects: []
   m_baseDamage: 3
+  m_statusEffects: []

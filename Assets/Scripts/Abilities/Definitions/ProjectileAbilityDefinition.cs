@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "ProjectileAbilityDefinition", menuName = "Abilities/Definition/Projectile")]
@@ -6,7 +7,6 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 	[Header("Projectile Properties")]
 	[SerializeField] private Projectile m_projectilePrefab;
 	[SerializeField] private ProjectileConfiguration m_projectileConfiguration;
-	[SerializeField] private int m_baseDamage = 10;
 
 	public override IUnitAction CreateAction(
 		Unit caster, 
@@ -19,8 +19,7 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 			target,
 			m_projectilePrefab,
 			m_projectileConfiguration,
-			abilityVFXController,
-			m_baseDamage
+			abilityVFXController
 		);
 		
 		return new CastAction(
