@@ -68,7 +68,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 			
 			StatusEffectInstance instance = new StatusEffectInstance(
 				definition,
-				this,
+				m_unit,
 				phase
 			);
 
@@ -256,6 +256,38 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		foreach (StatusEffectInstance effect in m_activeEffects) {
 			if (effect.Definition != null)
 				effect.ResumeExploration(currentTime);
+		}
+
+	}
+
+	public void ModifyOutgoingDamage(DamageContext context) {
+	
+		foreach (StatusEffectInstance effect in m_activeEffects.ToArray()) {
+		
+			if (!m_activeEffects.Contains(effect))
+				continue;
+
+			effect.Definition.ModifyOutgoingDamage(
+				effect,
+				context
+			);
+
+		}
+
+	}
+
+	public void ModifyIncomingDamage(DamageContext context) {
+
+		foreach (StatusEffectInstance effect in m_activeEffects.ToArray()) {
+
+			if (!m_activeEffects.Contains(effect))
+				continue;
+
+			effect.Definition.ModifyIncomingDamage(
+				effect,
+				context
+			);
+
 		}
 
 	}

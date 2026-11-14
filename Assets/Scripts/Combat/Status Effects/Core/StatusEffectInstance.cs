@@ -3,7 +3,7 @@ using UnityEngine;
 public sealed class StatusEffectInstance {
 
 	public StatusEffectDefinition Definition { get; }
-	public UnitStatusEffects Owner { get; }
+	public Unit Owner { get; }
 
 	public int RemainingTurns { get; private set; }
 	public int Stacks { get; private set; } = 1;
@@ -14,7 +14,7 @@ public sealed class StatusEffectInstance {
 
 	public StatusEffectInstance(
 		StatusEffectDefinition definition, 
-		UnitStatusEffects owner,
+		Unit owner,
 		int phase) {
 		
 		Definition = definition;

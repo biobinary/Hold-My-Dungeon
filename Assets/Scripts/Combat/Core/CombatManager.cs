@@ -202,6 +202,11 @@ public sealed class CombatManager {
 			return;
 
 		try {
+			
+			UnitStatusEffects statusEffects = unit.UnitStatusEffects;
+			if (statusEffects != null)
+				statusEffects.ProcessTurnEnd(Round);
+
 			UnitTurnEnded?.Invoke(unit);
 
 		} finally {

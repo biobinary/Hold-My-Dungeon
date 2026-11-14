@@ -46,6 +46,16 @@ public abstract class StatusEffectDefinition : ScriptableObject {
 
 	public virtual void OnTurnStart(StatusEffectInstance effect) { }
 
+	public virtual void ModifyOutgoingDamage(
+	StatusEffectInstance effect,
+	DamageContext context) {
+	}
+
+	public virtual void ModifyIncomingDamage(
+		StatusEffectInstance effect,
+		DamageContext context) {
+	}
+
 	public virtual float ModifyDistancePerAP(
 		StatusEffectInstance effect, 
 		float currentDistancePerAP) { 
