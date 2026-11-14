@@ -29,6 +29,7 @@
     -unity-slice-right: 4;
     -unity-slice-top: 7;
     -unity-slice-bottom: 8;
+    min-width: 100px;
 }
 
 .retro-button-flat:hover {

@@ -1,10 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:Template name="AbilitySlot" src="project://database/Assets/UI/Components/AbilitySlot.uxml?fileID=9197481963319205126&amp;guid=ef4dcccea3924da0bc5bcdd868dcc8cb&amp;type=3#AbilitySlot"/>
-    <ui:Template name="ActionPointItem" src="Components/ActionPointItem.uxml"/>
+    <ui:Template name="ActionPointItem" src="project://database/Assets/UI/Components/ActionPointItem.uxml?fileID=9197481963319205126&amp;guid=dd64dabeca184a988e8c04288f6921a7&amp;type=3#ActionPointItem"/>
     <ui:Template name="HealthBar" src="project://database/Assets/UI/Components/HealthBar.uxml?fileID=9197481963319205126&amp;guid=763b89de33f8cb6308ce1a450356ad56&amp;type=3#HealthBar"/>
     <ui:Template name="RetroButton" src="project://database/Assets/UI/Components/RetroButton.uxml?fileID=9197481963319205126&amp;guid=27625c5581893e34bba259bc1dda2119&amp;type=3#RetroButton"/>
+    <ui:Template name="StatusEffectPanel" src="project://database/Assets/UI/Components/StatusEffectPanel.uxml?fileID=9197481963319205126&amp;guid=49dff13a815341f79897d1916e72dbfb&amp;type=3#StatusEffectPanel"/>
     <Style src="project://database/Assets/UI/GameplayUSS.uss?fileID=7433441132597879392&amp;guid=2b717b47db190d744a278dd299515bbf&amp;type=3#GameplayUSS"/>
-
     <ui:VisualElement name="Root" picking-mode="Ignore" class="hud-root">
         <ui:VisualElement name="GameplayDock" picking-mode="Ignore" class="hud-dock">
             <ui:VisualElement name="TurnHUD" picking-mode="Ignore" class="turn-hud">
@@ -12,10 +12,8 @@
                     <ui:Label text="ENEMY TURN" picking-mode="Ignore" class="turn-status-title"/>
                 </ui:VisualElement>
             </ui:VisualElement>
-
             <ui:VisualElement name="UnitHUD" picking-mode="Ignore" class="unit-hud">
                 <ui:VisualElement name="HUDHeader" picking-mode="Ignore" class="hud-header">
-                    <ui:Label text="Unit Name" name="UnitName" picking-mode="Ignore" class="unit-name"/>
                     <ui:VisualElement name="UnitStatus" picking-mode="Ignore" class="unit-status">
                         <ui:VisualElement name="ActionPointsContainer" picking-mode="Ignore" class="action-points-container">
                             <ui:Instance template="ActionPointItem" name="ActionPointItem1" picking-mode="Ignore" class="action-point-item-instance action-point-item--available"/>
@@ -25,7 +23,6 @@
                         <ui:Instance template="HealthBar" name="HealthBarInstance" class="health-bar-slot"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
-
                 <ui:VisualElement name="AbilityBarContainer" picking-mode="Ignore" class="ability-bar-container">
                     <ui:VisualElement name="AbilityNavOption" class="ability-nav-options">
                         <ui:Instance template="RetroButton" name="NextButton">
@@ -35,14 +32,12 @@
                             <AttributeOverrides element-name="ButtonLabel" text="Previous"/>
                         </ui:Instance>
                     </ui:VisualElement>
-
                     <ui:VisualElement name="AbilityBar" class="ability-bar">
                         <ui:Instance template="AbilitySlot" name="AbilitySlot" picking-mode="Ignore" class="ability-slot-instance"/>
                         <ui:Instance template="AbilitySlot" name="AbilitySlot2" picking-mode="Ignore" class="ability-slot-instance"/>
                         <ui:Instance template="AbilitySlot" name="AbilitySlot3" picking-mode="Ignore" class="ability-slot-instance"/>
                         <ui:Instance template="AbilitySlot" name="AbilitySlot4" picking-mode="Ignore" class="ability-slot-instance"/>
                     </ui:VisualElement>
-
                     <ui:VisualElement name="AbilityTurnOption" class="ability-nav-options">
                         <ui:Instance template="RetroButton" name="EndTurnButton">
                             <AttributeOverrides element-name="ButtonLabel" text="End Turn"/>
@@ -51,5 +46,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Instance template="StatusEffectPanel" name="StatusEffectPanel" picking-mode="Ignore" class="status-effect-panel-instance" style="display: none;"/>
     </ui:VisualElement>
 </ui:UXML>

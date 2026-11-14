@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="RetroButtonFlat" src="project://database/Assets/UI/Components/RetroButtonFlat.uxml?fileID=9197481963319205126&amp;guid=9d835e699ab0a9f4084827314b24bcf4&amp;type=3#RetroButtonFlat"/>
+    <Style src="project://database/Assets/UI/Components/StatusEffectPanel.uss?fileID=7433441132597879392&amp;guid=2058392372b14efc89ddb285b72ed14d&amp;type=3#StatusEffectPanel"/>
+    <ui:VisualElement name="StatusEffectPanel" class="status-effect-panel">
+        <ui:VisualElement name="Content" class="status-effect-content">
+            <ui:ScrollView class="status-effect-scroll">
+                <ui:Label text="Burning" name="EffectLabel" class="status-effect-label"/>
+            </ui:ScrollView>
+        </ui:VisualElement>
+        <ui:VisualElement name="ButtonContainer" class="status-effect-button-container">
+            <ui:Instance template="RetroButtonFlat" name="CloseButton">
+                <AttributeOverrides element-name="ButtonLabel" text="Close"/>
+            </ui:Instance>
+        </ui:VisualElement>
+        <ui:Label text="Status Effect" name="Title" class="status-effect-title"/>
+    </ui:VisualElement>
+</ui:UXML>
