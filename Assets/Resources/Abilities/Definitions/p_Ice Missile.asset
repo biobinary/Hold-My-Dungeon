@@ -42,7 +42,5 @@ MonoBehaviour:
     Speed: 24
     MaxLifetime: 5
     BaseDamage: 8
-    DamageType: 0
+    DamageType: 3
     StatusEffects: []
-  m_baseDamage: 8
-  m_statusEffects: []
