@@ -72,7 +72,7 @@ public class UnitMotor : MonoBehaviour {
 		}
 
 		Vector3 offset = Flat(
-			m_paths[m_waypointIndex] - transform.position
+			m_paths[m_waypointIndex] - m_characterController.transform.position
 		);
 
 		float distance = offset.magnitude;
@@ -193,11 +193,11 @@ public class UnitMotor : MonoBehaviour {
 		);
 
 		if (Quaternion.Angle(
-			transform.rotation,
+			m_characterController.transform.rotation,
 			m_targetRotation
 		) <= m_rotationTolerance) {
 
-			transform.rotation = m_targetRotation;
+			m_characterController.transform.rotation = m_targetRotation;
 			m_hasTargetRotation = false;
 		}
 	}
@@ -211,8 +211,8 @@ public class UnitMotor : MonoBehaviour {
 			-speed * Time.deltaTime
 		);
 
-		transform.rotation = Quaternion.Slerp(
-			transform.rotation,
+		m_characterController.transform.rotation = Quaternion.Slerp(
+			m_characterController.transform.rotation,
 			targetRotation,
 			t
 		);
@@ -224,7 +224,7 @@ public class UnitMotor : MonoBehaviour {
 			return;
 
 		Vector3 direction = Flat(
-			worldPosition - transform.position
+			worldPosition - m_characterController.transform.position
 		);
 
 		if (direction.sqrMagnitude < 0.0001f)
@@ -244,7 +244,7 @@ public class UnitMotor : MonoBehaviour {
 		while (IsFollowingPath) {
 
 			Vector3 offset = Flat(
-				m_paths[m_waypointIndex] - transform.position
+				m_paths[m_waypointIndex] - m_characterController.transform.position
 			);
 
 			bool isLast = m_waypointIndex == m_paths.Count - 1;
@@ -277,7 +277,7 @@ public class UnitMotor : MonoBehaviour {
 		if (!ValidateController() || newPath == null)
 			return;
 
-		m_segmentStart = transform.position;
+		m_segmentStart = m_characterController.transform.position;
 
 		for (int i = 0; i < newPath.Count; i++)
 			m_paths.Add(newPath[i]);
@@ -291,7 +291,7 @@ public class UnitMotor : MonoBehaviour {
 		Stop();
 
 		m_characterController.enabled = false;
-		transform.position = position;
+		m_characterController.transform.position = position;
 		m_characterController.enabled = true;
 
 	}

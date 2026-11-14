@@ -1185,7 +1185,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98d7f7c3369a9a04988947ef6846ef69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitAnimation
-  m_motor: {fileID: 0}
+  m_motor: {fileID: 6122578591122929239}
   m_animator: {fileID: 6891445744061178391}
   m_animationSmoothTime: 0.1
 --- !u!114 &1865806376254609902
