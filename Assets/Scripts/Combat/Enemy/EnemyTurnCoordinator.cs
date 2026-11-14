@@ -15,6 +15,13 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 	private Coroutine m_turnRoutine;
 
 	private readonly List<Unit> m_activeUnits = new();
+	private readonly Vector3[] m_temporaryRandPos = new Vector3[] {
+		new Vector3(33.5f, 0.0f, 37.0f),
+		new Vector3(20.0f, 0.0f, 37.0f),
+		new Vector3(33.0f, 0.0f, 40.0f)
+	};
+
+	private List<Vector3> m_candidatePos = new();
 
 	protected override void Init(
 		GridSystem gridSystem,
@@ -97,13 +104,33 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 			if (!CanRunAI())
 				yield break;
 
-			// temporary
-			// To Do:
-			// Change this with decision Maker
+			m_candidatePos.Clear();
+			m_candidatePos.AddRange(m_temporaryRandPos);
+
+			Vector3 currentPos = unit.transform.position;
+			currentPos.y = 0f;
+
+			Vector3 randPos = default;
+
+			while (m_candidatePos.Count > 0) {
+				
+				int randIndex = Random.Range(0, m_candidatePos.Count);
+
+				randPos = m_candidatePos[randIndex];
+				randPos.y = 0f;
+
+				if ((currentPos - randPos).sqrMagnitude > 0.1f) {
+					break;
+				}
+
+				m_candidatePos.RemoveAt(randIndex);
+
+			}
+
 			IUnitAction action = new MoveAction(
 				m_gridSystem,
 				unit,
-				new Vector3(33.5f, 0.0f, 37.0f)
+				randPos
 			);
 
 			if (!IsValidAction(unit, action)) {

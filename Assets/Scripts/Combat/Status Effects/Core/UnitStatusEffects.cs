@@ -3,7 +3,6 @@ using Sisus.Init;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(Unit))]
 public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 	[Header("References")]
@@ -37,10 +36,10 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 	private void OnDisable() {
 
-		if (!ReferenceEquals(m_combatManager, null))
+		if (m_combatManager != null)
 			m_combatManager.CombatEnded -= OnCombatEnded;
 
-		if (!ReferenceEquals(m_unit, null))
+		if (m_unit != null)
 			m_unit.OnLifeStateChanged -= OnLifeStateChanged;
 
 		Clear();
@@ -250,6 +249,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 	}
 
 	private void OnCombatEnded() {
+		
 		m_lastProcessedPhase = 0;
 
 		double currentTime = Time.timeAsDouble;
@@ -257,6 +257,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 			if (effect.Definition != null)
 				effect.ResumeExploration(currentTime);
 		}
+
 	}
 
 	public float GetDistancePerAP(float baseDistancePerAP) {
