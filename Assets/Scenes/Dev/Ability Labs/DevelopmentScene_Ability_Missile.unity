@@ -2145,6 +2145,14 @@ PrefabInstance:
       propertyPath: 'm_startingAbilities.Array.data[3]'
       value: 
       objectReference: {fileID: 11400000, guid: e2eb06ca63178b84fbe780d96fd76bbc, type: 2}
+    - target: {fileID: 5447094655941560560, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[4]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 31777c5f3fb5fae469df41c1065ead64, type: 2}
+    - target: {fileID: 5447094655941560560, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[5]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 6cb8d9bb0ca7b474991636d6a6fd782c, type: 2}
     - target: {fileID: 9101795745064744748, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_Name
       value: Calcu

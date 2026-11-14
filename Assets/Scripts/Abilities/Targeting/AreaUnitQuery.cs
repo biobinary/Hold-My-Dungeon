@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class AreaUnitQuery {
 
 	private readonly List<Unit> m_gridUnits = new();
+	private readonly HashSet<Unit> m_processedUnits = new();
 	private readonly List<Vector2Int> m_gridImpactCenters = new();
 
 	public void CollectAffectedUnits(
@@ -50,16 +51,18 @@ public sealed class AreaUnitQuery {
 			if (!AbilityTargetValidator.IsRelationValid(rules.Relation, caster, unit))
 				continue;
 
-			bool isWithinImpactRadius = useGridDistance
-				? IsWithinGridImpactRadius(unit.GridPosition, radiusSquared)
-				: IsWithinImpactRadius(unit.transform.position, impactCenters, radiusSquared);
+			if (!m_processedUnits.Add(unit))
+				continue;
 
-			if (isWithinImpactRadius)
-				results.Add(unit);
+			if (useGridDistance)
+				AddGridImpactHits(unit, radiusSquared, results);
+			else
+				AddWorldImpactHits(unit, impactCenters, radiusSquared, results);
 		
 		}
 
 		m_gridUnits.Clear();
+		m_processedUnits.Clear();
 
 	}
 
@@ -74,33 +77,31 @@ public sealed class AreaUnitQuery {
 
 	}
 
-	private bool IsWithinGridImpactRadius(Vector2Int position, float radiusSquared) {
-		
+	private void AddGridImpactHits(Unit unit, float radiusSquared, List<Unit> results) {
+
+		Vector2Int position = unit.GridPosition;
 		foreach (Vector2Int center in m_gridImpactCenters) {
 			float x = (float)position.x - center.x;
 			float z = (float)position.y - center.y;
 
 			if (x * x + z * z <= radiusSquared)
-				return true;
+				results.Add(unit);
 		}
 
-		return false;
-	
 	}
 
-	private static bool IsWithinImpactRadius(
-		Vector3 position, IReadOnlyList<Vector3> impactCenters, float radiusSquared) {
+	private static void AddWorldImpactHits(
+		Unit unit, IReadOnlyList<Vector3> impactCenters, float radiusSquared, List<Unit> results) {
 
+		Vector3 position = unit.transform.position;
 		for (int i = 0; i < impactCenters.Count; i++) {
 			Vector3 center = impactCenters[i];
 			float x = position.x - center.x;
 			float z = position.z - center.z;
 
 			if (x * x + z * z <= radiusSquared)
-				return true;
+				results.Add(unit);
 		}
-
-		return false;
 
 	}
 

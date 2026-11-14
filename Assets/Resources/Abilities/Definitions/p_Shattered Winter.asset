@@ -20,7 +20,7 @@ MonoBehaviour:
     m_relation: 2
     m_rangeMode: 2
     m_targetCount: 2
-    m_requireLineOfSight: 1
+    m_requireLineOfSight: 0
     m_obstacleLayers:
       serializedVersion: 2
       m_Bits: 256
@@ -31,7 +31,7 @@ MonoBehaviour:
     m_requireWalkableCell: 0
   m_APCost: 3
   m_range: 16
-  m_impactRadius: 6
+  m_impactRadius: 4
   m_cooldown: 0
   m_animationData:
     prepareState: Magic_Prepare

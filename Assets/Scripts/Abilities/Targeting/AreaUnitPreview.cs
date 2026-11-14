@@ -50,6 +50,7 @@ internal sealed class AreaUnitPreview {
 		m_affectedCells.Clear();
 
 		foreach (Unit unit in m_affectedUnits) {
+			
 			Vector2Int gridPosition = unit.GridPosition;
 			UnitFaction faction = unit.UnitFaction;
 			bool isAlly = faction == caster.UnitFaction;
