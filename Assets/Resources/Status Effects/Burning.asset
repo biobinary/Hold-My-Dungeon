@@ -16,6 +16,6 @@ MonoBehaviour:
   m_descriptions: 
   m_durationTurns: 2
   m_explorationTickIntervalSeconds: 5
-  m_maxStacks: 3
+  m_maxStacks: 1
   m_reapplyMode: 2
-  m_damagePerStack: 2
+  m_damagePerTurn: 2

@@ -1,15 +1,13 @@
 using UnityEngine;
 
 [CreateAssetMenu(
-    fileName = "BurningStatusEffect", 
+    fileName = "Burning", 
     menuName = "Combat/Status Effects/Burning")]
 public class BurningStatusEffect : StatusEffectDefinition {
 
-    [SerializeField] private int m_damagePerStack = 2;
+    [SerializeField] private int m_damagePerTurn = 2;
 
 	public override void OnTurnStart(StatusEffectInstance effect) {
-		
-		int damage = m_damagePerStack;
 
 		if (effect.Owner == null)
 			return;
@@ -18,6 +16,7 @@ public class BurningStatusEffect : StatusEffectDefinition {
 		if (health == null) 
 			return;
 
+		int damage = m_damagePerTurn;
 		health.TakeDamage(damage);
 
 	}

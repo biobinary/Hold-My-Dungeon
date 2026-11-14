@@ -43,6 +43,5 @@ MonoBehaviour:
     MaxLifetime: 5
     BaseDamage: 4
     DamageType: 0
-    StatusEffects: []
-  m_baseDamage: 4
-  m_statusEffects: []
+    StatusEffects:
+    - {fileID: 11400000, guid: a5d20165f4474484289a852de1824a2d, type: 2}
