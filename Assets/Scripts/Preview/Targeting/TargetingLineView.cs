@@ -129,7 +129,7 @@ public class TargetingLineView : MonoBehaviour {
 				new GradientAlphaKey(0.0f, 0.0f),
 				new GradientAlphaKey(1.0f, 0.15f),
 				new GradientAlphaKey(1.0f, 0.85f),
-				new GradientAlphaKey(0.0f, 1.0f)
+				new GradientAlphaKey(0.25f, 1.0f)
 			});
 
 		} else if (m_targetLineColor.Equals(color)) {
