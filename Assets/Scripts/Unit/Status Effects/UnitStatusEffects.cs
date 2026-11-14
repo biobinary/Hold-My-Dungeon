@@ -1,0 +1,278 @@
+using System.Collections.Generic;
+using Sisus.Init;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+[RequireComponent(typeof(Unit))]
+public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
+
+	[Header("References")]
+	[SerializeField] private Unit m_unit;
+
+	private CombatManager m_combatManager;
+
+	private readonly List<StatusEffectInstance> m_activeEffects = new();
+	private readonly List<StatusEffectInstance> m_dueEffects = new();
+	private readonly List<Unit> m_participants = new();
+
+	public IReadOnlyList<StatusEffectInstance> ActiveEffects =>
+		m_activeEffects;
+
+	private int m_lastProcessedPhase;
+	private bool m_isProcessingTicks;
+
+	protected override void Init(CombatManager combatManager) {
+		m_combatManager = combatManager;
+	}
+
+	private void OnEnable() {
+
+		if (m_combatManager != null)
+			m_combatManager.CombatEnded += OnCombatEnded;
+
+		if (m_unit != null)
+			m_unit.OnLifeStateChanged += OnLifeStateChanged;
+	
+	}
+
+	private void OnDisable() {
+
+		if (!ReferenceEquals(m_combatManager, null))
+			m_combatManager.CombatEnded -= OnCombatEnded;
+
+		if (!ReferenceEquals(m_unit, null))
+			m_unit.OnLifeStateChanged -= OnLifeStateChanged;
+
+		Clear();
+
+	}
+
+	public bool TryApply(StatusEffectDefinition definition) {
+
+		if (definition == null || definition.DurationTurns <= 0)
+			return false;
+
+		if (GetEligibleHealth() == null)
+			return false;
+
+		if (m_combatManager.IsInCombat && !CombatHasUnit())
+			return false;
+
+		int phase = m_combatManager.Round;
+		int index = FindEffectIndex(definition);
+
+		if (index >= 0) {
+			StatusEffectInstance instance = m_activeEffects[index];
+			instance.Reapply(phase);
+
+		} else {
+			
+			StatusEffectInstance instance = new StatusEffectInstance(
+				definition,
+				this,
+				phase
+			);
+
+			m_activeEffects.Add(instance);
+			definition.OnApplied(instance);
+
+		}
+		
+		return true;
+
+	}
+
+	private void Update() {
+		
+		if (m_activeEffects.Count == 0)
+			return;
+
+		if (m_combatManager == null || m_combatManager.IsInCombat)
+			return;
+
+		if (GetEligibleHealth() == null) {
+			Clear();
+			return;
+		}
+
+		ProcessTicks();
+
+	}
+
+	public void ProcessTurnEnd(int phase) {
+
+		if (phase <= m_lastProcessedPhase || m_activeEffects.Count == 0 || m_isProcessingTicks)
+			return;
+
+		if (GetEligibleHealth() == null || !m_combatManager.IsInCombat)
+			return;
+
+		if (phase != m_combatManager.Round || m_unit.UnitFaction != m_combatManager.ActiveFaction)
+			return;
+
+		m_lastProcessedPhase = phase;
+		ProcessTicks();
+
+	}
+
+	private void ProcessTicks() {
+		
+		bool isInCombat = m_combatManager.IsInCombat;
+		int phase = m_combatManager.Round;
+		double currentTime = Time.timeAsDouble;
+
+		foreach (StatusEffectInstance effect in m_activeEffects) {
+			if (effect.Definition == null || IsTickDue(effect, isInCombat, phase, currentTime))
+				m_dueEffects.Add(effect);
+		}
+
+		if (m_dueEffects.Count == 0)
+			return;
+
+		m_isProcessingTicks = true;
+
+		try {
+			
+			foreach (StatusEffectInstance effect in m_dueEffects) {
+			
+				if (m_combatManager.IsInCombat != isInCombat || m_combatManager.Round != phase)
+					break;
+
+				if (!m_activeEffects.Contains(effect))
+					continue;
+
+				if (effect.Definition == null) {
+					m_activeEffects.Remove(effect);
+					continue;
+				}
+
+				if (!IsTickDue(effect, isInCombat, phase, currentTime))
+					continue;
+
+				if (!isInCombat)
+					effect.ScheduleExplorationTick(currentTime);
+
+				effect.Definition.OnTurnStart(effect);
+
+				if (GetEligibleHealth() == null) {
+					Clear();
+					break;
+				}
+
+				if (!m_activeEffects.Contains(effect))
+					continue;
+
+				bool expired = isInCombat ? effect.AdvanceTurn(phase) : effect.AdvanceDuration();
+				if (expired)
+					m_activeEffects.Remove(effect);
+			
+			}
+
+		} finally {
+			m_dueEffects.Clear();
+			m_isProcessingTicks = false;
+		
+		}
+
+	}
+
+	private static bool IsTickDue(
+		StatusEffectInstance effect, bool isInCombat, int phase, double currentTime) {
+
+		return isInCombat ? 
+			effect.LastAppliedPhase < phase : effect.IsExplorationTickDue(currentTime);
+	
+	}
+
+	public bool Remove(StatusEffectDefinition definition) {
+		
+		if (definition == null)
+			return false;
+
+		int index = FindEffectIndex(definition);
+		if (index < 0)
+			return false;
+
+		m_activeEffects.RemoveAt(index);
+		return true;
+
+	}
+
+	public void Clear() {
+		m_activeEffects.Clear();
+		m_lastProcessedPhase = 0;
+	}
+
+	private UnitHealth GetEligibleHealth() {
+
+		if(!isActiveAndEnabled)
+			return null;
+
+		if (m_unit == null || !m_unit.isActiveAndEnabled || !m_unit.IsAlive || m_unit.IsKnockdown)
+			return null;
+
+		if (m_combatManager == null)
+			return null;
+
+		UnitHealth health = m_unit.UnitHealth;
+		return health != null && health.HasHealth ? health : null;
+
+	}
+
+	private bool CombatHasUnit() {
+		
+		m_combatManager.CopyParticipants(m_unit.UnitFaction, m_participants);
+		bool isParticipant = m_participants.Contains(m_unit);
+		m_participants.Clear();
+		
+		return isParticipant;
+
+	}
+
+	private int FindEffectIndex(StatusEffectDefinition definition) {
+		
+		for (int i = 0; i < m_activeEffects.Count; i++) {
+		
+			if (m_activeEffects[i].Definition == definition)
+				return i;
+		
+		}
+
+		return -1;
+
+	}
+
+	private void OnLifeStateChanged(UnitLifeState state) {
+		
+		if (state != UnitLifeState.Normal)
+			Clear();
+
+	}
+
+	private void OnCombatEnded() {
+		m_lastProcessedPhase = 0;
+
+		double currentTime = Time.timeAsDouble;
+		foreach (StatusEffectInstance effect in m_activeEffects) {
+			if (effect.Definition != null)
+				effect.ResumeExploration(currentTime);
+		}
+	}
+
+	public float GetDistancePerAP(float baseDistancePerAP) {
+
+		float result = baseDistancePerAP;
+
+		foreach(StatusEffectInstance effect in m_activeEffects) {
+
+			result = effect.Definition.ModifyDistancePerAP(
+				effect, result
+			);
+
+		}
+
+		return result;
+
+	}
+
+}

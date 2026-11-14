@@ -1,0 +1,57 @@
+using UnityEngine;
+
+public enum StatusEffectReapplyMode {
+	Refresh,
+	StackAndRefresh,
+	Ignore
+}
+
+public abstract class StatusEffectDefinition : ScriptableObject {
+
+	private const float MinExplorationTickIntervalSeconds = 0.01f;
+	private const float DefaultExplorationTickIntervalSeconds = 5f;
+
+	[Header("General Info")]
+	[SerializeField] private string m_displayName;
+	[SerializeField, TextArea(1, 3)] private string m_descriptions;
+
+	[Header("Duration")]
+	[SerializeField, Min(1)] private int m_durationTurns = 2;
+	[SerializeField, Min(MinExplorationTickIntervalSeconds)]
+	private float m_explorationTickIntervalSeconds = DefaultExplorationTickIntervalSeconds;
+
+	[Header("Stackings")]
+	[SerializeField, Min(1)] private int m_maxStacks = 3;
+	[SerializeField] private StatusEffectReapplyMode m_reapplyMode = 
+		StatusEffectReapplyMode.Refresh;
+
+	public string DisplayName => m_displayName;
+	public string Description => m_descriptions;
+
+	public int DurationTurns => m_durationTurns;
+	public float ExplorationTickIntervalSeconds {
+		get {
+			float interval = m_explorationTickIntervalSeconds;
+			if (interval >= MinExplorationTickIntervalSeconds && !float.IsInfinity(interval))
+				return interval;
+
+			return DefaultExplorationTickIntervalSeconds;
+		}
+	}
+	
+	public int MaxStacks => Mathf.Max(1, m_maxStacks);
+	public StatusEffectReapplyMode ReapplyMode => m_reapplyMode;
+
+	public virtual void OnApplied(StatusEffectInstance effect) { }
+
+	public virtual void OnTurnStart(StatusEffectInstance effect) { }
+
+	public virtual float ModifyDistancePerAP(
+		StatusEffectInstance effect, 
+		float currentDistancePerAP) { 
+
+		return currentDistancePerAP;
+
+	}
+
+}
