@@ -1,7 +1,7 @@
 .status-effect-panel-instance,
 .status-effect-panel {
-    width: 742.5px;
-    height: 550px;
+    width: 816.75px;
+    height: 605px;
 }
 
 .status-effect-panel-instance {
@@ -12,7 +12,7 @@
 }
 
 .status-effect-panel {
-    padding: 74.8px 35.2px 26.4px;
+    padding: 82.28px 38.72px 29.04px;
     align-items: stretch;
     background-color: rgb(18, 15, 28);
     background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_window.png?fileID=21300000&guid=5f4c6e3f63abcfad6a4f5df7d101be09&type=3#T_window");
@@ -20,7 +20,7 @@
     -unity-slice-top: 18;
     -unity-slice-right: 5;
     -unity-slice-bottom: 5;
-    -unity-slice-scale: 3.85px;
+    -unity-slice-scale: 4.235px;
     -unity-slice-type: tiled;
 }
 
@@ -28,7 +28,7 @@
     flex-grow: 1;
     flex-shrink: 0;
     height: 50%;
-    margin-bottom: 13.2px;
+    margin-bottom: 14.52px;
 }
 
 .status-effect-scroll {
@@ -49,7 +49,7 @@
 
 .status-effect-empty-state-label {
     color: rgb(255, 255, 255);
-    font-size: 19.8px;
+    font-size: 21.78px;
     -unity-text-align: middle-center;
     align-self: center;
     justify-content: center;
@@ -65,15 +65,15 @@
 }
 
 .status-effect-panel .status-effect-close-button > .retro-button-flat {
-    min-width: 110px;
-    min-height: 26.4px;
-    max-height: 70.4px;
-    padding: 13.2px 15.4px;
-    -unity-slice-scale: 3.3px;
+    min-width: 121px;
+    min-height: 29.04px;
+    max-height: 77.44px;
+    padding: 14.52px 16.94px;
+    -unity-slice-scale: 3.63px;
 }
 
 .status-effect-close-button > .retro-button-flat > Label {
-    font-size: 19.8px;
+    font-size: 21.78px;
 }
 
 .status-effect-title {
@@ -82,14 +82,14 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 46.2px;
+    height: 50.82px;
     align-self: auto;
     justify-content: flex-start;
     align-items: auto;
     -unity-text-align: middle-center;
-    font-size: 24.2px;
+    font-size: 26.62px;
     color: rgb(227, 223, 214);
-    margin-top: 8.8px;
+    margin-top: 9.68px;
 }
 
 
