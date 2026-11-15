@@ -5,6 +5,7 @@ public class UnitHealth : MonoBehaviour {
 
 	public event Action<int, int> OnChanged;
 	public event Action OnHealthDepleted;
+	public event Action OnHealthRestored;
 
 	[SerializeField, Min(1)] private int m_maxHealth = 30;
 
@@ -41,6 +42,7 @@ public class UnitHealth : MonoBehaviour {
 
 		Current += Mathf.Min(amount, Max - Current);
 		OnChanged?.Invoke(Current, Max);
+		OnHealthRestored?.Invoke();
 
 	}
 

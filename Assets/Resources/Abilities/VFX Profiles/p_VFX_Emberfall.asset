@@ -34,7 +34,7 @@ MonoBehaviour:
     KeepPrefabRotation: 0
     ScaleToAreaRadius: 0
     ReferenceRadius: 0
-  - Phase: 3
+  - Phase: 2
     Prefab: {fileID: 6251130183281349077, guid: 8e8ae4a5e19dbbe45a3faf32780e4ee4, type: 3}
     SpawnPoint: 2
     FollowAnchor: 0

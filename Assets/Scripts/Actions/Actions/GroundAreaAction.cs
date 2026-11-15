@@ -14,6 +14,8 @@ public sealed class GroundAreaAction : IUnitAction {
 	private readonly List<StatusEffectDefinition> m_statusEffects;
 	private readonly AbilityVFXController m_abilityVFXController;
 
+	private readonly List<Unit> m_resolvedUnit = new();
+
 	public Unit Actor => m_actor;
 	public int APCost => m_definition != null ? m_definition.APCost : 0;
 
@@ -86,15 +88,15 @@ public sealed class GroundAreaAction : IUnitAction {
 
 			if (m_abilityVFXController != null) {
 
-				AbilityVFXContext impactContext = casterContext.WithImpact(
+				AbilityVFXContext releaseConntext = casterContext.WithImpact(
 					center, 
 					Vector3.up, 
 					radiusWorld
 				);
 				
-				m_abilityVFXController.PlayImpact(
+				m_abilityVFXController.PlayRelease(
 					m_definition.VFXProfile, 
-					impactContext
+					releaseConntext
 				);
 
 			}
@@ -105,10 +107,13 @@ public sealed class GroundAreaAction : IUnitAction {
 			yield return new WaitForSeconds(m_impactDelay);
 
 		ResolveDamageAndStatus();
+		PreviewImpactVFX();
 
 	}
 
 	private void ResolveDamageAndStatus() {
+
+		m_resolvedUnit.Clear();
 
 		List<Unit> affectedUnits = new List<Unit>();
 		AreaUnitQuery query = new AreaUnitQuery();
@@ -136,27 +141,56 @@ public sealed class GroundAreaAction : IUnitAction {
 				!target.IsKnockdown
 			);
 
-			if (isTargetValid && m_statusEffects != null) {
+			if (isTargetValid) {
 
 				if (m_healAmount > 0.0f) {
 
 					UnitHealth unitHealth = target.UnitHealth;
-					
+
 					if (unitHealth != null)
 						unitHealth.Heal(m_healAmount);
 
 				}
 
-				foreach (StatusEffectDefinition effect in m_statusEffects) {
+				if (m_statusEffects != null) {
+				
+					foreach (StatusEffectDefinition effect in m_statusEffects) {
 
-					if (effect == null)
-						continue;
+						if (effect == null)
+							continue;
 
-					target.UnitStatusEffects.TryApply(effect);
+						target.UnitStatusEffects.TryApply(effect);
+
+					}
 
 				}
 
+				m_resolvedUnit.Add(target);
+
 			}
+
+		}
+
+	}
+
+	private void PreviewImpactVFX() {
+
+		if (m_abilityVFXController == null)
+			return;
+
+		foreach (Unit unit in m_resolvedUnit) {
+
+			UnitVFXAnchors anchors = unit.GetComponent<UnitVFXAnchors>();
+
+			if(anchors == null)
+				continue;
+
+			AbilityVFXContext resolvedUnitContext = anchors.CreateContext();
+
+			m_abilityVFXController.PlayImpact(
+				m_definition.VFXProfile,
+				resolvedUnitContext
+			);	
 
 		}
 
