@@ -4,11 +4,14 @@
     <Style src="project://database/Assets/UI/Components/StatusEffectPanel.uss?fileID=7433441132597879392&amp;guid=2058392372b14efc89ddb285b72ed14d&amp;type=3#StatusEffectPanel"/>
     <ui:VisualElement name="StatusEffectPanel" class="status-effect-panel">
         <ui:VisualElement name="Contents" class="status-effect-content">
-            <ui:ScrollView class="status-effect-scroll">
+            <ui:ScrollView name="StatusEffectScroll" class="status-effect-scroll">
                 <ui:Instance template="StatusEffectRow" name="StatusEffectRow1" picking-mode="Ignore"/>
                 <ui:Instance template="StatusEffectRow" name="StatusEffectRow2" picking-mode="Ignore"/>
                 <ui:Instance template="StatusEffectRow" name="StatusEffectRow3" picking-mode="Ignore"/>
             </ui:ScrollView>
+            <ui:VisualElement name="NoStatusPanel" class="status-effect-empty-state">
+                <ui:Label text="No Active Status Effects" class="status-effect-empty-state-label"/>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="ButtonContainer" class="status-effect-button-container">
             <ui:Instance template="RetroButtonFlat" name="CloseButton">
