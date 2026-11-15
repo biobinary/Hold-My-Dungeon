@@ -1,9 +1,14 @@
-using System.Collections.Generic;
 using Sisus.Init;
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
+
+	public event Action<StatusEffectInstance> OnEffectAdded;
+	public event Action<StatusEffectInstance> OnEffectRemoved;
+	public event Action OnEffectsChanged;
 
 	[Header("References")]
 	[SerializeField] private Unit m_unit;
@@ -63,6 +68,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		if (index >= 0) {
 			StatusEffectInstance instance = m_activeEffects[index];
 			instance.Reapply(phase);
+			OnEffectsChanged?.Invoke();
 
 		} else {
 			
@@ -74,6 +80,9 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 			m_activeEffects.Add(instance);
 			definition.OnApplied(instance);
+
+			OnEffectAdded?.Invoke(instance);
+			OnEffectsChanged?.Invoke();
 
 		}
 		
@@ -192,7 +201,12 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		if (index < 0)
 			return false;
 
+		StatusEffectInstance effect = m_activeEffects[index];
 		m_activeEffects.RemoveAt(index);
+
+		OnEffectRemoved?.Invoke(effect);
+        OnEffectsChanged?.Invoke();
+
 		return true;
 
 	}
