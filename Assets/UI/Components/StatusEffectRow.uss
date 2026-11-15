@@ -21,6 +21,12 @@
     color: rgb(212, 206, 192);
 }
 
+#EffectName {
+    font-size: 24px;
+}
+
 .status-effect-row-description {
     white-space: normal;
 }
+
+
