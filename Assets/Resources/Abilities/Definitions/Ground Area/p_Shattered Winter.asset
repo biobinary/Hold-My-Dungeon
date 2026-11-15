@@ -40,4 +40,5 @@ MonoBehaviour:
   m_impactDelay: 1.25
   m_baseDamage: 7
   m_damageType: 3
+  m_healAmount: 0
   m_statusEffects: []

@@ -138,6 +138,15 @@ public sealed class GroundAreaAction : IUnitAction {
 
 			if (isTargetValid && m_statusEffects != null) {
 
+				if (m_healAmount > 0.0f) {
+
+					UnitHealth unitHealth = target.UnitHealth;
+					
+					if (unitHealth != null)
+						unitHealth.Heal(m_healAmount);
+
+				}
+
 				foreach (StatusEffectDefinition effect in m_statusEffects) {
 
 					if (effect == null)
