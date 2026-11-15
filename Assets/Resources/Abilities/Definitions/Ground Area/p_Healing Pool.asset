@@ -37,7 +37,7 @@ MonoBehaviour:
     prepareState: Magic_Prepare
     castState: Magic_Attack_02
   m_vfxProfile: {fileID: 11400000, guid: 86f8952df4c5a6d4389b64bb4baf4377, type: 2}
-  m_impactDelay: 1.25
+  m_impactDelay: 0.15
   m_baseDamage: 0
   m_damageType: 0
   m_healAmount: 10

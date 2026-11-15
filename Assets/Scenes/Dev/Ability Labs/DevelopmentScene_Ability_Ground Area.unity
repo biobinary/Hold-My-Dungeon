@@ -2086,6 +2086,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: m_startingAbilities.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 6cb8d9bb0ca7b474991636d6a6fd782c, type: 2}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 31777c5f3fb5fae469df41c1065ead64, type: 2}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: a8ddb19eb32a32f4fb91a3d520971982, type: 2}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[3]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 0223402a78996914c9a79c8ca15db98f, type: 2}
     - target: {fileID: 2544536019032365969, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 33.25
