@@ -10,16 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8bde3811ecdc4fecaefdc876458f65b6, type: 3}
-  m_Name: p_Shattered Winter
+  m_Name: p_Emberfall
   m_EditorClassIdentifier: Assembly-CSharp::GroundAreaAbilityDefinition
-  m_abilityID: Shattered Winter
-  m_abilityIcon: {fileID: 21300000, guid: bf981c7d874053e4eb33cbfe32cb0169, type: 3}
+  m_abilityID: Emberfall
+  m_abilityIcon: {fileID: 21300000, guid: fd261bd7da4cbcc43a6ce109cd7c1dbe, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 68a747deb14311b419fcf42458791b48, type: 2}
   m_targetRules:
-    m_selection: 6
+    m_selection: 5
     m_relation: 2
     m_rangeMode: 2
-    m_targetCount: 2
+    m_targetCount: 1
     m_requireLineOfSight: 0
     m_obstacleLayers:
       serializedVersion: 2
@@ -30,10 +30,15 @@ MonoBehaviour:
     m_requireEmptyCell: 0
     m_requireWalkableCell: 0
   m_APCost: 3
-  m_range: 16
-  m_impactRadius: 4
+  m_range: 14
+  m_impactRadius: 8
   m_cooldown: 0
   m_animationData:
     prepareState: Magic_Prepare
     castState: Magic_Attack_03
-  m_vfxProfile: {fileID: 11400000, guid: 3be6388436f03cc4b95f2bc6c84a8a16, type: 2}
+  m_vfxProfile: {fileID: 11400000, guid: 921e6a6faf38f1c4b9edfb2648bb040b, type: 2}
+  m_impactDelay: 1.25
+  m_baseDamage: 15
+  m_damageType: 2
+  m_statusEffects:
+  - {fileID: 11400000, guid: 4590c0dd010d29b4490eaf33870bb725, type: 2}
