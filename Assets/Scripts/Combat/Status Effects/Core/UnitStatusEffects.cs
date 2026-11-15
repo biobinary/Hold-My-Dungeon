@@ -137,6 +137,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		if (m_dueEffects.Count == 0)
 			return;
 
+		bool effectsChanged = false;
 		m_isProcessingTicks = true;
 
 		try {
@@ -151,6 +152,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 				if (effect.Definition == null) {
 					m_activeEffects.Remove(effect);
+					effectsChanged = true;
 					continue;
 				}
 
@@ -170,9 +172,14 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 				if (!m_activeEffects.Contains(effect))
 					continue;
 
+				int previousRemainingTurns = effect.RemainingTurns;
 				bool expired = isInCombat ? effect.AdvanceTurn(phase) : effect.AdvanceDuration();
+				
 				if (expired)
 					m_activeEffects.Remove(effect);
+				
+				if (effect.RemainingTurns != previousRemainingTurns)
+					effectsChanged = true;
 			
 			}
 
@@ -181,6 +188,9 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 			m_isProcessingTicks = false;
 		
 		}
+
+		if (effectsChanged)
+			OnEffectsChanged?.Invoke();
 
 	}
 
@@ -212,8 +222,15 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 	}
 
 	public void Clear() {
+	
+		bool hadEffects = m_activeEffects.Count > 0;
+		
 		m_activeEffects.Clear();
 		m_lastProcessedPhase = 0;
+		
+		if (hadEffects)
+			OnEffectsChanged?.Invoke();
+	
 	}
 
 	private UnitHealth GetEligibleHealth() {

@@ -1,4 +1,6 @@
-public class TurnSystemPresenter {
+using System;
+
+public class TurnSystemPresenter : IDisposable {
 
 	private readonly CombatManager m_combatManager;
 	private readonly TurnSystemView m_view;

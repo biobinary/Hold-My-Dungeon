@@ -1,6 +1,5 @@
 using Sisus.Init;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 public class GameplayUIController : MonoBehaviour<
@@ -16,12 +15,14 @@ public class GameplayUIController : MonoBehaviour<
 	private CombatManager m_combatManager;
 
 	[SerializeField] private VisualTreeAsset m_actionPointIndicatorTemplate;
+	[SerializeField] private VisualTreeAsset m_statusEffectRowTemplate;
 
 	private VisualElement m_root;
 
 	private AbilityHotbarPresenter m_abilityHotbarPresenter;
 	private TurnSystemPresenter m_turnSystemPresenter;
 	private PlayerInfoPresenter m_playerInfoPresenter;
+	private UnitStatusEffectPresenter m_statusEffectPresenter;
 
 	protected override void Init(
 		UnitSelectionController selectionController,
@@ -183,6 +184,58 @@ public class GameplayUIController : MonoBehaviour<
 
 	}
 
+	private void InitializeUnitStatusEffect(VisualElement root) {
+
+		if (root == null || m_interactionController == null)
+			return;
+
+		TemplateContainer statusEffectPanel = root.Q<TemplateContainer>("StatusEffectPanel");
+		
+		if (statusEffectPanel == null || m_statusEffectRowTemplate == null) {
+			Debug.LogError("Status Effect Panel or row template is missing.", this);
+			return;
+		}
+
+		ScrollView statusEffectScroll = statusEffectPanel.Q<ScrollView>(
+			"StatusEffectScroll"
+		);
+
+		VisualElement emptyPanel = statusEffectPanel.Q<VisualElement>(
+			"NoStatusPanel"
+		);
+		
+		VisualElement closeButtonRoot = statusEffectPanel.Q<VisualElement>(
+			"CloseButton"
+		);
+		
+		Button closeButton = closeButtonRoot as Button ?? closeButtonRoot?.Q<Button>();
+		
+		if (statusEffectScroll == null || emptyPanel == null || closeButton == null) {
+			
+			Debug.LogError(
+				"Status Effect Panel is missing its scroll view, empty state, or Close button.", 
+				this
+			);
+			
+			return;
+
+		}
+
+		UnitStatusEffectView statusEffectView = new(
+			statusEffectPanel,
+			statusEffectScroll,
+			emptyPanel,
+			closeButton,
+			m_statusEffectRowTemplate
+		);
+		
+		m_statusEffectPresenter = new UnitStatusEffectPresenter(
+			m_interactionController,
+			statusEffectView
+		);
+
+	}
+
 	private void DisposePresenters() {
 		
 		if (m_abilityHotbarPresenter != null)
@@ -196,6 +249,9 @@ public class GameplayUIController : MonoBehaviour<
 
 		m_playerInfoPresenter?.Dispose();
 		m_playerInfoPresenter = null;
+
+		m_statusEffectPresenter?.Dispose();
+		m_statusEffectPresenter = null;
 
 	}
 
@@ -222,6 +278,7 @@ public class GameplayUIController : MonoBehaviour<
 			InitializeAbilityHotbar(root);
 			InitializeTurnSystem(root);
 			InitializePlayerInfo(root);
+			InitializeUnitStatusEffect(root);
 		}
 
 	}
