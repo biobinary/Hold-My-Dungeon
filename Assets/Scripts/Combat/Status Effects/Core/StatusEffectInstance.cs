@@ -29,7 +29,7 @@ public sealed class StatusEffectInstance {
 	public void Reapply(int phase) {
 
 		switch(Definition.ReapplyMode) {
-			
+
 			case StatusEffectReapplyMode.StackAndRefresh:
 				Stacks = (int)Mathf.Min(Definition.MaxStacks, (long)Stacks + 1);
 				break;

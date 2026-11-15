@@ -44,11 +44,19 @@ public abstract class StatusEffectDefinition : ScriptableObject {
 
 	public virtual void OnApplied(StatusEffectInstance effect) { }
 
+	public virtual void OnReapplied(StatusEffectInstance effect) { }
+
 	public virtual void OnTurnStart(StatusEffectInstance effect) { }
 
+	public virtual bool BlocksApplication(
+		StatusEffectInstance effect,
+		StatusEffectDefinition incoming) {
+		return false;
+	}
+
 	public virtual void ModifyOutgoingDamage(
-	StatusEffectInstance effect,
-	DamageContext context) {
+		StatusEffectInstance effect,
+		DamageContext context) {
 	}
 
 	public virtual void ModifyIncomingDamage(

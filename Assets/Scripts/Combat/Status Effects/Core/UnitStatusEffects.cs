@@ -62,12 +62,21 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		if (m_combatManager.IsInCombat && !CombatHasUnit())
 			return false;
 
+		if(!CanApply(definition)) 
+			return false;
+
 		int phase = m_combatManager.Round;
 		int index = FindEffectIndex(definition);
 
 		if (index >= 0) {
+
+			if(definition.ReapplyMode == StatusEffectReapplyMode.Ignore)
+				return true;
+
 			StatusEffectInstance instance = m_activeEffects[index];
 			instance.Reapply(phase);
+			definition.OnReapplied(instance);
+
 			OnEffectsChanged?.Invoke();
 
 		} else {
@@ -86,6 +95,30 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 		}
 		
+		return true;
+
+	}
+
+	public bool CanApply(StatusEffectDefinition incoming) {
+	
+		if (incoming == null)
+			return false;
+
+		foreach (StatusEffectInstance effect in m_activeEffects) {
+
+			if (effect.Definition == null)
+				continue;
+
+			if (effect.Definition.BlocksApplication(
+					effect,
+					incoming)) {
+				
+				return false;
+			
+			}
+
+		}
+
 		return true;
 
 	}
