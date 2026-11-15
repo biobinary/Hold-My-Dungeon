@@ -1,0 +1,26 @@
+.status-effect-row {
+    flex-direction: row;
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.status-effect-row-details {
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 50%;
+}
+
+.status-effect-row-stat {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-effect-label {
+    font-size: 18px;
+    color: rgb(212, 206, 192);
+}
+
+.status-effect-row-description {
+    white-space: normal;
+}

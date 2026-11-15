@@ -1,7 +1,7 @@
 .status-effect-panel-instance,
 .status-effect-panel {
-    width: 476px;
-    height: 400px;
+    width: 675px;
+    height: 500px;
 }
 
 .status-effect-panel-instance {
@@ -23,6 +23,9 @@
     -unity-slice-bottom: 5;
     -unity-slice-scale: 3px;
     -unity-slice-type: tiled;
+    padding-left: 32px;
+    padding-right: 32px;
+    padding-top: 64px;
 }
 
 .status-effect-content {
@@ -34,11 +37,6 @@
 
 .status-effect-scroll {
     flex-grow: 1;
-}
-
-.status-effect-label {
-    font-size: 18px;
-    color: rgb(212, 206, 192);
 }
 
 .status-effect-button-container {
