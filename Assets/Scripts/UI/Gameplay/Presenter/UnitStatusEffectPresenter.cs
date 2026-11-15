@@ -4,6 +4,7 @@ public class UnitStatusEffectPresenter : IDisposable {
 
 	private readonly PlayerInteractionController m_interactionController;
 	private readonly UnitStatusEffectView m_view;
+	private Unit m_inspectedUnit;
 	private UnitStatusEffects m_statusEffects;
 	private bool m_isDisposed;
 
@@ -27,6 +28,8 @@ public class UnitStatusEffectPresenter : IDisposable {
 		if (m_isDisposed || requestedUnit == null)
 			return;
 
+		bool resetPosition = requestedUnit != m_inspectedUnit;
+		m_inspectedUnit = requestedUnit;
 		DetachStatusEffects();
 		m_statusEffects = requestedUnit.UnitStatusEffects;
 
@@ -34,7 +37,7 @@ public class UnitStatusEffectPresenter : IDisposable {
 			m_statusEffects.OnEffectsChanged += Refresh;
 
 		Refresh();
-		m_view.Show();
+		m_view.Show(resetPosition);
 
 	}
 
@@ -59,6 +62,7 @@ public class UnitStatusEffectPresenter : IDisposable {
 	}
 
 	private void Close() {
+		m_inspectedUnit = null;
 		DetachStatusEffects();
 		m_view.Hide();
 	}
@@ -72,6 +76,7 @@ public class UnitStatusEffectPresenter : IDisposable {
 
 		m_interactionController.OnInspectRequested -= OnInspectRequested;
 		m_view.OnCloseRequested -= Close;
+		m_inspectedUnit = null;
 
 		DetachStatusEffects();
 		m_view.Dispose();
