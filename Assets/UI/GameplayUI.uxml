@@ -14,7 +14,6 @@
             </ui:VisualElement>
             <ui:VisualElement name="UnitHUD" picking-mode="Ignore" class="unit-hud">
                 <ui:VisualElement name="HUDHeader" picking-mode="Ignore" class="hud-header">
-                    <ui:Label text="Label" name="UnitName" class="unit-name"/>
                     <ui:VisualElement name="UnitStatus" picking-mode="Ignore" class="unit-status">
                         <ui:VisualElement name="ActionPointsContainer" picking-mode="Ignore" class="action-points-container">
                             <ui:Instance template="ActionPointItem" name="ActionPointItem1" picking-mode="Ignore" class="action-point-item-instance action-point-item--available"/>
@@ -47,6 +46,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:Instance template="StatusEffectPanel" name="StatusEffectPanel" picking-mode="Ignore" class="status-effect-panel-instance" style="display: none; top: 203px; bottom: 378px; left: 616px;"/>
+        <ui:Instance template="StatusEffectPanel" name="StatusEffectPanel" picking-mode="Ignore" class="status-effect-panel-instance" style="display: none;"/>
     </ui:VisualElement>
 </ui:UXML>

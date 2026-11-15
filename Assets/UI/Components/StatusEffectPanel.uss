@@ -1,19 +1,18 @@
 .status-effect-panel-instance,
 .status-effect-panel {
-    width: 675px;
-    height: 500px;
+    width: 742.5px;
+    height: 550px;
 }
 
 .status-effect-panel-instance {
     position: absolute;
-    top: 27%;
-    left: 38%;
-    right: auto;
-    bottom: 0%;
+    top: 0;
+    left: 0;
+    transform-origin: 0% 0%;
 }
 
 .status-effect-panel {
-    padding: 64px 32px 24px;
+    padding: 74.8px 35.2px 26.4px;
     align-items: stretch;
     background-color: rgb(18, 15, 28);
     background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_window.png?fileID=21300000&guid=5f4c6e3f63abcfad6a4f5df7d101be09&type=3#T_window");
@@ -21,16 +20,15 @@
     -unity-slice-top: 18;
     -unity-slice-right: 5;
     -unity-slice-bottom: 5;
-    -unity-slice-scale: 3.5px;
+    -unity-slice-scale: 3.85px;
     -unity-slice-type: tiled;
-    padding-top: 68px;
 }
 
 .status-effect-content {
     flex-grow: 1;
     flex-shrink: 0;
     height: 50%;
-    margin-bottom: 12px;
+    margin-bottom: 13.2px;
 }
 
 .status-effect-scroll {
@@ -51,7 +49,7 @@
 
 .status-effect-empty-state-label {
     color: rgb(255, 255, 255);
-    font-size: 18px;
+    font-size: 19.8px;
     -unity-text-align: middle-center;
     align-self: center;
     justify-content: center;
@@ -66,20 +64,32 @@
     align-items: center;
 }
 
+.status-effect-panel .status-effect-close-button > .retro-button-flat {
+    min-width: 110px;
+    min-height: 26.4px;
+    max-height: 70.4px;
+    padding: 13.2px 15.4px;
+    -unity-slice-scale: 3.3px;
+}
+
+.status-effect-close-button > .retro-button-flat > Label {
+    font-size: 19.8px;
+}
+
 .status-effect-title {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 42px;
+    height: 46.2px;
     align-self: auto;
     justify-content: flex-start;
     align-items: auto;
     -unity-text-align: middle-center;
-    font-size: 22px;
+    font-size: 24.2px;
     color: rgb(227, 223, 214);
-    margin-top: 8px;
+    margin-top: 8.8px;
 }
 
 

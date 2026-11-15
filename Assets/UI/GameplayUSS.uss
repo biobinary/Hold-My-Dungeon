@@ -41,21 +41,7 @@
     padding-top: 58px;
 }
 
-.unit-name {
-    position: absolute;
-    top: 0%;
-    left: 0;
-    right: 0;
-    bottom: auto;
-    margin-top: 8px;
-    margin-bottom: 2px;
-    align-self: center;
-    align-items: center;
-    justify-content: center;
-    -unity-text-align: middle-center;
-    font-size: 22px;
-    height: 42px;
-}
+
 
 .unit-status {
     flex-shrink: 0;

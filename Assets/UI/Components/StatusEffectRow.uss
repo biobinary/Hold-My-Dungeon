@@ -1,7 +1,7 @@
 .status-effect-row {
     flex-direction: row;
-    margin-top: 8px;
-    margin-bottom: 8px;
+    margin-top: 8.8px;
+    margin-bottom: 8.8px;
 }
 
 .status-effect-row-details {
@@ -17,7 +17,7 @@
 }
 
 .status-effect-label {
-    font-size: 18px;
+    font-size: 19.8px;
     color: rgb(212, 206, 192);
 }
 
