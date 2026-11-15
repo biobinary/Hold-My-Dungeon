@@ -25,8 +25,14 @@ public class TargetingPreviewPresenter : MonoBehaviour<GridSystem> {
 
 	public void ShowGridHighlight(IReadOnlyList<Vector2Int> validGridPositions) {
 
-		if (!isActiveAndEnabled || m_gridSystem == null || !m_gridSystem.HasActiveGrid ||
-			m_gridPathPreviewView == null || validGridPositions == null || validGridPositions.Count == 0) {
+		if (!isActiveAndEnabled)
+			return;
+
+		if (m_gridPathPreviewView == null)
+			return;
+
+		if (m_gridSystem == null || !m_gridSystem.HasActiveGrid || 
+			validGridPositions == null || validGridPositions.Count == 0) {
 			ClearGridPathAndLine();
 			return;
 		}

@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 	
 	public event Action<WorldTarget> OnLeftClick;
-	public event Action OnRightClick;
+	public event Action<WorldTarget> OnRightClick;
 
 	[Header("Input")]
 	[SerializeField] private InputActionReference m_leftClickReference;
@@ -78,7 +78,7 @@ public sealed class PlayerInteractionInputHandler : MonoBehaviour {
 		m_hoveredTarget = target;
 
 		if (rightClicked) {
-			OnRightClick?.Invoke();
+			OnRightClick?.Invoke(target);
 			 
 		} else if(leftClicked) {
 			OnLeftClick?.Invoke(target);

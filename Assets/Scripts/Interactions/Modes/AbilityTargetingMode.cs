@@ -99,7 +99,7 @@ public class AbilityTargetingMode : IInteractionMode {
 	
 	}
 
-	public void OnRightClicked() {
+	public void OnRightClicked(WorldTarget target) {
 	
 		if (EnsureValidContext())
 			m_targetingSession?.Back();

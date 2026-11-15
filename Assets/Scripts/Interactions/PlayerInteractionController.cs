@@ -13,6 +13,7 @@ public class PlayerInteractionController : MonoBehaviour<
 
 	public event Action<AbilityDefinition> OnActiveAbilityChanged;
 	public event Action<int> OnExpectedActionPointChanged;
+	public event Action<Unit> OnInspectRequested;
 
 	public int ExpectedActionPointCost { get; private set; } = 0;
 
@@ -55,7 +56,8 @@ public class PlayerInteractionController : MonoBehaviour<
 			m_selectionController,
 			m_combatManager,
 			m_actionExecutor, 
-			m_previewPresenter
+			m_previewPresenter,
+			RequestInspect
 		);
 		
 		ValidateInputHandler();
@@ -236,9 +238,13 @@ public class PlayerInteractionController : MonoBehaviour<
 			m_activeMode?.OnLeftClicked(target);
 	}
 
-	private void OnMouseRightClicked() {
+	private void OnMouseRightClicked(WorldTarget target) {
 		if (isActiveAndEnabled)
-			m_activeMode?.OnRightClicked();
+			m_activeMode?.OnRightClicked(target);
+	}
+
+	private void RequestInspect(Unit unit) {
+		OnInspectRequested?.Invoke(unit);
 	}
 
 	private void Update() {
@@ -275,7 +281,9 @@ public class PlayerInteractionController : MonoBehaviour<
 			previousMode?.OnExit();
 
 		} finally {
-			m_previewPresenter?.ClearPreview();
+			if (m_previewPresenter != null)
+				m_previewPresenter.ClearPreview();
+
 			m_inputHandler?.SetWorldRaycastMaskOverride(null);
 		}
 
