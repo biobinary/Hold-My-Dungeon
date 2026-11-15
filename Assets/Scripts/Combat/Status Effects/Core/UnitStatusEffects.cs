@@ -107,7 +107,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 	}
 
-	public void ProcessTurnEnd(int phase) {
+	public void ProcessTurnStart(int phase) {
 
 		if (phase <= m_lastProcessedPhase || m_activeEffects.Count == 0 || m_isProcessingTicks)
 			return;

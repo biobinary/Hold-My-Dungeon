@@ -84,28 +84,44 @@ public sealed class CombatManager {
 	}
 
 	private void AdvanceTurn() {
-		
+
 		if (!IsInCombat || IsActionInProgress)
 			return;
 
-		if (!m_turnRegistry.HasOpposingFactions() ||
-			!m_turnRegistry.TryNext(out UnitFaction faction, out HashSet<Unit> units)) {
-			EndCombat();
-			return;
-		}
+		do {
+			
+			if (!m_turnRegistry.HasOpposingFactions() ||
+			    !m_turnRegistry.TryNext(out UnitFaction faction, out HashSet<Unit> units)) {
+				EndCombat();
+				return;
+			}
 
-		ActiveFaction = faction;
-		m_activeUnits = units;
-		Round++;
+			ActiveFaction = faction;
+			m_activeUnits = units;
+			Round++;
 
-		foreach (Unit unit in m_activeUnits) {
+			foreach (Unit unit in m_activeUnits.ToArray()) {
 
-			unit.BeginTurn();
+				unit.BeginTurn();
 
-			if (unit.UnitAbilitySet != null)
-				unit.UnitAbilitySet.TickCooldowns();
-		
-		}
+				if (unit.UnitAbilitySet != null)
+					unit.UnitAbilitySet.TickCooldowns();
+
+				UnitStatusEffects statusEffects = unit.UnitStatusEffects;
+				if (statusEffects != null)
+					statusEffects.ProcessTurnStart(Round);
+
+			}
+
+			if (!IsInCombat)
+				return;
+
+			if (!m_turnRegistry.HasOpposingFactions()) {
+				EndCombat();
+				return;
+			}
+
+		} while (m_activeUnits.Count == 0);
 
 		TurnChanged?.Invoke();
 
@@ -203,10 +219,6 @@ public sealed class CombatManager {
 
 		try {
 			
-			UnitStatusEffects statusEffects = unit.UnitStatusEffects;
-			if (statusEffects != null)
-				statusEffects.ProcessTurnEnd(Round);
-
 			UnitTurnEnded?.Invoke(unit);
 
 		} finally {
