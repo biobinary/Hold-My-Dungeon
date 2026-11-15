@@ -21,8 +21,9 @@
     -unity-slice-top: 18;
     -unity-slice-right: 5;
     -unity-slice-bottom: 5;
-    -unity-slice-scale: 3px;
+    -unity-slice-scale: 3.5px;
     -unity-slice-type: tiled;
+    padding-top: 68px;
 }
 
 .status-effect-content {
@@ -76,6 +77,9 @@
     justify-content: flex-start;
     align-items: auto;
     -unity-text-align: middle-center;
-    font-size: 20px;
+    font-size: 22px;
     color: rgb(227, 223, 214);
+    margin-top: 8px;
 }
+
+

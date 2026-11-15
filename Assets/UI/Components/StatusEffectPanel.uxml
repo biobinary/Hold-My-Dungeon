@@ -1,20 +1,15 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:Template name="RetroButtonFlat" src="project://database/Assets/UI/Components/RetroButtonFlat.uxml?fileID=9197481963319205126&amp;guid=9d835e699ab0a9f4084827314b24bcf4&amp;type=3#RetroButtonFlat"/>
-    <ui:Template name="StatusEffectRow" src="project://database/Assets/UI/Components/StatusEffectRow.uxml?fileID=9197481963319205126&amp;guid=ef13d3fb8c784d68b6e3c55330b64c15&amp;type=3#StatusEffectRow"/>
     <Style src="project://database/Assets/UI/Components/StatusEffectPanel.uss?fileID=7433441132597879392&amp;guid=2058392372b14efc89ddb285b72ed14d&amp;type=3#StatusEffectPanel"/>
     <ui:VisualElement name="StatusEffectPanel" class="status-effect-panel">
         <ui:VisualElement name="Contents" class="status-effect-content">
-            <ui:ScrollView name="StatusEffectScroll" class="status-effect-scroll">
-                <ui:Instance template="StatusEffectRow" name="StatusEffectRow1" picking-mode="Ignore"/>
-                <ui:Instance template="StatusEffectRow" name="StatusEffectRow2" picking-mode="Ignore"/>
-                <ui:Instance template="StatusEffectRow" name="StatusEffectRow3" picking-mode="Ignore"/>
-            </ui:ScrollView>
+            <ui:ScrollView name="StatusEffectScroll" class="status-effect-scroll"/>
             <ui:VisualElement name="NoStatusPanel" class="status-effect-empty-state">
-                <ui:Label text="No Active Status Effects" class="status-effect-empty-state-label"/>
+                <ui:Label text="No active status effects." class="status-effect-empty-state-label"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="ButtonContainer" class="status-effect-button-container">
-            <ui:Instance template="RetroButtonFlat" name="CloseButton">
+            <ui:Instance template="RetroButtonFlat" name="CloseButton" class="status-effect-close-button">
                 <AttributeOverrides element-name="ButtonLabel" text="Close"/>
             </ui:Instance>
         </ui:VisualElement>
