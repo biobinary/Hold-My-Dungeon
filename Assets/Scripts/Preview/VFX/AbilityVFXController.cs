@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Sisus.Init;
@@ -131,19 +130,23 @@ public sealed class AbilityVFXController {
 			!context.RadiusWorld.HasValue)
 			return scale;
 
-		float radius = context.RadiusWorld.Value;
-		float referenceRadius = entry.ReferenceRadius;
+		float scaleFactor = ResolveRadiusScale(
+			context.RadiusWorld.Value,
+			entry.ReferenceRadius
+		);
 
-		if (!IsValidPositive(radius) ||
-			!IsValidPositive(referenceRadius))
-			return scale;
+		return scale * scaleFactor;
+
+	}
+
+	public static float ResolveRadiusScale(float radius, float referenceRadius) {
+
+		if (!IsValidPositive(radius) || !IsValidPositive(referenceRadius))
+			return 1f;
 
 		float scaleFactor = radius / referenceRadius;
 
-		if (IsValidPositive(scaleFactor))
-			scale *= scaleFactor;
-
-		return scale;
+		return IsValidPositive(scaleFactor) ? scaleFactor : 1f;
 
 	}
 

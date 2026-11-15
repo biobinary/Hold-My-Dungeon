@@ -13,6 +13,7 @@ public sealed class GroundAreaAction : IUnitAction {
 	private readonly int m_healAmount;
 	private readonly List<StatusEffectDefinition> m_statusEffects;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly PersistentArea m_persistentAreaPrefab;
 
 	private readonly List<Unit> m_resolvedUnit = new();
 
@@ -28,7 +29,8 @@ public sealed class GroundAreaAction : IUnitAction {
 		DamageType damageType,
 		int healAmount,
 		List<StatusEffectDefinition> statusEffects,
-		AbilityVFXController abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		PersistentArea persistentAreaPrefab = null) {
 
 		m_actor = actor;
 		m_definition = definition;
@@ -39,6 +41,7 @@ public sealed class GroundAreaAction : IUnitAction {
 		m_healAmount = healAmount;
 		m_statusEffects = statusEffects;
 		m_abilityVFXController = abilityVFXController;
+		m_persistentAreaPrefab = persistentAreaPrefab;
 
 	}
 
@@ -63,6 +66,12 @@ public sealed class GroundAreaAction : IUnitAction {
 			yield break;
 
 		GridSystem grid = m_actor.GridSystem;
+		GridMap castMap = grid.GridMap;
+		List<Vector3> areaCenters = null;
+		
+		if (m_persistentAreaPrefab != null)
+			areaCenters = new List<Vector3>(m_target.GroundPoints.Count);
+
 		bool useGridDistance =
 			m_definition.TargetRules.RangeMode == AbilityTargetRangeMode.GridDistance;
 
@@ -86,6 +95,8 @@ public sealed class GroundAreaAction : IUnitAction {
 			
 			}
 
+			areaCenters?.Add(center);
+
 			if (m_abilityVFXController != null) {
 
 				AbilityVFXContext releaseConntext = casterContext.WithImpact(
@@ -108,6 +119,39 @@ public sealed class GroundAreaAction : IUnitAction {
 
 		ResolveDamageAndStatus();
 		PreviewImpactVFX();
+
+		if (areaCenters != null)
+			SpawnPersistentAreas(areaCenters, castMap, radiusWorld);
+	
+	}
+
+	private void SpawnPersistentAreas(IReadOnlyList<Vector3> centers, GridMap castMap, float radiusWorld) {
+
+		if (m_persistentAreaPrefab == null)
+			return;
+
+		if (!m_persistentAreaPrefab.enabled || !m_persistentAreaPrefab.gameObject.activeSelf)
+			return;
+
+		Quaternion rotation = m_persistentAreaPrefab.transform.rotation;
+		
+		foreach (Vector3 center in centers) {
+
+			if (!m_actor.IsAlive || m_actor.IsKnockdown || !m_actor.IsOnGrid)
+				return;
+
+			if (!ReferenceEquals(m_actor.GridSystem.GridMap, castMap))
+				return;
+
+			PersistentArea area = Object.Instantiate(
+				m_persistentAreaPrefab,
+				center,
+				rotation
+			);
+
+			area.Initialize(m_definition, m_actor, radiusWorld);
+		
+		}
 
 	}
 

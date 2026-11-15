@@ -13,12 +13,40 @@ public sealed class AreaUnitQuery {
 		IReadOnlyList<Vector3> impactCenters,
 		List<Unit> results) {
 
+		if (caster == null || !caster.IsOnGrid) {
+			results.Clear();
+			return;
+		}
+
+		CollectAffectedUnits(definition, caster.GridSystem, caster.UnitFaction,
+			impactCenters, results, useLiveGridPosition: false);
+	}
+
+	internal void CollectAffectedUnits(
+		AbilityDefinition definition,
+		GridSystem grid,
+		UnitFaction casterFaction,
+		IReadOnlyList<Vector3> impactCenters,
+		List<Unit> results) {
+
+		CollectAffectedUnits(definition, grid, casterFaction,
+			impactCenters, results, useLiveGridPosition: true);
+	}
+
+	private void CollectAffectedUnits(
+		AbilityDefinition definition,
+		GridSystem grid,
+		UnitFaction casterFaction,
+		IReadOnlyList<Vector3> impactCenters,
+		List<Unit> results,
+		bool useLiveGridPosition) {
+
 		results.Clear();
 
-		if (definition == null || caster == null)
+		if (definition == null || grid == null || !grid.HasActiveGrid)
 			return;
 
-		if (!caster.IsOnGrid || impactCenters == null || impactCenters.Count == 0)
+		if (impactCenters == null || impactCenters.Count == 0)
 			return;
 
 		AbilityTargetRules rules = definition.TargetRules;
@@ -29,7 +57,6 @@ public sealed class AreaUnitQuery {
 		if (!(radius > 0f) || float.IsInfinity(radius))
 			return;
 
-		GridSystem grid = caster.GridSystem;
 		bool useGridDistance = rules.RangeMode == AbilityTargetRangeMode.GridDistance;
 		if (useGridDistance) {
 			CollectGridImpactCenters(grid, impactCenters);
@@ -48,16 +75,26 @@ public sealed class AreaUnitQuery {
 			if (!unit.IsAlive || !unit.IsOnGrid)
 				continue;
 
-			if (!AbilityTargetValidator.IsRelationValid(rules.Relation, caster, unit))
+			if (!AbilityTargetValidator.IsRelationValid(rules.Relation, casterFaction, unit))
 				continue;
 
 			if (!m_processedUnits.Add(unit))
 				continue;
 
-			if (useGridDistance)
-				AddGridImpactHits(unit, radiusSquared, results);
-			else
+			if (useGridDistance) {
+
+				Vector2Int position = unit.GridPosition;
+
+				if (useLiveGridPosition &&
+					!AbilityTargetValidator.TryGetGroundCell(grid, unit.transform.position, out position))
+					continue;
+
+				AddGridImpactHits(unit, position, radiusSquared, results);
+
+			} else {
 				AddWorldImpactHits(unit, impactCenters, radiusSquared, results);
+
+			}
 		
 		}
 
@@ -77,9 +114,9 @@ public sealed class AreaUnitQuery {
 
 	}
 
-	private void AddGridImpactHits(Unit unit, float radiusSquared, List<Unit> results) {
+	private void AddGridImpactHits(
+		Unit unit, Vector2Int position, float radiusSquared, List<Unit> results) {
 
-		Vector2Int position = unit.GridPosition;
 		foreach (Vector2Int center in m_gridImpactCenters) {
 			float x = (float)position.x - center.x;
 			float z = (float)position.y - center.y;

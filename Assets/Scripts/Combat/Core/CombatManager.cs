@@ -8,6 +8,7 @@ public sealed class CombatManager {
 
 	public event Action CombatStarted;
 	public event Action CombatEnded;
+	public event Action<int> PhaseStarted;
 	public event Action TurnChanged;
 	public event Action<Unit> UnitTurnEnded;
 
@@ -22,6 +23,8 @@ public sealed class CombatManager {
 	public bool IsActionInProgress { get; private set; }
 
 	private long m_actionTicket;
+	private bool m_isResolvingPassiveEffects;
+	private bool m_combatContinuationPending;
 
 	public void BeginCombat(IEnumerable<Unit> units) {
 		
@@ -88,6 +91,11 @@ public sealed class CombatManager {
 		if (!IsInCombat || IsActionInProgress)
 			return;
 
+		if (m_isResolvingPassiveEffects) {
+			m_combatContinuationPending = true;
+			return;
+		}
+
 		do {
 			
 			if (!m_turnRegistry.HasOpposingFactions() ||
@@ -100,16 +108,32 @@ public sealed class CombatManager {
 			m_activeUnits = units;
 			Round++;
 
-			foreach (Unit unit in m_activeUnits.ToArray()) {
+			m_isResolvingPassiveEffects = true;
+			try {
+				foreach (Unit unit in m_activeUnits.ToArray()) {
 
-				unit.BeginTurn();
+					if (!IsInCombat)
+						break;
 
-				if (unit.UnitAbilitySet != null)
-					unit.UnitAbilitySet.TickCooldowns();
+					if (!m_activeUnits.Contains(unit) || !m_turnRegistry.Contains(unit))
+						continue;
 
-				UnitStatusEffects statusEffects = unit.UnitStatusEffects;
-				if (statusEffects != null)
-					statusEffects.ProcessTurnStart(Round);
+					unit.BeginTurn();
+
+					if (unit.UnitAbilitySet != null)
+						unit.UnitAbilitySet.TickCooldowns();
+
+					UnitStatusEffects statusEffects = unit.UnitStatusEffects;
+					if (statusEffects != null)
+						statusEffects.ProcessTurnStart(Round);
+				}
+
+				if (IsInCombat && m_activeUnits.Count > 0 && m_turnRegistry.HasOpposingFactions())
+					PhaseStarted?.Invoke(Round);
+
+			} finally {
+				m_isResolvingPassiveEffects = false;
+				m_combatContinuationPending = false;
 
 			}
 
@@ -147,14 +171,7 @@ public sealed class CombatManager {
 		if (unit != null && unit.UnitAbilitySet != null)
 			unit.UnitAbilitySet.ResetCooldowns();
 
-		if (IsActionInProgress)
-			return;
-		
-		if (IsInCombat && !m_turnRegistry.HasOpposingFactions())
-			EndCombat();
-		
-		else if (IsInCombat && m_activeUnits.Count == 0)
-			AdvanceTurn();
+		ContinueCombatIfNeeded();
 
 	}
 
@@ -167,7 +184,7 @@ public sealed class CombatManager {
 			!unit.IsKnockdown
 		);
 		
-		if (!isUnitValidAndActive || IsActionInProgress)
+		if (!isUnitValidAndActive || IsActionInProgress || m_isResolvingPassiveEffects)
 			return false;
 
 		bool isUnitValidInCombat = (
@@ -200,11 +217,49 @@ public sealed class CombatManager {
 			return;
 
 		IsActionInProgress = false;
+		ContinueCombatIfNeeded();
+	}
 
-		if (IsInCombat && !m_turnRegistry.HasOpposingFactions())
+	internal void ResolvePassive(Action resolve) {
+
+		if (!IsInCombat || IsActionInProgress || m_isResolvingPassiveEffects) {
+			resolve();
+			return;
+		}
+
+		m_isResolvingPassiveEffects = true;
+		
+		try {
+			resolve();
+		
+		} finally {
+		
+			m_isResolvingPassiveEffects = false;
+			
+			if (m_combatContinuationPending) {
+				m_combatContinuationPending = false;
+				ContinueCombatIfNeeded();
+			
+			}
+
+		}
+
+	}
+
+	private void ContinueCombatIfNeeded() {
+
+		if (!IsInCombat || IsActionInProgress)
+			return;
+
+		if (m_isResolvingPassiveEffects) {
+			m_combatContinuationPending = true;
+			return;
+		}
+
+		if (!m_turnRegistry.HasOpposingFactions())
 			EndCombat();
-
-		else if (IsInCombat && m_activeUnits.Count == 0)
+		
+		else if (m_activeUnits.Count == 0)
 			AdvanceTurn();
 
 	}

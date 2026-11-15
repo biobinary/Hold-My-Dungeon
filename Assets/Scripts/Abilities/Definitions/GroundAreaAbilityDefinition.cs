@@ -6,6 +6,7 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 
 	[Header("Ground Area Settings")]
 	[SerializeField, Min(0.0f)] private float m_impactDelay = 1.0f;
+	[SerializeField] private PersistentArea m_persistentAreaPrefab;
 
 	[Header("Damage")]
 	[SerializeField, Min(0)] private int m_baseDamage = 15;
@@ -31,7 +32,8 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 			m_damageType,
 			m_healAmount,
 			m_statusEffects,
-			abilityVFXController
+			abilityVFXController,
+			m_persistentAreaPrefab
 		);
 
 		return new CastAction(

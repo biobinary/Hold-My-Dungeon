@@ -334,6 +334,7 @@ public static class AbilityTargetValidator {
 			return false;
 
 		return grid.IsValidGridPosition(cell);
+
 	}
 
 	private static bool IsWorldTargetValid(
@@ -470,7 +471,10 @@ public static class AbilityTargetValidator {
 			!unit.IsKnockdown && unit.IsOnGrid;
 	}
 
-	internal static bool IsRelationValid(AbilityTargetRelation relation, Unit caster, Unit target) {
+	internal static bool IsRelationValid(AbilityTargetRelation relation, Unit caster, Unit target) =>
+		IsRelationValid(relation, caster.UnitFaction, target);
+
+	internal static bool IsRelationValid(AbilityTargetRelation relation, UnitFaction casterFaction, Unit target) {
 
 		if (target.UnitFaction == UnitFaction.None)
 			return false;
@@ -478,10 +482,10 @@ public static class AbilityTargetValidator {
 		switch (relation) {
 		
 			case AbilityTargetRelation.Enemy:
-				return target.UnitFaction != caster.UnitFaction;
+				return target.UnitFaction != casterFaction;
 			
 			case AbilityTargetRelation.Ally:
-				return target.UnitFaction == caster.UnitFaction;
+				return target.UnitFaction == casterFaction;
 			
 			case AbilityTargetRelation.Any:
 				return true;
