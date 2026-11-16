@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80003c38664172142a72e076de33c2cf, type: 3}
+  m_Name: p_VFX_Light Attack
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityVFXProfile
+  m_entries:
+  - Phase: 0
+    Prefab: {fileID: 2830066701631546152, guid: dd9f6dc8314537c4caa2f7ebcc875d90, type: 3}
+    SpawnPoint: 4
+    FollowAnchor: 1
+    KeepPrefabRotation: 0
+    ScaleToAreaRadius: 0
+    ReferenceRadius: 0
+  - Phase: 1
+    Prefab: {fileID: 2830066701631546152, guid: dd9f6dc8314537c4caa2f7ebcc875d90, type: 3}
+    SpawnPoint: 4
+    FollowAnchor: 1
+    KeepPrefabRotation: 0
+    ScaleToAreaRadius: 0
+    ReferenceRadius: 0
+  - Phase: 2
+    Prefab: {fileID: 3868615307464830598, guid: eaa7af6ec4eff044ab3cbee527b60c90, type: 3}
+    SpawnPoint: 4
+    FollowAnchor: 0
+    KeepPrefabRotation: 0
+    ScaleToAreaRadius: 0
+    ReferenceRadius: 0
+  - Phase: 3
+    Prefab: {fileID: 8557296659210350077, guid: 596cbc9b3a864854c8065b119b38022d, type: 3}
+    SpawnPoint: 5
+    FollowAnchor: 0
+    KeepPrefabRotation: 0
+    ScaleToAreaRadius: 0
+    ReferenceRadius: 0

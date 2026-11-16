@@ -202,6 +202,12 @@ public sealed class AbilityVFXController {
 			AbilityVFXSpawnPoint.LeftHand =>
 				context.LeftHand,
 
+			AbilityVFXSpawnPoint.Sword =>
+				context.Sword,
+
+			AbilityVFXSpawnPoint.CasterBody =>
+				context.CasterBody,
+
 			_ => null
 
 		};

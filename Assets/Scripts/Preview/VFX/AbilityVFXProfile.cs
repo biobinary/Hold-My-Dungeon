@@ -10,10 +10,12 @@ public enum AbilityVFXPhase {
 }
 
 public enum AbilityVFXSpawnPoint {
-	Caster,
-	RightHand,
-	HitPoint,
-	LeftHand
+	Caster = 0,
+	RightHand = 1,
+	HitPoint = 2,
+	LeftHand = 3,
+	Sword = 4,
+	CasterBody = 5
 }
 
 [Serializable]

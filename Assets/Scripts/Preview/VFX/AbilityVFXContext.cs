@@ -6,6 +6,8 @@ public readonly struct AbilityVFXContext {
 	public Transform Caster { get; }
 	public Transform RightHand { get; }
 	public Transform LeftHand { get; }
+	public Transform Sword { get; }
+	public Transform CasterBody { get; }
 
 	public Vector3 HitPoint { get; }
 	public Vector3 HitNormal { get; }
@@ -15,11 +17,15 @@ public readonly struct AbilityVFXContext {
 	public AbilityVFXContext(
 		Transform caster,
 		Transform rightHand,
-		Transform leftHand) {
+		Transform leftHand,
+		Transform sword,
+		Transform casterBody) {
 
 		Caster = caster;
 		RightHand = rightHand;
 		LeftHand = leftHand;
+		Sword = sword;
+		CasterBody = casterBody;
 
 		HitPoint = Vector3.zero;
 		HitNormal = Vector3.up;
@@ -37,6 +43,8 @@ public readonly struct AbilityVFXContext {
 		Caster = source.Caster;
 		RightHand = source.RightHand;
 		LeftHand = source.LeftHand;
+		Sword = source.Sword;
+		CasterBody = source.CasterBody;
 
 		HitPoint = hitPoint;
 		HitNormal = hitNormal;
@@ -49,7 +57,12 @@ public readonly struct AbilityVFXContext {
 		Vector3 hitPoint,
 		Vector3 hitNormal) {
 
-		return new AbilityVFXContext(this, hitPoint, hitNormal, null);
+		return new AbilityVFXContext(
+			this,
+			hitPoint,
+			hitNormal,
+			null
+		);
 
 	}
 
@@ -58,7 +71,12 @@ public readonly struct AbilityVFXContext {
 		Vector3 hitNormal,
 		float radiusWorld) {
 
-		return new AbilityVFXContext(this, hitPoint, hitNormal, radiusWorld);
+		return new AbilityVFXContext(
+			this,
+			hitPoint,
+			hitNormal,
+			radiusWorld
+		);
 
 	}
 
@@ -67,6 +85,18 @@ public readonly struct AbilityVFXContext {
 		return WithImpact(
 			hit.point,
 			hit.normal
+		);
+
+	}
+
+	public AbilityVFXContext WithImpact(
+		RaycastHit hit,
+		float radiusWorld) {
+
+		return WithImpact(
+			hit.point,
+			hit.normal,
+			radiusWorld
 		);
 
 	}

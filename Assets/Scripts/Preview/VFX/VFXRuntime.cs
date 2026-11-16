@@ -47,14 +47,16 @@ public sealed class VFXRuntime {
 		GameObject instance = Object.Instantiate(
 			request.Prefab,
 			request.Position,
-			request.Rotation,
-			request.Parent
+			request.Rotation
 		);
 
 		instance.transform.localScale = Vector3.Scale(
 			instance.transform.localScale,
 			request.Scale
 		);
+
+		if (request.Parent != null)
+			instance.transform.SetParent(request.Parent, true);
 
 		return instance;
 

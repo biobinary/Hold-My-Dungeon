@@ -7,6 +7,7 @@ public sealed class MeleeAction : IUnitAction {
 	private readonly int m_apCost;
 	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_target;
+	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly int m_damage;
 
 	public Unit Actor => m_actor;
@@ -15,13 +16,15 @@ public sealed class MeleeAction : IUnitAction {
 	public MeleeAction(
 		Unit actor,
 		AbilityDefinition definition, 
-		AbilityTarget target, 
-		int damage) {
-		
+		AbilityTarget target,
+		int damage,
+		AbilityVFXController abilityVFXController) {
+
 		m_actor = actor;
 		m_definition = definition;
 		m_target = target;
 		m_damage = damage;
+		m_abilityVFXController = abilityVFXController;
 
 	}
 
@@ -36,9 +39,32 @@ public sealed class MeleeAction : IUnitAction {
 
 	public IEnumerator Execute() {
 
-		if(TryPrepare()) {
-			Unit target = m_target.Targets[0].Collider.GetComponentInParent<Unit>();
-			target.UnitHealth.TakeDamage(m_damage);
+		if (!TryPrepare())
+			yield break;
+
+		UnitVFXAnchors anchors = m_actor.GetComponent<UnitVFXAnchors>();
+
+		if (m_abilityVFXController != null && anchors != null) {
+
+			m_abilityVFXController.PlayRelease(
+				m_definition.VFXProfile,
+				anchors.CreateContext()
+			);
+
+		}
+
+		Unit target = m_target.Targets[0].Collider.GetComponentInParent<Unit>();
+		target.UnitHealth.TakeDamage(m_damage);
+
+		UnitVFXAnchors targetAnchors = target.GetComponent<UnitVFXAnchors>();
+
+		if (m_abilityVFXController != null || targetAnchors != null) {
+
+			m_abilityVFXController.PlayImpact(
+				m_definition.VFXProfile,
+				targetAnchors.CreateContext()
+			);
+
 		}
 
 		yield break;

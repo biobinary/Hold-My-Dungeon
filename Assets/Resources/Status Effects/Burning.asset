@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Burning
   m_EditorClassIdentifier: Assembly-CSharp::BurningStatusEffect
   m_displayName: Burning
-  m_descriptions: 
+  m_descriptions: Takes 2 damage at the start of each turn
   m_durationTurns: 2
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 1

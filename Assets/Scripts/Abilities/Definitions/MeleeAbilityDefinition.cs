@@ -15,12 +15,15 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 			caster,
 			this,
 			target,
-			m_baseDamage
+			m_baseDamage,
+			abilityVFXController
 		);
 	
 		return new CastAction(
 			action, 
-			AnimationData
+			AnimationData,
+			abilityVFXController,
+			this
 		);
 	
 	}
