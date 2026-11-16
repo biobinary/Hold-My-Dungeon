@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.ProjectAuditor.Editor;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "AreaAbilityDefinition", menuName = "Abilities/Definition/Ground Area")]
@@ -42,6 +43,24 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 			abilityVFXController,
 			this
 		);
+
+	}
+
+	public override bool TryGetEffect(out AbilityEffects abilityEffects) {
+		
+		abilityEffects = default;
+
+		if (!AbilityTargetValidator.TryGetGroundAreaTargetCount(this, out _))
+			return false;
+
+		abilityEffects = new AbilityEffects(
+			m_baseDamage,
+			m_healAmount,
+			m_damageType,
+			m_statusEffects
+		);
+
+		return true;
 
 	}
 

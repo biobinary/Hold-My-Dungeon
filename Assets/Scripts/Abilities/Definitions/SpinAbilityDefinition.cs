@@ -20,4 +20,9 @@ public class SpinAbilityDefinition : AbilityDefinition {
 
 	}
 
+	public override bool TryGetEffect(out AbilityEffects abilityEffects) {
+		abilityEffects = default;
+		return true;
+	}
+
 }

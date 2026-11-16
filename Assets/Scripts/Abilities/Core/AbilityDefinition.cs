@@ -1,5 +1,30 @@
-using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
+
+public readonly struct AbilityEffects {
+
+	internal int BaseDamage { get; }
+	internal int HealAmount { get; }
+	internal DamageType DamageType { get; }
+	internal IReadOnlyList<StatusEffectDefinition> StatusEffects { get; }
+	internal bool MovesCaster { get; }
+
+	internal AbilityEffects(
+		int baseDamage,
+		int healAmount,
+		DamageType damageType,
+		IReadOnlyList<StatusEffectDefinition> statusEffects,
+		bool movesCaster = false) {
+
+		BaseDamage = Mathf.Max(0, baseDamage);
+		HealAmount = Mathf.Max(0, healAmount);
+		DamageType = damageType;
+		StatusEffects = statusEffects;
+		MovesCaster = movesCaster;
+
+	}
+
+}
 
 public abstract class AbilityDefinition : ScriptableObject {
 
@@ -37,6 +62,10 @@ public abstract class AbilityDefinition : ScriptableObject {
         Unit caster,
         AbilityTarget target,
 		AbilityVFXController abilityVFXController = null
+	);
+
+	public abstract bool TryGetEffect(
+		out AbilityEffects abilityEffects
 	);
 
 }

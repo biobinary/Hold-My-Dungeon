@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "MeleeAbilityDefinition", menuName = "Abilities/Definition/Melee")]
@@ -31,5 +32,26 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 			this
 		);
 	
+	}
+
+	public override bool TryGetEffect(out AbilityEffects abilityEffects) {
+		
+		abilityEffects = default;
+
+		if (TargetRules.Selection != AbilityTargetSelection.SingleUnit)
+			return false;
+
+		if (m_baseDamage <= 0 || m_statusEffects == null)
+			return false;
+
+		abilityEffects = new AbilityEffects(
+			m_baseDamage, 
+			0, 
+			DamageType.None,
+			m_statusEffects
+		);
+		
+		return true;
+
 	}
 }

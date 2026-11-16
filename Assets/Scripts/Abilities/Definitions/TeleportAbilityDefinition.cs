@@ -24,4 +24,22 @@ public class TeleportAbilityDefinition : AbilityDefinition {
 
 	}
 
+	public override bool TryGetEffect(out AbilityEffects abilityEffects) {
+
+		abilityEffects = default;
+
+		if (TargetRules.Selection != AbilityTargetSelection.SingleGridCell)
+			return false;
+
+		abilityEffects = new AbilityEffects(
+			0,
+			0,
+			DamageType.None,
+			null,
+			movesCaster: true
+		);
+
+		return true;
+
+	}
 }

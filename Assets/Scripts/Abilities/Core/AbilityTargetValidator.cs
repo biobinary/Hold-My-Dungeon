@@ -7,7 +7,43 @@ public static class AbilityTargetValidator {
 	public static bool IsSelectionValid(
 		AbilityDefinition definition, 
 		Unit caster, 
-		AbilityTarget selection) {
+		AbilityTarget selection) => IsSelectionValid(definition, caster, selection, null);
+
+	internal static bool IsSelectionValidAfterMove(
+		AbilityDefinition definition,
+		Unit caster,
+		AbilityTarget selection,
+		MovementPlan move) {
+
+		if (move == null || !IsUnitValid(caster) || move.Actor != caster)
+			return false;
+
+		GridSystem grid = caster.GridSystem;
+		if (!ReferenceEquals(move.Map, grid.GridMap) || move.Origin != caster.GridPosition)
+			return false;
+
+		if (move.Destination == move.Origin)
+			return false;
+
+		if (!grid.TryGetGridObject(move.Origin, out GridObject source) || !source.ContainsUnit(caster))
+			return false;
+
+		if (!TryGetGroundCell(grid, move.DestinationPosition, out Vector2Int destinationCell) ||
+			destinationCell != move.Destination)
+			return false;
+
+		if (!grid.TryGetGridObject(destinationCell, out GridObject destination) || destination.HasOtherUnit(caster))
+			return false;
+
+		return IsSelectionValid(definition, caster, selection, move);
+
+	}
+
+	private static bool IsSelectionValid(
+		AbilityDefinition definition,
+		Unit caster,
+		AbilityTarget selection,
+		MovementPlan projectedMove) {
 
 		if (selection.Caster != caster || definition == null)
 			return false;
@@ -21,7 +57,7 @@ public static class AbilityTargetValidator {
 
 		if (rules.Selection == AbilityTargetSelection.SingleGroundArea ||
 			rules.Selection == AbilityTargetSelection.MultiGroundArea)
-			return IsGroundAreaSelectionValid(definition, caster, selection);
+			return IsGroundAreaSelectionValid(definition, caster, selection, projectedMove);
 
 		if (selection.GroundPoints != null && selection.GroundPoints.Count != 0)
 			return false;
@@ -37,7 +73,8 @@ public static class AbilityTargetValidator {
 			return IsUnitTargetValid(
 				definition, 
 				caster, 
-				selection.TargetUnit
+				selection.TargetUnit,
+				projectedMove
 			);
 		
 		}
@@ -50,7 +87,8 @@ public static class AbilityTargetValidator {
 			return IsGridCellValid(
 				definition, 
 				caster, 
-				selection.GridCell
+				selection.GridCell,
+				projectedMove
 			);
 
 		}
@@ -72,7 +110,7 @@ public static class AbilityTargetValidator {
 
 			foreach(WorldTarget target in selection.Targets) {
 
-				if (!IsCandidateValid(definition, caster, target))
+				if (!IsWorldTargetValid(definition, rules, caster, target, projectedMove))
 					return false;
 
 			}
@@ -84,10 +122,12 @@ public static class AbilityTargetValidator {
 			if (selection.Targets == null || selection.Targets.Count != 1)
 				return false;
 
-			return IsCandidateValid(
+			return IsWorldTargetValid(
 				definition, 
+				rules,
 				caster, 
-				selection.Targets[0]
+				selection.Targets[0],
+				projectedMove
 			);
 
 		} else {
@@ -106,13 +146,20 @@ public static class AbilityTargetValidator {
 		AbilityTargetRules rules = definition.TargetRules;
 		if (rules.Selection == AbilityTargetSelection.SingleWorldTarget || 
 			rules.Selection == AbilityTargetSelection.MultiWorldTarget )
-			return IsWorldTargetValid(definition, rules, caster, candidate);
+			return IsWorldTargetValid(definition, rules, caster, candidate, null);
 
 		return false;
 
 	}
 
-	public static bool IsUnitTargetValid(AbilityDefinition definition, Unit caster, Unit target) {
+	public static bool IsUnitTargetValid(AbilityDefinition definition, Unit caster, Unit target) =>
+		IsUnitTargetValid(definition, caster, target, null);
+
+	private static bool IsUnitTargetValid(
+		AbilityDefinition definition,
+		Unit caster,
+		Unit target,
+		MovementPlan projectedMove) {
 
 		if (definition == null)
 			return false;
@@ -142,20 +189,26 @@ public static class AbilityTargetValidator {
 			targetCell == null || !targetCell.ContainsUnit(target))
 			return false;
 
-		if (!IsInRange(definition, rules, caster, target))
+		if (!IsInRange(definition, rules, caster, target, projectedMove))
 			return false;
 
 		if (!rules.RequireLineOfSight)
 			return true;
 
-		return HasUnitLineOfSight(caster, target, rules.ObstacleLayers);
+		return HasUnitLineOfSight(caster, target, rules.ObstacleLayers, projectedMove);
 
 	}
 
 	public static bool IsGridCellValid(
 		AbilityDefinition definition,
 		Unit caster,
-		GridObject candidate) {
+		GridObject candidate) => IsGridCellValid(definition, caster, candidate, null);
+
+	private static bool IsGridCellValid(
+		AbilityDefinition definition,
+		Unit caster,
+		GridObject candidate,
+		MovementPlan projectedMove) {
 
 		if (definition == null || candidate == null)
 			return false;
@@ -178,11 +231,14 @@ public static class AbilityTargetValidator {
 			return false;
 
 		Vector3 center = grid.GridMap.GridToWorld(cell.x, cell.y);
-		if (!IsGridCellInRange(definition, rules, caster, cell, center))
+		if (!IsGridCellInRange(definition, rules, caster, cell, center, projectedMove))
 			return false;
 
 		if (rules.RequireEmptyCell) {
-			if (candidate.ContainsUnit(caster) || candidate.HasOtherUnit(caster))
+			bool containsCaster = projectedMove == null
+				? candidate.ContainsUnit(caster)
+				: cell == projectedMove.Destination;
+			if (containsCaster || candidate.HasOtherUnit(caster))
 				return false;
 		}
 
@@ -199,7 +255,7 @@ public static class AbilityTargetValidator {
 		int targetLayers = rules.TargetLayers.value;
 		obstacleLayers &= ~targetLayers;
 
-		return HasPointLineOfSight(caster, center, obstacleLayers);
+		return HasPointLineOfSight(caster, center, obstacleLayers, projectedMove);
 
 	}
 
@@ -208,10 +264,11 @@ public static class AbilityTargetValidator {
 		AbilityTargetRules rules,
 		Unit caster,
 		Vector2Int cell,
-		Vector3 center) {
+		Vector3 center,
+		MovementPlan projectedMove) {
 
 		if (rules.RangeMode == AbilityTargetRangeMode.Adjacent) {
-			Vector2Int offset = cell - caster.GridPosition;
+			Vector2Int offset = cell - (projectedMove?.Destination ?? caster.GridPosition);
 			if (offset == Vector2Int.zero)
 				return false;
 
@@ -221,20 +278,19 @@ public static class AbilityTargetValidator {
 		if (!IsFinite(definition.Range) || definition.Range < 0f)
 			return false;
 
-		return IsWorldTargetInRange(definition, rules, caster, cell, center);
+		return IsWorldTargetInRange(definition, rules, caster, cell, center, projectedMove);
 	}
 
 	private static bool HasPointLineOfSight(
 		Unit caster,
 		Vector3 point,
 		LayerMask obstacleLayers,
+		MovementPlan projectedMove,
 		float endpointTolerance = 0f) {
 
-		Transform origin = caster.ProjectileOrigin;
-		if (origin == null || !origin.gameObject.activeInHierarchy)
+		if (!TryGetProjectileOrigin(caster, projectedMove, out Vector3 start))
 			return false;
 
-		Vector3 start = origin.position;
 		Vector3 direction = point - start;
 		float distance = direction.magnitude;
 		if (!IsFinite(distance))
@@ -260,7 +316,8 @@ public static class AbilityTargetValidator {
 	private static bool IsGroundAreaSelectionValid(
 		AbilityDefinition definition,
 		Unit caster,
-		AbilityTarget selection) {
+		AbilityTarget selection,
+		MovementPlan projectedMove) {
 
 		if (!TryGetGroundAreaTargetCount(definition, out int count))
 			return false;
@@ -275,14 +332,15 @@ public static class AbilityTargetValidator {
 			return false;
 
 		foreach (Vector3 point in selection.GroundPoints) {
-			if (!IsGroundAreaTargetValid(definition, caster, point))
+			if (!IsGroundAreaTargetValid(definition, caster, point, projectedMove))
 				return false;
 		}
 
 		return true;
 	}
 
-	internal static bool TryGetGroundAreaTargetCount(AbilityDefinition definition, out int count) {
+	internal static bool TryGetGroundAreaTargetCount(
+		AbilityDefinition definition, out int count) {
 		
 		count = 0;
 		
@@ -313,12 +371,19 @@ public static class AbilityTargetValidator {
 
 		count = rules.TargetCount;
 		return true;
+
 	}
 
 	public static bool IsGroundAreaTargetValid(
 		AbilityDefinition definition,
 		Unit caster,
-		Vector3 point) {
+		Vector3 point) => IsGroundAreaTargetValid(definition, caster, point, null);
+
+	private static bool IsGroundAreaTargetValid(
+		AbilityDefinition definition,
+		Unit caster,
+		Vector3 point,
+		MovementPlan projectedMove) {
 
 		if (!TryGetGroundAreaTargetCount(definition, out _))
 			return false;
@@ -335,13 +400,13 @@ public static class AbilityTargetValidator {
 			return false;
 
 		AbilityTargetRules rules = definition.TargetRules;
-		if (!IsWorldTargetInRange(definition, rules, caster, cell, point))
+		if (!IsWorldTargetInRange(definition, rules, caster, cell, point, projectedMove))
 			return false;
 
 		if (!rules.RequireLineOfSight)
 			return true;
 
-		return HasPointLineOfSight(caster, point, rules.ObstacleLayers, GroundPointEndpointTolerance);
+		return HasPointLineOfSight(caster, point, rules.ObstacleLayers, projectedMove, GroundPointEndpointTolerance);
 	
 	}
 
@@ -362,13 +427,13 @@ public static class AbilityTargetValidator {
 		AbilityDefinition definition, 
 		AbilityTargetRules rules, 
 		Unit caster, 
-		WorldTarget candidate) {
+		WorldTarget candidate,
+		MovementPlan projectedMove) {
 
 		if (!IsUnitValid(caster))
 			return false;
 
-		Transform origin = caster.ProjectileOrigin;
-		if (origin == null || !origin.gameObject.activeInHierarchy)
+		if (!TryGetProjectileOrigin(caster, projectedMove, out Vector3 origin))
 			return false;
 
 		GridSystem grid = caster.GridSystem;
@@ -413,16 +478,16 @@ public static class AbilityTargetValidator {
 		if (!grid.IsValidGridPosition(targetPosition))
 			return false;
 
-		if (!IsWorldTargetInRange(definition, rules, caster, targetPosition, candidate.Position))
+		if (!IsWorldTargetInRange(definition, rules, caster, targetPosition, candidate.Position, projectedMove))
 			return false;
 
-		Vector3 direction = candidate.Position - origin.position;
+		Vector3 direction = candidate.Position - origin;
 		float distance = direction.magnitude;
 		if (!(distance > Mathf.Epsilon) || float.IsInfinity(distance))
 			return false;
 
 		if (rules.RequireLineOfSight &&
-			!HasWorldTargetLineOfSight(caster, collider, origin.position, direction, distance,
+			!HasWorldTargetLineOfSight(caster, collider, origin, direction, distance,
 				rules.TargetLayers.value | rules.ObstacleLayers.value))
 			return false;
 
@@ -435,15 +500,17 @@ public static class AbilityTargetValidator {
 		AbilityTargetRules rules,
 		Unit caster,
 		Vector2Int targetCell,
-		Vector3 targetPoint) {
+		Vector3 targetPoint,
+		MovementPlan projectedMove) {
 
 		switch (rules.RangeMode) {
 
 			case AbilityTargetRangeMode.GridDistance:
-				return Vector2Int.Distance(caster.GridPosition, targetCell) <= Mathf.Max(0f, definition.Range);
+				Vector2Int castCell = projectedMove?.Destination ?? caster.GridPosition;
+				return Vector2Int.Distance(castCell, targetCell) <= Mathf.Max(0f, definition.Range);
 
 			case AbilityTargetRangeMode.WorldDistance:
-				return IsWithinWorldRange(caster.transform.position, targetPoint, definition.Range);
+				return IsWithinWorldRange(GetCastPosition(caster, projectedMove), targetPoint, definition.Range);
 
 			default:
 				return false;
@@ -520,12 +587,17 @@ public static class AbilityTargetValidator {
 	}
 
 	private static bool IsInRange(
-		AbilityDefinition definition, AbilityTargetRules rules, Unit caster, Unit target) {
+		AbilityDefinition definition,
+		AbilityTargetRules rules,
+		Unit caster,
+		Unit target,
+		MovementPlan projectedMove) {
 
 		if (rules.RangeMode == AbilityTargetRangeMode.WorldDistance)
-			return IsWithinWorldRange(caster.transform.position, target.transform.position, definition.Range);
+			return IsWithinWorldRange(GetCastPosition(caster, projectedMove), target.transform.position, definition.Range);
 
-		Vector2Int offset = target.GridPosition - caster.GridPosition;
+		Vector2Int castCell = projectedMove?.Destination ?? caster.GridPosition;
+		Vector2Int offset = target.GridPosition - castCell;
 		if (offset == Vector2Int.zero)
 			return false;
 
@@ -535,12 +607,32 @@ public static class AbilityTargetValidator {
 				return Mathf.Abs(offset.x) <= 1 && Mathf.Abs(offset.y) <= 1;
 			
 			case AbilityTargetRangeMode.GridDistance:
-				return Vector2Int.Distance(caster.GridPosition, target.GridPosition) <= Mathf.Max(0f, definition.Range);
+				return Vector2Int.Distance(castCell, target.GridPosition) <= Mathf.Max(0f, definition.Range);
 
 			default:
 				return false;
 
 		}
+
+	}
+
+	private static Vector3 GetCastPosition(Unit caster, MovementPlan projectedMove) =>
+		projectedMove?.DestinationPosition ?? caster.transform.position;
+
+	private static bool TryGetProjectileOrigin(Unit caster, MovementPlan projectedMove, out Vector3 position) {
+
+		position = default;
+
+		Transform origin = caster.ProjectileOrigin;
+		if (origin == null || !origin.gameObject.activeInHierarchy)
+			return false;
+
+		position = origin.position;
+
+		if (projectedMove != null)
+			position += projectedMove.DestinationPosition - caster.transform.position;
+
+		return true;
 
 	}
 
@@ -550,7 +642,10 @@ public static class AbilityTargetValidator {
 	}
 
 	private static bool HasUnitLineOfSight(
-		Unit caster, Unit target, LayerMask obstacleLayers) {
+		Unit caster,
+		Unit target,
+		LayerMask obstacleLayers,
+		MovementPlan projectedMove) {
 
 		Transform targetPoint = target.TargetPoint;
 
@@ -558,7 +653,7 @@ public static class AbilityTargetValidator {
 			return false;
 
 		Vector3 destination = targetPoint.position;
-		Vector3 origin = caster.transform.position;
+		Vector3 origin = GetCastPosition(caster, projectedMove);
 		origin.y = destination.y;
 		Vector3 direction = destination - origin;
 		float distance = direction.magnitude;
