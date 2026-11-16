@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WetStatusEffect
   m_displayName: Wet
   m_descriptions: Removes Burning and grants immunity to it, but increases incoming Ice damage by 25%
-  m_durationTurns: 2
+  m_durationTurns: 3
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 1
   m_reapplyMode: 2

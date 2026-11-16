@@ -1,14 +1,14 @@
 using System.Collections;
-using UnityEngine;
+using System.Collections.Generic;
 
 public sealed class MeleeAction : IUnitAction {
 
 	private readonly Unit m_actor;
-	private readonly int m_apCost;
 	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_target;
 	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly int m_damage;
+	private readonly List<StatusEffectDefinition> m_statusEffects;
 
 	public Unit Actor => m_actor;
 	public int APCost => m_definition != null ? m_definition.APCost : 0;
@@ -18,6 +18,7 @@ public sealed class MeleeAction : IUnitAction {
 		AbilityDefinition definition, 
 		AbilityTarget target,
 		int damage,
+		List<StatusEffectDefinition> statusEffects,
 		AbilityVFXController abilityVFXController) {
 
 		m_actor = actor;
@@ -25,6 +26,9 @@ public sealed class MeleeAction : IUnitAction {
 		m_target = target;
 		m_damage = damage;
 		m_abilityVFXController = abilityVFXController;
+
+		m_statusEffects = new();
+		m_statusEffects.AddRange(statusEffects);
 
 	}
 
@@ -59,19 +63,39 @@ public sealed class MeleeAction : IUnitAction {
 		Unit target = m_target.TargetUnit;
 		target.UnitHealth.TakeDamage(m_damage);
 
-		if (m_abilityVFXController == null || target == null)
-			yield break;
-
-		UnitVFXAnchors targetAnchors = target.GetComponent<UnitVFXAnchors>();
-		if (targetAnchors == null)
-			yield break;
-
-		m_abilityVFXController.PlayImpact(
-			m_definition.VFXProfile,
-			targetAnchors.CreateContext()
+		bool isTargetValid = (
+			target.isActiveAndEnabled &
+			target.IsAlive &&
+			!target.IsKnockdown
 		);
 
-		yield break;
+		if (isTargetValid) {
+
+			if (m_statusEffects != null) {
+
+				foreach (StatusEffectDefinition effect in m_statusEffects) {
+
+					if (effect == null)
+						continue;
+
+					target.UnitStatusEffects.TryApply(effect);
+
+				}
+
+			}
+
+		}
+
+		UnitVFXAnchors targetAnchors = target.GetComponent<UnitVFXAnchors>();
+		
+		if (target != null && targetAnchors != null && m_abilityVFXController != null) {
+
+			m_abilityVFXController.PlayImpact(
+				m_definition.VFXProfile,
+				targetAnchors.CreateContext()
+			);
+
+		}
 
 	}
 

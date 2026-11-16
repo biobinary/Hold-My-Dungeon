@@ -42,7 +42,30 @@ public class Unit : MonoBehaviour<GridSystem> {
 	public UnitFaction UnitFaction => m_unitFaction;
 	public Transform ProjectileOrigin => m_projectileOrigin;
 	public Transform TargetPoint => m_targetPoint;
-	public float MovementDistancePerAP => Mathf.Max(0.01f, m_movementDistancePerAP);
+
+	public float MovementDistancePerAP {
+		
+		get {
+
+			float result = Mathf.Max(0.01f, m_movementDistancePerAP);
+
+			if (m_unitStatusEffects == null)
+				return result;
+
+			foreach (StatusEffectInstance effect in m_unitStatusEffects.ActiveEffects) {
+
+				result = effect.Definition.ModifyDistancePerAP(
+					effect, result
+				);
+
+			}
+
+			return Mathf.Max(0.01f, result);
+
+		}
+
+	}
+
 	public GridSystem GridSystem => m_gridSystem;
 	public Vector2Int GridPosition => m_gridPosition;
 	public bool IsOnGrid => m_isRegistered && m_gridSystem != null &&

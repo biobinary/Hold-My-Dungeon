@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea456e7d0568a3b4fbe3397540e14352, type: 3}
+  m_Name: Chilled
+  m_EditorClassIdentifier: Assembly-CSharp::ChilledStatusEffect
+  m_displayName: Chilled
+  m_descriptions: Increases movement AP cost per unit of distance by 5% per stack
+  m_durationTurns: 2
+  m_explorationTickIntervalSeconds: 5
+  m_maxStacks: 3
+  m_reapplyMode: 1
+  m_reductionPerStack: 0.05

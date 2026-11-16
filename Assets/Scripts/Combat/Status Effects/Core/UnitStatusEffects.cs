@@ -356,20 +356,4 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 	}
 
-	public float GetDistancePerAP(float baseDistancePerAP) {
-
-		float result = baseDistancePerAP;
-
-		foreach(StatusEffectInstance effect in m_activeEffects) {
-
-			result = effect.Definition.ModifyDistancePerAP(
-				effect, result
-			);
-
-		}
-
-		return result;
-
-	}
-
 }

@@ -5,6 +5,7 @@ using UnityEngine;
     menuName = "Combat/Status Effects/Burning")]
 public class BurningStatusEffect : StatusEffectDefinition {
 
+	[Header("Burning Settings")]
     [SerializeField] private int m_damagePerTurn = 2;
 
 	public override void OnTurnStart(StatusEffectInstance effect) {

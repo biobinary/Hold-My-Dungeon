@@ -38,7 +38,9 @@ MonoBehaviour:
     castState: Magic_Attack_03
   m_vfxProfile: {fileID: 11400000, guid: 3be6388436f03cc4b95f2bc6c84a8a16, type: 2}
   m_impactDelay: 1.25
+  m_persistentAreaPrefab: {fileID: 0}
   m_baseDamage: 7
   m_damageType: 3
   m_healAmount: 0
-  m_statusEffects: []
+  m_statusEffects:
+  - {fileID: 11400000, guid: 784bab5b118b37545bbe39da8cbee410, type: 2}
