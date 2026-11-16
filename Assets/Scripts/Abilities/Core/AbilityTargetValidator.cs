@@ -16,12 +16,31 @@ public static class AbilityTargetValidator {
 		if (rules == null)
 			return false;
 
+		if (rules.Selection != AbilityTargetSelection.SingleUnit && selection.TargetUnit != null)
+			return false;
+
 		if (rules.Selection == AbilityTargetSelection.SingleGroundArea ||
 			rules.Selection == AbilityTargetSelection.MultiGroundArea)
 			return IsGroundAreaSelectionValid(definition, caster, selection);
 
 		if (selection.GroundPoints != null && selection.GroundPoints.Count != 0)
 			return false;
+
+		if (rules.Selection == AbilityTargetSelection.SingleUnit) {
+			
+			if (selection.Targets != null && selection.Targets.Count != 0)
+				return false;
+
+			if (selection.GridCell != null)
+				return false;
+
+			return IsUnitTargetValid(
+				definition, 
+				caster, 
+				selection.TargetUnit
+			);
+		
+		}
 
 		if (rules.Selection == AbilityTargetSelection.SingleGridCell) {
 			
@@ -60,9 +79,7 @@ public static class AbilityTargetValidator {
 
 			return true;
 
-		} else if (
-			rules.Selection == AbilityTargetSelection.SingleUnit || 
-			rules.Selection == AbilityTargetSelection.SingleWorldTarget) {
+		} else if (rules.Selection == AbilityTargetSelection.SingleWorldTarget) {
 
 			if (selection.Targets == null || selection.Targets.Count != 1)
 				return false;
@@ -91,18 +108,22 @@ public static class AbilityTargetValidator {
 			rules.Selection == AbilityTargetSelection.MultiWorldTarget )
 			return IsWorldTargetValid(definition, rules, caster, candidate);
 
-		if (rules.Selection != AbilityTargetSelection.SingleUnit)
+		return false;
+
+	}
+
+	public static bool IsUnitTargetValid(AbilityDefinition definition, Unit caster, Unit target) {
+
+		if (definition == null)
+			return false;
+
+		AbilityTargetRules rules = definition.TargetRules;
+		if (rules == null || rules.Selection != AbilityTargetSelection.SingleUnit)
 			return false;
 
 		if (!IsUnitValid(caster) || caster.UnitFaction == UnitFaction.None)
 			return false;
 
-		Collider collider = candidate.Collider;
-		if (!candidate.HasHit || collider == null || !collider.enabled ||
-			!collider.gameObject.activeInHierarchy)
-			return false;
-
-		Unit target = collider.GetComponentInParent<Unit>();
 		if (!IsUnitValid(target) || target == caster)
 			return false;
 
@@ -124,10 +145,10 @@ public static class AbilityTargetValidator {
 		if (!IsInRange(definition, rules, caster, target))
 			return false;
 
-		if (rules.RequireLineOfSight && !HasLineOfSight(caster, target, collider, rules.ObstacleLayers))
-			return false;
+		if (!rules.RequireLineOfSight)
+			return true;
 
-		return true;
+		return HasUnitLineOfSight(caster, target, rules.ObstacleLayers);
 
 	}
 
@@ -441,7 +462,8 @@ public static class AbilityTargetValidator {
 		Vector3 origin, 
 		Vector3 direction, 
 		float distance, 
-		LayerMask layers) {
+		LayerMask layers
+		) {
 
 		const float endpointTolerance = 0.01f;
 		RaycastHit[] hits = Physics.RaycastAll(
@@ -527,15 +549,21 @@ public static class AbilityTargetValidator {
 		return offset.magnitude <= Mathf.Max(0f, range);
 	}
 
-	private static bool HasLineOfSight(Unit caster, Unit target, Collider collider, LayerMask obstacleLayers) {
+	private static bool HasUnitLineOfSight(
+		Unit caster, Unit target, LayerMask obstacleLayers) {
 
-		Vector3 destination = collider.bounds.center;
+		Transform targetPoint = target.TargetPoint;
+
+		if (targetPoint == null || !targetPoint.gameObject.activeInHierarchy)
+			return false;
+
+		Vector3 destination = targetPoint.position;
 		Vector3 origin = caster.transform.position;
 		origin.y = destination.y;
 		Vector3 direction = destination - origin;
 		float distance = direction.magnitude;
 
-		if (distance <= Mathf.Epsilon)
+		if (!IsFinite(distance) || distance <= Mathf.Epsilon)
 			return false;
 
 		RaycastHit[] hits = Physics.RaycastAll(

@@ -778,6 +778,7 @@ MonoBehaviour:
   m_unitStatusEffects: {fileID: 7241458209142804836}
   m_unitFaction: 0
   m_projectileOrigin: {fileID: 239342451156433751}
+  m_targetPoint: {fileID: 4868826490223366697}
   m_movementDistancePerAP: 1
 --- !u!114 &7725866355294041608
 MonoBehaviour:

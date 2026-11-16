@@ -33,6 +33,9 @@ public sealed class MeleeAction : IUnitAction {
 		if (m_definition == null || m_damage <= 0)
 			return false;
 
+		if (m_definition.TargetRules?.Selection != AbilityTargetSelection.SingleUnit)
+			return false;
+
 		return AbilityTargetValidator.IsSelectionValid(m_definition, m_actor, m_target);
 
 	}
@@ -53,19 +56,20 @@ public sealed class MeleeAction : IUnitAction {
 
 		}
 
-		Unit target = m_target.Targets[0].Collider.GetComponentInParent<Unit>();
+		Unit target = m_target.TargetUnit;
 		target.UnitHealth.TakeDamage(m_damage);
 
+		if (m_abilityVFXController == null || target == null)
+			yield break;
+
 		UnitVFXAnchors targetAnchors = target.GetComponent<UnitVFXAnchors>();
+		if (targetAnchors == null)
+			yield break;
 
-		if (m_abilityVFXController != null || targetAnchors != null) {
-
-			m_abilityVFXController.PlayImpact(
-				m_definition.VFXProfile,
-				targetAnchors.CreateContext()
-			);
-
-		}
+		m_abilityVFXController.PlayImpact(
+			m_definition.VFXProfile,
+			targetAnchors.CreateContext()
+		);
 
 		yield break;
 

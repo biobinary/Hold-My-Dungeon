@@ -101,7 +101,7 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 				return;
 			}
 
-			if (!IsTargetValid(target)) {
+			if (!TryGetValidTargetUnit(target, out Unit targetUnit)) {
 				ClearGridPreview();
 				return;
 			}
@@ -110,7 +110,7 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 
 			OnComplete?.Invoke(new AbilityTarget {
 				Caster = m_caster,
-				Targets = new[] { target }
+				TargetUnit = targetUnit
 			});
 
 		}
@@ -158,13 +158,22 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 			return m_combatManager.CanAct(m_caster);
 		}
 
-		private bool IsTargetValid(WorldTarget target) {
-			
-			return AbilityTargetValidator.IsCandidateValid(
-				m_abilityDefinition,
-				m_caster,
-				target
-			);
+		private bool TryGetValidTargetUnit(WorldTarget target, out Unit targetUnit) {
+
+			targetUnit = null;
+			Collider collider = target.Collider;
+			if (!target.HasHit || collider == null)
+				return false;
+
+			if (!collider.enabled || !collider.gameObject.activeInHierarchy)
+				return false;
+
+			Unit unit = collider.GetComponentInParent<Unit>();
+			if (!AbilityTargetValidator.IsUnitTargetValid(m_abilityDefinition, m_caster, unit))
+				return false;
+
+			targetUnit = unit;
+			return true;
 
 		}
 
@@ -203,13 +212,7 @@ public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
 
 		private void UpdateGridPreview(WorldTarget target) {
 
-			if (!IsTargetValid(target)) {
-				ClearGridPreview();
-				return;
-			}
-
-			Unit targetUnit = target.Collider.GetComponentInParent<Unit>();
-			if (targetUnit == null) {
+			if (!TryGetValidTargetUnit(target, out Unit targetUnit)) {
 				ClearGridPreview();
 				return;
 			}
