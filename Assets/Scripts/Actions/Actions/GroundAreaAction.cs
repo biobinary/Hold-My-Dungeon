@@ -15,8 +15,6 @@ public sealed class GroundAreaAction : IUnitAction {
 	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly PersistentArea m_persistentAreaPrefab;
 
-	private readonly List<Unit> m_resolvedUnit = new();
-
 	public Unit Actor => m_actor;
 	public int APCost => m_definition != null ? m_definition.APCost : 0;
 
@@ -118,7 +116,6 @@ public sealed class GroundAreaAction : IUnitAction {
 			yield return new WaitForSeconds(m_impactDelay);
 
 		ResolveDamageAndStatus();
-		PreviewImpactVFX();
 
 		if (areaCenters != null)
 			SpawnPersistentAreas(areaCenters, castMap, radiusWorld);
@@ -157,86 +154,61 @@ public sealed class GroundAreaAction : IUnitAction {
 
 	private void ResolveDamageAndStatus() {
 
-		m_resolvedUnit.Clear();
-
 		List<Unit> affectedUnits = new List<Unit>();
 		AreaUnitQuery query = new AreaUnitQuery();
 		query.CollectAffectedUnits(m_definition, m_actor, m_target.GroundPoints, affectedUnits);
 
 		foreach (Unit target in affectedUnits) {
-
-			if(m_baseDamage > 0.0f) {
-
+			
+			if (m_baseDamage > 0) {
+				
 				DamageContext context = new(
-					m_actor,
-					target,
-					m_damageType,
-					m_baseDamage,
+					m_actor, 
+					target, 
+					m_damageType, 
+					m_baseDamage, 
 					isProjectile: false
 				);
-
+				
 				DamageResolver.Resolve(context);
 
 			}
 
-			bool isTargetValid = (
-				target.isActiveAndEnabled &
-				target.IsAlive &&
-				!target.IsKnockdown
-			);
+			if (!target.isActiveAndEnabled || !target.IsAlive || target.IsKnockdown)
+				continue;
 
-			if (isTargetValid) {
+			if (m_healAmount > 0 && target.UnitHealth != null)
+				target.UnitHealth.Heal(m_healAmount);
 
-				if (m_healAmount > 0.0f) {
-
-					UnitHealth unitHealth = target.UnitHealth;
-
-					if (unitHealth != null)
-						unitHealth.Heal(m_healAmount);
-
-				}
-
-				if (m_statusEffects != null) {
+			if (m_statusEffects != null) {
+			
+				foreach (StatusEffectDefinition effect in m_statusEffects) {
 				
-					foreach (StatusEffectDefinition effect in m_statusEffects) {
-
-						if (effect == null)
-							continue;
-
+					if (effect != null)
 						target.UnitStatusEffects.TryApply(effect);
-
-					}
-
+				
 				}
-
-				m_resolvedUnit.Add(target);
 
 			}
+
+			PlayImpactVFX(target);
 
 		}
 
 	}
 
-	private void PreviewImpactVFX() {
+	private void PlayImpactVFX(Unit target) {
 
 		if (m_abilityVFXController == null)
 			return;
 
-		foreach (Unit unit in m_resolvedUnit) {
+		UnitVFXAnchors anchors = target.GetComponent<UnitVFXAnchors>();
 
-			UnitVFXAnchors anchors = unit.GetComponent<UnitVFXAnchors>();
-
-			if(anchors == null)
-				continue;
-
-			AbilityVFXContext resolvedUnitContext = anchors.CreateContext();
-
+		if (anchors != null)
 			m_abilityVFXController.PlayImpact(
 				m_definition.VFXProfile,
-				resolvedUnitContext
-			);	
-
-		}
+				anchors.CreateContext()
+			);
 
 	}
 

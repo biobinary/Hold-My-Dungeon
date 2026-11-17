@@ -48,11 +48,13 @@ public sealed class SelfAreaStrategy : AbilityTargetingStrategy {
 				Caster = caster,
 				Targets = Array.Empty<WorldTarget>()
 			};
+
 			m_actionExecutor = actionExecutor;
 			m_combatManager = combatManager;
 			m_previewPresenter = previewPresenter;
 			m_abilityDefinition = abilityDefinition;
 			m_areaUnitPreview = new AreaUnitPreview(previewPresenter);
+
 		}
 
 		public void OnEnter() {
@@ -104,7 +106,7 @@ public sealed class SelfAreaStrategy : AbilityTargetingStrategy {
 			if (m_isFinished || m_abilityDefinition == null)
 				return false;
 			
-			if (m_abilityDefinition.TargetRules?.Selection != AbilityTargetSelection.Self)
+			if (m_abilityDefinition.TargetRules?.Selection != AbilityTargetSelection.SelfArea)
 				return false;
 
 			float radius = m_abilityDefinition.ImpactRadius;

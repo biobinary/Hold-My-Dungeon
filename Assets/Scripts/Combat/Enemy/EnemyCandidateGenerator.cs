@@ -286,6 +286,7 @@ internal sealed class EnemyCandidateGenerator {
 				break;
 
 			case AbilityTargetSelection.Self:
+			case AbilityTargetSelection.SelfArea:
 				
 				AbilityTarget self = new AbilityTarget { 
 					Caster = actor 

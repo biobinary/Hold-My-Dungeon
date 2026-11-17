@@ -102,6 +102,18 @@ public static class AbilityTargetValidator {
 
 		}
 
+		if (rules.Selection == AbilityTargetSelection.SelfArea) {
+			
+			if (selection.Targets != null && selection.Targets.Count != 0)
+				return false;
+
+			if (selection.GridCell != null)
+				return false;
+
+			return IsUnitValid(caster);
+
+		}
+
 		if (rules.Selection == AbilityTargetSelection.Self) {
 			
 			if (selection.Targets != null && selection.Targets.Count != 0)

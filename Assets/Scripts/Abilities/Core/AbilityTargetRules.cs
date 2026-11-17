@@ -9,7 +9,8 @@ public enum AbilityTargetSelection {
 	MultiWorldTarget,
 	SingleGroundArea,
 	MultiGroundArea,
-	SingleGridCell
+	SingleGridCell,
+	SelfArea
 }
 
 public enum AbilityTargetRelation {

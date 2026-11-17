@@ -66,23 +66,23 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 			return;
 
 		m_turnRoutine = StartCoroutine(
-			RunEnemyPhase(m_combatManager.Round)
+			RunEnemyPhase(m_combatManager.Phase)
 		);
 
 	}
 
-	private IEnumerator RunEnemyPhase(int round) {
+	private IEnumerator RunEnemyPhase(int phase) {
 
 		yield return null;
 
-		while (IsEnemyPhase(round)) {
+		while (IsEnemyPhase(phase)) {
 
 			if (!CanRunAI())
 				break;
 
-			yield return WaitForAction(round);
+			yield return WaitForAction(phase);
 
-			if (!IsEnemyPhase(round))
+			if (!IsEnemyPhase(phase))
 				break;
 
 			Unit unit = FindNextEnemy();
@@ -90,19 +90,22 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 			if (unit == null)
 				break;
 
-			yield return RunUnitTurn(unit, round);
+			yield return RunUnitTurn(unit, phase);
 
 		}
 
 		m_turnRoutine = null;
 	}
 
-	private IEnumerator RunUnitTurn(Unit unit, int round) {
+	private IEnumerator RunUnitTurn(Unit unit, int phase) {
 
-		while (IsEnemyPhase(round) && m_combatManager.CanAct(unit)) {
+		while (IsEnemyPhase(phase) && m_combatManager.CanAct(unit)) {
 
 			if (!CanRunAI())
 				yield break;
+
+			// TODO
+			// --------------------------------------------------------
 
 			m_candidatePos.Clear();
 			m_candidatePos.AddRange(m_temporaryRandPos);
@@ -133,28 +136,30 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 				randPos
 			);
 
+			// --------------------------------------------------------
+
 			if (!IsValidAction(unit, action)) {
-				EndUnitTurn(unit, round);
+				EndUnitTurn(unit, phase);
 				yield break;
 			}
 
 			if (!m_actionExecutor.TryExecute(action)) {
-				EndUnitTurn(unit, round);
+				EndUnitTurn(unit, phase);
 				yield break;
 			}
 
 			m_cameraFocusController.SetFollowTarget(unit.transform);
 
 			yield return null;
-			yield return WaitForAction(round);
+			yield return WaitForAction(phase);
 
 		}
 
 	}
 
-	private IEnumerator WaitForAction(int round) {
+	private IEnumerator WaitForAction(int phase) {
 
-		while (IsEnemyPhase(round) &&
+		while (IsEnemyPhase(phase) &&
 			   m_actionExecutor != null &&
 			   m_actionExecutor.IsExecuting) {
 
@@ -176,7 +181,7 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 
 	}
 
-	private bool IsEnemyPhase(int round) {
+	private bool IsEnemyPhase(int phase) {
 
 		if (!isActiveAndEnabled)
 			return false;
@@ -184,7 +189,7 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 		return m_combatManager != null &&
 			   m_combatManager.IsInCombat &&
 			   m_combatManager.ActiveFaction == UnitFaction.Enemy &&
-			   m_combatManager.Round == round;
+			   m_combatManager.Phase == phase;
 
 	}
 
@@ -221,9 +226,9 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 
 	}
 
-	private void EndUnitTurn(Unit unit, int round) {
+	private void EndUnitTurn(Unit unit, int phase) {
 
-		if (!IsEnemyPhase(round) || unit == null)
+		if (!IsEnemyPhase(phase) || unit == null)
 			return;
 
 		if (m_combatManager.CanAct(unit))
