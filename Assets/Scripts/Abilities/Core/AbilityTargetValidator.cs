@@ -10,10 +10,19 @@ public static class AbilityTargetValidator {
 		AbilityTarget selection) => IsSelectionValid(definition, caster, selection, null);
 
 	internal static bool IsSelectionValidAfterMove(
-		AbilityDefinition definition,
-		Unit caster,
-		AbilityTarget selection,
+		AbilityDefinition definition, 
+		Unit caster, 
+		AbilityTarget selection, 
 		MovementPlan move) {
+
+		return (
+			IsMovementProjectionValid(caster, move) && 
+			IsSelectionValid(definition, caster, selection, move)
+		);
+
+	}
+
+	internal static bool IsMovementProjectionValid(Unit caster, MovementPlan move) {
 
 		if (move == null || !IsUnitValid(caster) || move.Actor != caster)
 			return false;
@@ -35,7 +44,7 @@ public static class AbilityTargetValidator {
 		if (!grid.TryGetGridObject(destinationCell, out GridObject destination) || destination.HasOtherUnit(caster))
 			return false;
 
-		return IsSelectionValid(definition, caster, selection, move);
+		return true;
 
 	}
 
@@ -138,7 +147,28 @@ public static class AbilityTargetValidator {
 	}
 
 	public static bool IsCandidateValid(
-		AbilityDefinition definition, Unit caster, WorldTarget candidate) {
+		AbilityDefinition definition, 
+		Unit caster, 
+		WorldTarget candidate) => IsCandidateValid(definition, caster, candidate, null);
+
+	internal static bool IsCandidateValidAfterMove(
+		AbilityDefinition definition, 
+		Unit caster, 
+		WorldTarget candidate, 
+		MovementPlan move) {
+
+		return (
+			IsMovementProjectionValid(caster, move) && 
+			IsCandidateValid(definition, caster, candidate, move)
+		);
+
+	}
+
+	private static bool IsCandidateValid(
+		AbilityDefinition definition, 
+		Unit caster, 
+		WorldTarget candidate, 
+		MovementPlan projectedMove) {
 
 		if (definition == null || definition.TargetRules == null)
 			return false;
@@ -146,7 +176,7 @@ public static class AbilityTargetValidator {
 		AbilityTargetRules rules = definition.TargetRules;
 		if (rules.Selection == AbilityTargetSelection.SingleWorldTarget || 
 			rules.Selection == AbilityTargetSelection.MultiWorldTarget )
-			return IsWorldTargetValid(definition, rules, caster, candidate, null);
+			return IsWorldTargetValid(definition, rules, caster, candidate, projectedMove);
 
 		return false;
 
@@ -378,6 +408,16 @@ public static class AbilityTargetValidator {
 		AbilityDefinition definition,
 		Unit caster,
 		Vector3 point) => IsGroundAreaTargetValid(definition, caster, point, null);
+
+	internal static bool IsGroundAreaTargetValidAfterMove(
+		AbilityDefinition definition, Unit caster, Vector3 point, MovementPlan move) {
+
+		return (
+			IsMovementProjectionValid(caster, move) && 
+			IsGroundAreaTargetValid(definition, caster, point, move)
+		);
+
+	}
 
 	private static bool IsGroundAreaTargetValid(
 		AbilityDefinition definition,

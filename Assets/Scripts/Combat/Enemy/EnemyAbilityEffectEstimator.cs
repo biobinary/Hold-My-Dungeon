@@ -80,7 +80,8 @@ internal sealed class EnemyAbilityEffectEstimator {
 		AbilityDefinition definition, 
 		AbilityTarget selection, 
 		AbilityEffects effects, 
-		List<Unit> participants) {
+		List<Unit> participants,
+		MovementPlan projectedMove) {
 
 		if (effects.MovesCaster) {
 			return new EnemyAbilityEstimate(
@@ -90,7 +91,7 @@ internal sealed class EnemyAbilityEffectEstimator {
 			);
 		}
 
-		CollectHits(definition, selection);
+		CollectHits(definition, selection, projectedMove);
 		CountConfiguredStatuses(effects.StatusEffects);
 
 		List<EnemyUnitEffectEstimate> estimates = new(m_hitCounts.Count);
@@ -117,7 +118,8 @@ internal sealed class EnemyAbilityEffectEstimator {
 
 	}
 
-	private void CollectHits(AbilityDefinition definition, AbilityTarget selection) {
+	private void CollectHits(
+		AbilityDefinition definition, AbilityTarget selection, MovementPlan projectedMove) {
 		
 		m_hitCounts.Clear();
 		
@@ -141,12 +143,26 @@ internal sealed class EnemyAbilityEffectEstimator {
 
 		if (selection.GroundPoints != null) {
 			
-			m_areaQuery.CollectAffectedUnits(
-				definition, 
-				selection.Caster, 
-				selection.GroundPoints, 
-				m_areaHits
-			);
+			if (projectedMove == null) {
+				
+				m_areaQuery.CollectAffectedUnits(
+					definition, 
+					selection.Caster, 
+					selection.GroundPoints, 
+					m_areaHits
+				);
+			
+			} else {
+				
+				m_areaQuery.CollectAffectedUnitsAfterMove(
+					definition, 
+					selection.Caster, 
+					selection.GroundPoints, 
+					projectedMove,
+					m_areaHits
+				);
+			
+			}
 			
 			foreach (Unit target in m_areaHits)
 				CountHit(target);

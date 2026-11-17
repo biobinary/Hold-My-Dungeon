@@ -3,6 +3,36 @@ using UnityEngine;
 
 public sealed class AreaUnitQuery {
 
+	internal readonly struct AffectedUnitQuery {
+
+		public AbilityDefinition Definition { get; }
+		public GridSystem Grid { get; }
+		public UnitFaction CasterFaction { get; }
+		public IReadOnlyList<Vector3> ImpactCenters { get; }
+
+		public bool UseLiveGridPosition { get; }
+		public MovementPlan ProjectedMove { get; }
+
+		public AffectedUnitQuery(
+			AbilityDefinition definition,
+			GridSystem grid,
+			UnitFaction casterFaction,
+			IReadOnlyList<Vector3> impactCenters,
+			bool useLiveGridPosition,
+			MovementPlan projectedMove = null) {
+
+			Definition = definition;
+			Grid = grid;
+			CasterFaction = casterFaction;
+			ImpactCenters = impactCenters;
+
+			UseLiveGridPosition = useLiveGridPosition;
+			ProjectedMove = projectedMove;
+		
+		}
+
+	}
+
 	private readonly List<Unit> m_gridUnits = new();
 	private readonly HashSet<Unit> m_processedUnits = new();
 	private readonly List<Vector2Int> m_gridImpactCenters = new();
@@ -18,8 +48,47 @@ public sealed class AreaUnitQuery {
 			return;
 		}
 
-		CollectAffectedUnits(definition, caster.GridSystem, caster.UnitFaction,
-			impactCenters, results, useLiveGridPosition: false);
+		AffectedUnitQuery affectedUnitQuery = new(
+			definition,
+			caster.GridSystem,
+			caster.UnitFaction,
+			impactCenters,
+			useLiveGridPosition: false
+		);
+
+		CollectAffectedUnits(
+			in affectedUnitQuery, 
+			results
+		);
+
+	}
+
+	internal void CollectAffectedUnitsAfterMove(
+		AbilityDefinition definition,
+		Unit caster,
+		IReadOnlyList<Vector3> impactCenters,
+		MovementPlan move,
+		List<Unit> results) {
+
+		if (!AbilityTargetValidator.IsMovementProjectionValid(caster, move)) {
+			results.Clear();
+			return;
+		}
+
+		AffectedUnitQuery affectedUnitQuery = new(
+			definition,
+			caster.GridSystem,
+			caster.UnitFaction,
+			impactCenters,
+			useLiveGridPosition: false,
+			projectedMove: move
+		);	
+
+		CollectAffectedUnits(
+			in affectedUnitQuery,
+			results
+		);
+
 	}
 
 	internal void CollectAffectedUnits(
@@ -29,43 +98,52 @@ public sealed class AreaUnitQuery {
 		IReadOnlyList<Vector3> impactCenters,
 		List<Unit> results) {
 
-		CollectAffectedUnits(definition, grid, casterFaction,
-			impactCenters, results, useLiveGridPosition: true);
+		AffectedUnitQuery affectedUnitQuery = new(
+			definition,
+			grid,
+			casterFaction,
+			impactCenters,
+			useLiveGridPosition: true
+		);
+
+		CollectAffectedUnits(
+			in affectedUnitQuery,
+			results
+		);
+
 	}
 
-	private void CollectAffectedUnits(
-		AbilityDefinition definition,
-		GridSystem grid,
-		UnitFaction casterFaction,
-		IReadOnlyList<Vector3> impactCenters,
-		List<Unit> results,
-		bool useLiveGridPosition) {
+	private void CollectAffectedUnits(in AffectedUnitQuery query, List<Unit> results) {
 
 		results.Clear();
 
-		if (definition == null || grid == null || !grid.HasActiveGrid)
+		if (query.Definition == null)
 			return;
 
-		if (impactCenters == null || impactCenters.Count == 0)
+		if (query.Grid == null || !query.Grid.HasActiveGrid)
 			return;
 
-		AbilityTargetRules rules = definition.TargetRules;
+		if (query.ImpactCenters == null || query.ImpactCenters.Count == 0)
+			return;
+
+		AbilityTargetRules rules = query.Definition.TargetRules;
 		if (rules == null)
 			return;
 
-		float radius = definition.ImpactRadius;
+		float radius = query.Definition.ImpactRadius;
 		if (!(radius > 0f) || float.IsInfinity(radius))
 			return;
 
 		bool useGridDistance = rules.RangeMode == AbilityTargetRangeMode.GridDistance;
 		if (useGridDistance) {
-			CollectGridImpactCenters(grid, impactCenters);
+			CollectGridImpactCenters(query.Grid, query.ImpactCenters);
 			if (m_gridImpactCenters.Count == 0)
 				return;
 		}
 
 		float radiusSquared = radius * radius;
-		grid.GridMap.CopyUnits(m_gridUnits);
+		GridMap gridMap = query.Grid.GridMap;
+		gridMap.CopyUnits(m_gridUnits);
 
 		foreach (Unit unit in m_gridUnits) {
 			
@@ -75,24 +153,42 @@ public sealed class AreaUnitQuery {
 			if (!unit.IsAlive || !unit.IsOnGrid)
 				continue;
 
-			if (!AbilityTargetValidator.IsRelationValid(rules.Relation, casterFaction, unit))
+			if (!AbilityTargetValidator.IsRelationValid(rules.Relation, query.CasterFaction, unit))
 				continue;
 
 			if (!m_processedUnits.Add(unit))
 				continue;
 
+			bool isProjectedCaster = (
+				query.ProjectedMove != null && 
+				unit == query.ProjectedMove.Actor
+			);
+
 			if (useGridDistance) {
 
 				Vector2Int position = unit.GridPosition;
 
-				if (useLiveGridPosition &&
-					!AbilityTargetValidator.TryGetGroundCell(grid, unit.transform.position, out position))
+				if (isProjectedCaster)
+					position = query.ProjectedMove.Destination;
+
+				else if (query.UseLiveGridPosition &&
+					!AbilityTargetValidator.TryGetGroundCell(query.Grid, unit.transform.position, out position))
 					continue;
 
 				AddGridImpactHits(unit, position, radiusSquared, results);
 
 			} else {
-				AddWorldImpactHits(unit, impactCenters, radiusSquared, results);
+				
+				Vector3 position = isProjectedCaster ? 
+					query.ProjectedMove.DestinationPosition : unit.transform.position;
+				
+				AddWorldImpactHits(
+					unit, 
+					position, 
+					query.ImpactCenters, 
+					radiusSquared, 
+					results
+				);
 
 			}
 		
@@ -128,9 +224,12 @@ public sealed class AreaUnitQuery {
 	}
 
 	private static void AddWorldImpactHits(
-		Unit unit, IReadOnlyList<Vector3> impactCenters, float radiusSquared, List<Unit> results) {
+		Unit unit, 
+		Vector3 position, 
+		IReadOnlyList<Vector3> impactCenters, 
+		float radiusSquared, 
+		List<Unit> results) {
 
-		Vector3 position = unit.transform.position;
 		for (int i = 0; i < impactCenters.Count; i++) {
 			Vector3 center = impactCenters[i];
 			float x = position.x - center.x;
