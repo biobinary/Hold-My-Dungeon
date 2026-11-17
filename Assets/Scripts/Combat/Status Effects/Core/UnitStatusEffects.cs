@@ -65,7 +65,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		if(!CanApply(definition)) 
 			return false;
 
-		int phase = m_combatManager.Round;
+		int phase = m_combatManager.Phase;
 		int index = FindEffectIndex(definition);
 
 		if (index >= 0) {
@@ -148,7 +148,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		if (GetEligibleHealth() == null || !m_combatManager.IsInCombat)
 			return;
 
-		if (phase != m_combatManager.Round || m_unit.UnitFaction != m_combatManager.ActiveFaction)
+		if (phase != m_combatManager.Phase || m_unit.UnitFaction != m_combatManager.ActiveFaction)
 			return;
 
 		m_lastProcessedPhase = phase;
@@ -159,7 +159,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 	private void ProcessTicks() {
 		
 		bool isInCombat = m_combatManager.IsInCombat;
-		int phase = m_combatManager.Round;
+		int phase = m_combatManager.Phase;
 		double currentTime = Time.timeAsDouble;
 
 		foreach (StatusEffectInstance effect in m_activeEffects) {
@@ -177,7 +177,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 			
 			foreach (StatusEffectInstance effect in m_dueEffects) {
 			
-				if (m_combatManager.IsInCombat != isInCombat || m_combatManager.Round != phase)
+				if (m_combatManager.IsInCombat != isInCombat || m_combatManager.Phase != phase)
 					break;
 
 				if (!m_activeEffects.Contains(effect))

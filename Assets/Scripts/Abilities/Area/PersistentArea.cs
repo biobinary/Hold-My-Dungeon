@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Sisus.Init;
 using DG.Tweening;
 
 public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> {
 
 	[Header("Persistent Area Settings")]
-	[SerializeField, Min(1)] private int m_combatPhases = 2;
+	[FormerlySerializedAs("m_combatPhases")]
+	[SerializeField, Min(1)] private int m_combatRounds = 2;
 	[SerializeField, Min(0.01f)] private float m_explorationSeconds = 5f;
 	[SerializeField, Min(0.01f)] private float m_stayInterval = 1f;
 
@@ -40,7 +42,8 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 	private Tween m_expireTween;
 	private bool m_spawnedInCombat;
 	private int m_lastPhase;
-	private int m_phasesLeft;
+	private int m_lastRound;
+	private int m_roundsLeft;
 	private double m_expiresAt;
 	private double m_nextStayAt;
 
@@ -77,14 +80,16 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 		m_centers[0] = transform.position;
 
 		m_spawnedInCombat = m_combat.IsInCombat;
-		m_lastPhase = m_combat.Round;
-		m_phasesLeft = m_combatPhases;
+		m_lastPhase = m_combat.Phase;
+		m_lastRound = m_combat.Round;
+		m_roundsLeft = m_combatRounds;
 		m_expiresAt = Time.timeAsDouble + m_explorationSeconds;
 		m_nextStayAt = Time.timeAsDouble + m_stayInterval;
 
 		m_active = true;
 		m_combat.CombatStarted += Expire;
 		m_combat.CombatEnded += Expire;
+		m_combat.RoundStarted += HandleRoundStarted;
 		m_combat.PhaseStarted += HandlePhaseStarted;
 
 		try {
@@ -127,7 +132,16 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 		RefreshOccupants();
 		ForEachOccupant(unit => OnUnitPhaseStart(unit, phase));
 
-		if (m_active && --m_phasesLeft <= 0)
+	}
+
+	private void HandleRoundStarted(int round) {
+
+		if (!m_spawnedInCombat || round <= m_lastRound || !CheckMap())
+			return;
+
+		m_lastRound = round;
+
+		if (--m_roundsLeft <= 0)
 			Expire();
 
 	}
@@ -226,6 +240,7 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 
 		m_combat.CombatStarted -= Expire;
 		m_combat.CombatEnded -= Expire;
+		m_combat.RoundStarted -= HandleRoundStarted;
 		m_combat.PhaseStarted -= HandlePhaseStarted;
 
 		foreach (Unit unit in m_inside) {

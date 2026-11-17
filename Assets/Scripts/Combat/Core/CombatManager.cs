@@ -8,6 +8,7 @@ public sealed class CombatManager {
 
 	public event Action CombatStarted;
 	public event Action CombatEnded;
+	public event Action<int> RoundStarted;
 	public event Action<int> PhaseStarted;
 	public event Action TurnChanged;
 	public event Action<Unit> UnitTurnEnded;
@@ -17,6 +18,7 @@ public sealed class CombatManager {
 
 	public GameplayMode Mode { get; private set; } = GameplayMode.Exploration;
 	public int Round { get; private set; }
+	public int Phase { get; private set; }
 	public UnitFaction ActiveFaction { get; private set; } = UnitFaction.None;
 	
 	public bool IsInCombat => Mode == GameplayMode.Combat;
@@ -53,6 +55,7 @@ public sealed class CombatManager {
 
 		Mode = GameplayMode.Combat;
 		Round = 0;
+		Phase = 0;
 		ActiveFaction = UnitFaction.None;
 		m_activeUnits.Clear();
 		
@@ -106,10 +109,15 @@ public sealed class CombatManager {
 
 			ActiveFaction = faction;
 			m_activeUnits = units;
-			Round++;
+			Phase++;
 
 			m_isResolvingPassiveEffects = true;
 			try {
+				if (faction == UnitFaction.Player) {
+					Round++;
+					RoundStarted?.Invoke(Round);
+				}
+
 				foreach (Unit unit in m_activeUnits.ToArray()) {
 
 					if (!IsInCombat)
@@ -125,11 +133,11 @@ public sealed class CombatManager {
 
 					UnitStatusEffects statusEffects = unit.UnitStatusEffects;
 					if (statusEffects != null)
-						statusEffects.ProcessTurnStart(Round);
+						statusEffects.ProcessTurnStart(Phase);
 				}
 
 				if (IsInCombat && m_activeUnits.Count > 0 && m_turnRegistry.HasOpposingFactions())
-					PhaseStarted?.Invoke(Round);
+					PhaseStarted?.Invoke(Phase);
 
 			} finally {
 				m_isResolvingPassiveEffects = false;
@@ -293,6 +301,7 @@ public sealed class CombatManager {
 		Mode = GameplayMode.Exploration;
 		ActiveFaction = UnitFaction.None;
 		Round = 0;
+		Phase = 0;
 		
 		foreach (Unit unit in m_turnRegistry.GetUnits(UnitFaction.Player)) {
 			

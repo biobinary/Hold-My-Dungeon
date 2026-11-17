@@ -55,9 +55,21 @@ public sealed class CombatTurnRegistry {
 				return false;
 
 		if (!m_units.TryGetValue(unit.UnitFaction, out var units)) {
+			
 			units = new HashSet<Unit>();
 			m_units.Add(unit.UnitFaction, units);
-			m_factions.Add(unit.UnitFaction);
+
+			if (unit.UnitFaction == UnitFaction.Player) {
+			
+				m_factions.Insert(0, unit.UnitFaction);
+				if (m_index >= 0)
+					m_index++;
+			
+			} else {
+				m_factions.Add(unit.UnitFaction);
+			
+			}
+
 		}
 
 		return units.Add(unit);
