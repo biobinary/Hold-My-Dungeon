@@ -109,7 +109,8 @@ public class ProjectileAction : IUnitAction {
 					targetPosition,
 					m_projectileConfiguration,
 					collisionLayers,
-					extraTravelDistance))
+					extraTravelDistance,
+					HandleHit))
 					yield break;
 
 			}
@@ -147,6 +148,69 @@ public class ProjectileAction : IUnitAction {
 				if (projectile != null && !projectile.IsFinished)
 					projectile.Cancel();
 			
+			}
+
+		}
+
+	}
+
+	private void HandleHit(RaycastHit hit) {
+
+		Unit target = hit.collider.GetComponentInParent<Unit>();
+		if (target == null)
+			return;
+
+		bool isSourceValid = (
+			m_actor != null &&
+			m_actor.isActiveAndEnabled &&
+			m_actor.IsAlive &&
+			!m_actor.IsKnockdown &&
+			m_actor.UnitFaction != UnitFaction.None
+		);
+
+		bool isTargetValid = (
+			target.isActiveAndEnabled &&
+			target.IsAlive &&
+			!target.IsKnockdown &&
+			target != m_actor &&
+			target.UnitFaction != UnitFaction.None
+		);
+
+		if (!isSourceValid || !isTargetValid)
+			return;
+
+		ResolveDamageAndStatus(target);
+
+	}
+
+	private void ResolveDamageAndStatus(Unit target) {
+
+		DamageContext context = new(
+			m_actor,
+			target,
+			m_projectileConfiguration.DamageType,
+			m_projectileConfiguration.BaseDamage,
+			isProjectile: true
+		);
+
+		DamageResolver.Resolve(context);
+
+		bool isTargetValid = (
+			target.isActiveAndEnabled &&
+			target.IsAlive &&
+			!target.IsKnockdown
+		);
+
+		if (isTargetValid) {
+
+			foreach (StatusEffectDefinition effect in
+				m_projectileConfiguration.StatusEffects) {
+
+				if (effect == null)
+					continue;
+
+				target.UnitStatusEffects.TryApply(effect);
+
 			}
 
 		}

@@ -13,6 +13,7 @@ public class Projectile : MonoBehaviour {
 
 	private ProjectileConfiguration m_projectileConfiguration;
 	private Unit m_owner;
+	private Action<RaycastHit> m_onHit;
 	private LayerMask m_collisionLayers;
 	private Vector3 m_direction;
 	private float m_remainingDistance;
@@ -37,7 +38,8 @@ public class Projectile : MonoBehaviour {
 		Vector3 targetPosition, 
 		ProjectileConfiguration configuration,
 		LayerMask collisionLayers,
-		float extraTravelDistance = 0f) {
+		float extraTravelDistance = 0f,
+		Action<RaycastHit> onHit = null) {
 
 		bool isProjectiveAvailable = (
 			!m_isLaunched &&
@@ -66,6 +68,7 @@ public class Projectile : MonoBehaviour {
 
 		m_projectileConfiguration = configuration;
 		m_owner = owner;
+		m_onHit = onHit;
 		m_direction = offset / distance;
 		m_remainingDistance = distance + Mathf.Max(0f, extraTravelDistance);
 		m_collisionLayers = collisionLayers;
@@ -179,9 +182,10 @@ public class Projectile : MonoBehaviour {
 		if (IsFinished)
 			return;
 
-		Unit source = m_owner;
+		Action<RaycastHit> onHit = m_onHit;
 		IsFinished = true;
 		m_owner = null;
+		m_onHit = null;
 
 		try {
 
@@ -191,35 +195,7 @@ public class Projectile : MonoBehaviour {
 					hit.normal
 				);
 
-			Unit targetUnit = hit.collider.GetComponentInParent<Unit>();
-			
-			if (targetUnit != null) {
-
-				bool isSourceValid = (
-					source != null &&
-					source.isActiveAndEnabled &&
-					source.IsAlive &&
-					!source.IsKnockdown &&
-					source.UnitFaction != UnitFaction.None
-				);
-
-				bool isTargetValid = (
-					targetUnit.isActiveAndEnabled &
-					targetUnit.IsAlive &&
-					!targetUnit.IsKnockdown &&
-					targetUnit != source &&
-					targetUnit.UnitFaction != UnitFaction.None
-				);
-
-				bool canDamage = (
-					isSourceValid &&
-					isTargetValid
-				);
-
-				if (canDamage)
-					ResolveDamageAndStatus(source, targetUnit);	
-
-			}
+			onHit?.Invoke(hit);
 		
 		} finally {
 		
@@ -230,49 +206,17 @@ public class Projectile : MonoBehaviour {
 
 	}
 
-	private void ResolveDamageAndStatus(Unit source, Unit target) {
-
-		DamageContext context = new(
-			source,
-			target,
-			m_projectileConfiguration.DamageType,
-			m_projectileConfiguration.BaseDamage,
-			isProjectile: true
-		);
-
-		DamageResolver.Resolve(context);
-
-		bool isTargetValid = (
-			target.isActiveAndEnabled &
-			target.IsAlive &&
-			!target.IsKnockdown
-		);
-
-		if (isTargetValid) {
-
-			foreach (StatusEffectDefinition effect in
-				m_projectileConfiguration.StatusEffects) {
-
-				if (effect == null)
-					continue;
-
-				target.UnitStatusEffects.TryApply(effect);
-
-			}
-
-		}
-
-	}
-
 	public void Cancel() {
 		IsFinished = true;
 		m_owner = null;
+		m_onHit = null;
 		Destroy(gameObject);
 	}
 
 	private void OnDisable() {
 		IsFinished = true;
 		m_owner = null;
+		m_onHit = null;
 	}
 
 }
