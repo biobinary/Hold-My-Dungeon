@@ -122,6 +122,50 @@ internal sealed class EnemyAbilityEffectEstimator {
 		AbilityDefinition definition, AbilityTarget selection, MovementPlan projectedMove) {
 		
 		m_hitCounts.Clear();
+
+		if (definition.TargetRules.Selection == AbilityTargetSelection.SelfArea) {
+			
+			Unit caster = selection.Caster;
+			Vector3 center = projectedMove != null ? 
+				projectedMove.DestinationPosition : caster.transform.position;
+
+			if (definition.TargetRules.RangeMode == AbilityTargetRangeMode.GridDistance) {
+			
+				Vector2Int cell = projectedMove != null ? 
+					projectedMove.Destination : caster.GridPosition;
+				
+				if (!caster.GridSystem.TryGetWorldPosition(cell, out center))
+					return;
+			
+			}
+
+			Vector3[] centers = { 
+				center 
+			};
+			
+			if (projectedMove == null)
+				m_areaQuery.CollectAffectedUnits(
+					definition, 
+					caster, 
+					centers,
+					m_areaHits
+				);
+			
+			else
+				m_areaQuery.CollectAffectedUnitsAfterMove(
+					definition, 
+					caster, 
+					centers, 
+					projectedMove, 
+					m_areaHits
+				);
+
+			foreach (Unit target in m_areaHits)
+				CountHit(target);
+
+			return;
+		
+		}
 		
 		if (selection.TargetUnit != null) {
 			CountHit(selection.TargetUnit);
