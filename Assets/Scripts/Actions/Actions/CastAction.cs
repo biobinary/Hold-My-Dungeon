@@ -1,7 +1,10 @@
 using System;
 using System.Collections;
+using UnityEngine;
 
 public class CastAction : IUnitAction {
+
+	private const double AnimationEventTimeoutSeconds = 10.0;
 
 	private readonly IUnitAction m_inner;
 	private readonly AbilityAnimationData m_animationData;
@@ -88,10 +91,21 @@ public class CastAction : IUnitAction {
 
 		try {
 
+			double releaseDeadline = Time.timeAsDouble + AnimationEventTimeoutSeconds;
 			while (!released && !castEnded) {
 
 				if(!IsActorValid(actor))
 					yield break;
+
+				if (Time.timeAsDouble >= releaseDeadline) {
+					
+					Debug.LogWarning(
+						$"Cast state '{m_animationData.CastState}' for {actor.name} timed out waiting for Anim_Release.",
+						actor);
+					
+					yield break;
+
+				}
 
 				yield return null;
 
@@ -105,10 +119,22 @@ public class CastAction : IUnitAction {
 
 			yield return m_inner.Execute();
 
+			double finishDeadline = Time.timeAsDouble + AnimationEventTimeoutSeconds;
+			
 			while (!castEnded) {
 
 				if (!IsActorValid(actor))
 					yield break;
+
+				if (Time.timeAsDouble >= finishDeadline) {
+			
+					Debug.LogWarning(
+						$"Cast state '{m_animationData.CastState}' for {actor.name} timed out waiting for Anim_CastFinished.",
+						actor);
+					
+					yield break;
+				
+				}
 
 				yield return null;
 

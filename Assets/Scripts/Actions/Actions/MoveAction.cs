@@ -4,6 +4,12 @@ using UnityEngine;
 
 public class MoveAction : IUnitAction {
 
+	private const float MinimumHorizontalProgress = 0.05f;
+	private const double StallTimeoutSeconds = 2.0;
+	private const double MinimumTravelTimeoutSeconds = 10.0;
+	private const double ExpectedTravelTimeMultiplier = 4.0;
+	private const double TravelTimeGraceSeconds = 5.0;
+
 	public Unit Actor => m_actor;
 	public int APCost => m_preparedPlan != null
 		? m_preparedPlan.APCost
@@ -77,13 +83,57 @@ public class MoveAction : IUnitAction {
 		m_preparedPlan = null;
 
 		IEnumerator arrival = null;
+		
 		try {
 
 			m_motor.Move(plan.Waypoints);
 			arrival = m_motor.WaitUntilArrived();
 
-			while (IsUnitMotorValid() && arrival.MoveNext())
+			double startedAt = Time.timeAsDouble;
+			double travelDeadline = startedAt + GetTravelTimeLimit(plan);
+			double lastProgressAt = startedAt;
+			
+			Vector3 lastProgressPosition = m_motor.Controller.transform.position;
+
+			while (IsUnitMotorValid() && arrival.MoveNext()) {
+			
+				double now = Time.timeAsDouble;
+				
+				Vector3 position = m_motor.Controller.transform.position;
+				Vector3 displacement = position - lastProgressPosition;
+				
+				displacement.y = 0f;
+				
+				if (displacement.sqrMagnitude >= MinimumHorizontalProgress * MinimumHorizontalProgress) {
+					lastProgressPosition = position;
+					lastProgressAt = now;
+				}
+
+				if (now - lastProgressAt >= StallTimeoutSeconds) {
+				
+					Debug.LogWarning(
+						$"Move for {m_actor.name} stalled before reaching cell {plan.Destination}.", 
+						m_actor
+					);
+					
+					yield break;
+
+				}
+
+				if (now >= travelDeadline) {
+					
+					Debug.LogWarning(
+						$"Move for {m_actor.name} exceeded the travel time limit for cell {plan.Destination}.", 
+						m_actor
+					);
+					
+					yield break;
+
+				}
+
 				yield return arrival.Current;
+
+			}
 
 		} finally {
 
@@ -93,6 +143,21 @@ public class MoveAction : IUnitAction {
 			(arrival as IDisposable)?.Dispose();
 
 		}
+
+	}
+
+	private double GetTravelTimeLimit(MovementPlan plan) {
+		
+		float maxSpeed = m_motor.MaxSpeed;
+		
+		if (!(maxSpeed > 0f) || float.IsInfinity(maxSpeed))
+			return MinimumTravelTimeoutSeconds;
+
+		double expectedTravelTime = plan.WorldDistance / (double)maxSpeed;
+		
+		return Math.Max(
+			MinimumTravelTimeoutSeconds,
+			expectedTravelTime * ExpectedTravelTimeMultiplier + TravelTimeGraceSeconds);
 
 	}
 
