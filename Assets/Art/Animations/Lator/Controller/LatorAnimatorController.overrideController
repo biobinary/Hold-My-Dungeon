@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LatorAnimatorController
+  m_Controller: {fileID: 9100000, guid: 4bb765ead55c8b546877bc004e3431ba, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -203655887218126122, guid: de60915e284dcc74eae476b4d93496bf, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: 7967a3a98c0378042a0918a2d0a28f47, type: 3}

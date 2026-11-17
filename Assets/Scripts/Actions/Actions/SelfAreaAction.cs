@@ -115,7 +115,12 @@ public class SelfAreaAction : IUnitAction {
 
 		List<Unit> affectedUnits = new();
 		AreaUnitQuery query = new();
-		query.CollectAffectedUnits(m_definition, m_actor, new[] { center }, affectedUnits);
+		query.CollectAffectedUnits(
+			m_definition, 
+			m_actor, 
+			new[] { center }, 
+			affectedUnits
+		);
 
 		foreach (Unit target in affectedUnits) {
 			
