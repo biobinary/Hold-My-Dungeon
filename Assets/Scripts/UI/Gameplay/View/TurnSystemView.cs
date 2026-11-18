@@ -4,6 +4,7 @@ using UnityEngine.UIElements;
 public class TurnSystemView {
 
     private readonly VisualElement m_turnStatusPanel;
+    private readonly Label m_turnStatusTitle;
 
     public TurnSystemView(VisualElement turnStatusPanel) {
 
@@ -11,8 +12,15 @@ public class TurnSystemView {
 			throw new ArgumentNullException(nameof(turnStatusPanel));
 
         m_turnStatusPanel = turnStatusPanel;
+        m_turnStatusTitle = m_turnStatusPanel.Q<Label>() ??
+            throw new ArgumentException(
+                "Turn status panel must contain a title label.", nameof(turnStatusPanel));
 
 	}
+
+    public void SetTitle(string title) {
+        m_turnStatusTitle.text = title;
+    }
 
     public void SetVisibility(bool isVisible) {
 

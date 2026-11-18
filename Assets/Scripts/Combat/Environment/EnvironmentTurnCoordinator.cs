@@ -12,6 +12,9 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 	[Header("References")]
 	[SerializeField] private ArcaneWall m_arcaneWallPrefab;
 
+	[Header("Arcane Wall Settings")]
+	[SerializeField, Range(0.0f, 1.0f)] private float m_arcaneWallSpawnProbability = 0.65f;
+
 	private CombatManager m_combatManager;
 	private readonly List<EnvironmentActor> m_actors = new();
 	private Coroutine m_turnRoutine;
@@ -185,7 +188,7 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 		bool createArcaneWall = arcaneWallCount < MaxArcaneWallActor;
 
 		if (createArcaneWall)
-			createArcaneWall = UnityEngine.Random.value < 0.5f;
+			createArcaneWall = UnityEngine.Random.value < m_arcaneWallSpawnProbability;
 
 		if (createArcaneWall && m_arcaneWallPrefab != null) {
 

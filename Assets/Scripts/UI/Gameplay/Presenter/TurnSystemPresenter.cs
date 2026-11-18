@@ -29,7 +29,16 @@ public class TurnSystemPresenter : IDisposable {
 		bool isEnemyTurn = m_combatManager.IsInCombat &&
 			m_combatManager.ActiveFaction == UnitFaction.Enemy;
 
-		m_view.SetVisibility(isEnemyTurn);
+		bool isEnvironmentTurn = m_combatManager.IsInCombat &&
+			m_combatManager.ActiveFaction == UnitFaction.Environment;
+
+		if (isEnemyTurn)
+			m_view.SetTitle("ENEMY TURN");
+		
+		else if (isEnvironmentTurn)
+			m_view.SetTitle("ENVIRONMENT TURN");
+
+		m_view.SetVisibility(isEnemyTurn || isEnvironmentTurn);
 
 	}
 
