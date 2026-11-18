@@ -7,6 +7,7 @@ public class CombatEncounter : MonoBehaviour<CombatManager> {
 	[Header("Participants")]
 	[SerializeField] private List<Unit> m_playerParty;
 	[SerializeField] private List<Unit> m_enemies;
+	[SerializeField] private List<EnvironmentActor> m_environmentActors = new();
 
 	private CombatManager m_combatManager;
 
@@ -63,7 +64,7 @@ public class CombatEncounter : MonoBehaviour<CombatManager> {
 			return;
 
 		activated = true;
-		m_combatManager.BeginCombat(participants);
+		m_combatManager.BeginCombat(participants, m_environmentActors);
 
 	}
 

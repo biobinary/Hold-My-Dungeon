@@ -10,10 +10,12 @@ public sealed class CombatManager {
 	public event Action CombatEnded;
 	public event Action<int> RoundStarted;
 	public event Action<int> PhaseStarted;
+	public event Action<long> EnvironmentTurnStarted;
 	public event Action TurnChanged;
 	public event Action<Unit> UnitTurnEnded;
 
 	private readonly CombatTurnRegistry m_turnRegistry = new();
+	private readonly List<EnvironmentActor> m_environmentActors = new();
 	private HashSet<Unit> m_activeUnits = new();
 
 	public GameplayMode Mode { get; private set; } = GameplayMode.Exploration;
@@ -25,10 +27,12 @@ public sealed class CombatManager {
 	public bool IsActionInProgress { get; private set; }
 
 	private long m_actionTicket;
+	private long m_environmentTurnTicket;
+	private bool m_environmentTurnCompleted;
 	private bool m_isResolvingPassiveEffects;
 	private bool m_combatContinuationPending;
 
-	public void BeginCombat(IEnumerable<Unit> units) {
+	public void BeginCombat(IEnumerable<Unit> units, IEnumerable<EnvironmentActor> environmentActors = null) {
 		
 		if (units == null)
 			return;
@@ -39,6 +43,8 @@ public sealed class CombatManager {
 		
 			foreach (Unit unit in participants)
 				RegisterParticipant(unit);
+
+			RegisterEnvironmentActors(environmentActors);
 			
 			return;
 		
@@ -53,11 +59,15 @@ public sealed class CombatManager {
 			return;
 		}
 
+		m_environmentActors.Clear();
+		RegisterEnvironmentActors(environmentActors);
+
 		Mode = GameplayMode.Combat;
 		Round = 0;
 		Phase = 0;
 		ActiveFaction = UnitFaction.None;
 		m_activeUnits.Clear();
+		m_environmentTurnCompleted = false;
 		
 		try {
 			CombatStarted?.Invoke();
@@ -89,6 +99,57 @@ public sealed class CombatManager {
 	
 	}
 
+	public void CopyEnvironmentActors(List<EnvironmentActor> results) {
+
+		if (results == null)
+			return;
+
+		m_environmentActors.RemoveAll(
+			actor => actor == null
+		);
+		
+		results.Clear();
+		results.AddRange(
+			m_environmentActors
+		);
+
+	}
+
+	public bool RegisterEnvironmentActor(EnvironmentActor actor) {
+
+		if (!IsInCombat || actor == null)
+			return false;
+
+		m_environmentActors.RemoveAll(
+			registered => registered == null
+		);
+
+		if (m_environmentActors.Contains(actor))
+			return false;
+
+		m_environmentActors.Add(actor);
+		return true;
+
+	}
+
+	private void RegisterEnvironmentActors(IEnumerable<EnvironmentActor> actors) {
+
+		m_environmentActors.RemoveAll(
+			actor => actor == null
+		);
+
+		if (actors == null)
+			return;
+
+		foreach (EnvironmentActor actor in actors) {
+			
+			if (actor != null && !m_environmentActors.Contains(actor))
+				m_environmentActors.Add(actor);
+
+		}
+
+	}
+
 	private void AdvanceTurn() {
 
 		if (!IsInCombat || IsActionInProgress)
@@ -100,9 +161,21 @@ public sealed class CombatManager {
 		}
 
 		do {
-			
-			if (!m_turnRegistry.HasOpposingFactions() ||
-			    !m_turnRegistry.TryNext(out UnitFaction faction, out HashSet<Unit> units)) {
+
+			if (!m_turnRegistry.HasOpposingFactions()) {
+				EndCombat();
+				return;
+			}
+
+			if (ActiveFaction == UnitFaction.Enemy && m_activeUnits.Count == 0) {
+				StartEnvironmentTurn();
+				return;
+			}
+
+			if (ActiveFaction == UnitFaction.Environment && !m_environmentTurnCompleted)
+				return;
+
+			if (!m_turnRegistry.TryNext(out UnitFaction faction, out HashSet<Unit> units)) {
 				EndCombat();
 				return;
 			}
@@ -156,6 +229,58 @@ public sealed class CombatManager {
 		} while (m_activeUnits.Count == 0);
 
 		TurnChanged?.Invoke();
+
+	}
+
+	private void StartEnvironmentTurn() {
+
+		ActiveFaction = UnitFaction.Environment;
+		m_activeUnits.Clear();
+		m_environmentTurnCompleted = false;
+		Phase++;
+		
+		long ticket = ++m_environmentTurnTicket;
+
+		try {
+		
+			TurnChanged?.Invoke();
+
+			if (!IsEnvironmentTurn(ticket))
+				return;
+
+			if (EnvironmentTurnStarted == null) {
+				
+				UnityEngine.Debug.LogError(
+					"Environment turn coordinator is unavailable."
+				);
+				
+				CompleteEnvironmentTurn(ticket);
+				return;
+
+			}
+
+			EnvironmentTurnStarted.Invoke(ticket);
+
+		} catch (Exception exception) {
+			UnityEngine.Debug.LogException(exception);
+			CompleteEnvironmentTurn(ticket);
+		
+		}
+
+	}
+
+	public bool IsEnvironmentTurn(long ticket) {
+		return IsInCombat && ActiveFaction == UnitFaction.Environment &&
+			!m_environmentTurnCompleted && ticket == m_environmentTurnTicket;
+	}
+
+	public void CompleteEnvironmentTurn(long ticket) {
+
+		if (!IsEnvironmentTurn(ticket))
+			return;
+
+		m_environmentTurnCompleted = true;
+		ContinueCombatIfNeeded();
 
 	}
 
@@ -267,6 +392,11 @@ public sealed class CombatManager {
 		if (!m_turnRegistry.HasOpposingFactions())
 			EndCombat();
 		
+		else if (ActiveFaction == UnitFaction.Environment) {
+			if (m_environmentTurnCompleted)
+				AdvanceTurn();
+		}
+
 		else if (m_activeUnits.Count == 0)
 			AdvanceTurn();
 
@@ -302,6 +432,8 @@ public sealed class CombatManager {
 		ActiveFaction = UnitFaction.None;
 		Round = 0;
 		Phase = 0;
+		m_environmentTurnTicket++;
+		m_environmentTurnCompleted = false;
 		
 		foreach (Unit unit in m_turnRegistry.GetUnits(UnitFaction.Player)) {
 			
@@ -330,6 +462,7 @@ public sealed class CombatManager {
 		}
 
 		m_activeUnits.Clear();
+		m_environmentActors.Clear();
 		m_turnRegistry.Clear();
 		CombatEnded?.Invoke();
 	
