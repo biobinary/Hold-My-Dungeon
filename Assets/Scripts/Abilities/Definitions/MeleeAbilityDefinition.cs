@@ -7,6 +7,7 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 
 	[Header("Melee Properties")]
 	[SerializeField, Min(1)] private int m_baseDamage = 10;
+	[SerializeField] private DamageType m_damageType = DamageType.None;
 
 	[Header("Status Effects")]
 	[SerializeField] private List<StatusEffectDefinition> m_statusEffects = new();
@@ -21,6 +22,7 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 			this,
 			target,
 			m_baseDamage,
+			m_damageType,
 			m_statusEffects,
 			abilityVFXController
 		);
@@ -47,7 +49,7 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 		abilityEffects = new AbilityEffects(
 			m_baseDamage, 
 			0, 
-			DamageType.None,
+			m_damageType,
 			m_statusEffects
 		);
 		

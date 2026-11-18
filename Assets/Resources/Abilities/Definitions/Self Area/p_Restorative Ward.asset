@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68749131b5fc03e439c93bb66d8fc762, type: 3}
+  m_Name: p_Restorative Ward
+  m_EditorClassIdentifier: Assembly-CSharp::SelfAreaAbilityDefinition
+  m_abilityID: Restorative Ward
+  m_abilityDescription: 
+  m_abilityIcon: {fileID: 21300000, guid: dc247730e10eccd4a81369e1510f3f76, type: 3}
+  m_abilityStrategy: {fileID: 11400000, guid: fef3e1d54bc442399a87182583ace7d6, type: 2}
+  m_targetRules:
+    m_selection: 8
+    m_relation: 1
+    m_rangeMode: 2
+    m_targetCount: 1
+    m_requireLineOfSight: 0
+    m_obstacleLayers:
+      serializedVersion: 2
+      m_Bits: 256
+    m_targetLayers:
+      serializedVersion: 2
+      m_Bits: 65
+    m_requireEmptyCell: 0
+    m_requireWalkableCell: 0
+  m_APCost: 4
+  m_range: 1
+  m_impactRadius: 6
+  m_cooldown: 6
+  m_animationData:
+    prepareState: Magic_Prepare
+    castState: Magic_Attack_02
+  m_vfxProfile: {fileID: 11400000, guid: 1eb7c6756a5ed7149bdfb758d94f11db, type: 2}
+  m_impactDelay: 0.1
+  m_persistentAreaPrefab: {fileID: 0}
+  m_baseDamage: 0
+  m_damageType: 0
+  m_healAmount: 5
+  m_statusEffects:
+  - {fileID: 11400000, guid: db053204f69afcb40b5f76becad5a9ae, type: 2}

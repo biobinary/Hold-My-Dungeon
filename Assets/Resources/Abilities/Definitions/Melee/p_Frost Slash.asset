@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Frost Slash
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAbilityDefinition
   m_abilityID: Frost Slash
+  m_abilityDescription: 
   m_abilityIcon: {fileID: 21300000, guid: bcdd469129b945543925f3bc8b589e58, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 7f541161f898d1b4cacc04a214d61efa, type: 2}
   m_targetRules:
@@ -38,5 +39,6 @@ MonoBehaviour:
     castState: Physic_Melee_Attack_Heavy
   m_vfxProfile: {fileID: 11400000, guid: fd28e1899d03e944ba277ca94fd68475, type: 2}
   m_baseDamage: 8
+  m_damageType: 3
   m_statusEffects:
   - {fileID: 11400000, guid: 784bab5b118b37545bbe39da8cbee410, type: 2}

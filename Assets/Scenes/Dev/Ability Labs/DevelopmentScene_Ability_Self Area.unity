@@ -291,6 +291,7 @@ MonoBehaviour:
   - {fileID: 422577252}
   m_enemies:
   - {fileID: 588761462}
+  m_environmentActors: []
 --- !u!114 &422577252 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 512770871324037953, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
@@ -1388,7 +1389,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1989824543146243304, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
       propertyPath: m_startingAbilities.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1989824543146243304, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
       propertyPath: 'm_startingAbilities.Array.data[0]'
@@ -1397,7 +1398,7 @@ PrefabInstance:
     - target: {fileID: 1989824543146243304, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
       propertyPath: 'm_startingAbilities.Array.data[1]'
       value: 
-      objectReference: {fileID: 11400000, guid: d9925337e5af61246baf8e8ab1fac891, type: 2}
+      objectReference: {fileID: 11400000, guid: de7d429e9c3218e4baa244c3a0ffe224, type: 2}
     - target: {fileID: 4588806606336484939, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
       propertyPath: m_Name
       value: Lator

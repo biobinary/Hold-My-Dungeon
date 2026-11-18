@@ -7663,12 +7663,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9ed16c099a54f58a358e8259c67e227, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealingPoolArea
-  m_combatRounds: 2
-  m_explorationSeconds: 5
+  m_combatRounds: 3
+  m_explorationSeconds: 8
   m_stayInterval: 1
   m_referenceRadius: 3
   m_expireScaleDuration: 0.25
-  m_healAmount: 10
+  m_healAmount: 5
   m_healigVFX: {fileID: 5819389253610399845, guid: 9aaf02a4ccbf0d142954d4191e406e97, type: 3}
 --- !u!1 &5718965376117785866
 GameObject:

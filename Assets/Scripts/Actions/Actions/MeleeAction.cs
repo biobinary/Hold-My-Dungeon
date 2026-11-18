@@ -8,6 +8,7 @@ public sealed class MeleeAction : IUnitAction {
 	private readonly AbilityTarget m_target;
 	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly int m_damage;
+	private readonly DamageType m_damageType;
 	private readonly List<StatusEffectDefinition> m_statusEffects;
 
 	public Unit Actor => m_actor;
@@ -18,6 +19,7 @@ public sealed class MeleeAction : IUnitAction {
 		AbilityDefinition definition, 
 		AbilityTarget target,
 		int damage,
+		DamageType damageType,
 		List<StatusEffectDefinition> statusEffects,
 		AbilityVFXController abilityVFXController) {
 
@@ -25,6 +27,7 @@ public sealed class MeleeAction : IUnitAction {
 		m_definition = definition;
 		m_target = target;
 		m_damage = damage;
+		m_damageType = damageType;
 		m_abilityVFXController = abilityVFXController;
 
 		m_statusEffects = new();
@@ -60,8 +63,18 @@ public sealed class MeleeAction : IUnitAction {
 
 		}
 
+
 		Unit target = m_target.TargetUnit;
-		target.UnitHealth.TakeDamage(m_damage);
+
+		DamageContext damageContext = new(
+			m_actor,
+			target,
+			m_damageType,
+			m_damage,
+			isProjectile: false
+		);
+
+		DamageResolver.Resolve(damageContext);
 
 		bool isTargetValid = (
 			target.isActiveAndEnabled &

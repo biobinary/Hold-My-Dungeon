@@ -1,6 +1,5 @@
 public enum DamageType {
 	None = 0,
-	Physical = 1,
     Fire = 2,
     Ice = 3
 }
