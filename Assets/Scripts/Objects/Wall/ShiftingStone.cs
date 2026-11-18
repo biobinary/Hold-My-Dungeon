@@ -1,10 +1,12 @@
 using System.Collections;
 using UnityEngine;
+using Sisus.Init;
 
-public class ShiftingStone : MonoBehaviour {
+public class ShiftingStone : MonoBehaviour<VFXRuntime> {
 
 	[Header("References")]
 	[SerializeField] private Animator m_animator;
+	[SerializeField] private GameObject m_wallDustPrefab;
 
 	private const string BuryStateName = "Bury";
 	private const string RiseStateName = "Rise";
@@ -17,7 +19,9 @@ public class ShiftingStone : MonoBehaviour {
 		Animator.StringToHash("Rise");
 
 	public bool HasCompletedBury {
+		
 		get {
+		
 			if (m_animator == null || !m_animator.isActiveAndEnabled)
 				return false;
 
@@ -29,21 +33,65 @@ public class ShiftingStone : MonoBehaviour {
 				return false;
 
 			return state.normalizedTime >= 1f;
+
 		}
+
+	}
+
+	private VFXRuntime m_VFXRuntime;
+
+	private VFXHandle m_handle;
+
+	protected override void Init(VFXRuntime runtime) {
+		m_VFXRuntime = runtime;
 	}
 
 	public IEnumerator PlayRise() {
+
+		if (m_handle != null)
+			m_handle.Stop();
+
+		VFXSpawnRequest spawnRequest = new(
+			m_wallDustPrefab,
+			transform.position,
+			Quaternion.identity,
+			Vector3.one
+		);
+
+		m_handle = m_VFXRuntime.Play(spawnRequest);
+
 		yield return PlayAndWait(
 			RiseTrigger,
 			RiseStateName
 		);
+
+		if(m_handle != null)
+			m_handle.Stop();
+
 	}
 
 	public IEnumerator PlayBury() {
+
+		if (m_handle != null)
+			m_handle.Stop();
+
+		VFXSpawnRequest spawnRequest = new(
+			m_wallDustPrefab,
+			transform.position,
+			Quaternion.identity,
+			Vector3.one
+		);
+
+		m_handle = m_VFXRuntime.Play(spawnRequest);
+
 		yield return PlayAndWait(
 			BuryTrigger,
 			BuryStateName
 		);
+
+		if (m_handle != null)
+			m_handle.Stop();
+
 	}
 
 	private IEnumerator PlayAndWait(

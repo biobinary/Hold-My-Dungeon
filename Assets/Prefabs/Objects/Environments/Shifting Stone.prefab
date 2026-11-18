@@ -181,3 +181,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShiftingStone
   m_animator: {fileID: 4876022751004054518}
+  m_wallDustPrefab: {fileID: 1179753336689939817, guid: 62994584d431f624ca78001aced2cdb0, type: 3}
