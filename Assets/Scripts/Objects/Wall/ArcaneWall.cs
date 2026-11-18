@@ -11,6 +11,7 @@ public class ArcaneWall : EnvironmentActor {
 	[Header("Arcane Wall Settings")]
 	[SerializeField] private LayerMask m_obstacleMask;
 	[SerializeField, Range(0.0f, 1.0f)] private float m_buriedProbabilities = 0.25f;
+	[SerializeField, Range(0.0f, 1.0f)] private float m_shiftedProbabilities = 0.35f;
 	[SerializeField, Min(1)] private int m_maxStones = 4;
 
 	private bool m_isNewlyCreated = false;
@@ -40,7 +41,10 @@ public class ArcaneWall : EnvironmentActor {
 
 		}
 
-		yield return ShiftStones();
+		bool isShifted = (Random.value <= m_shiftedProbabilities || m_isNewlyCreated);
+		if(isShifted)
+			yield return ShiftStones();
+
 		if (m_shiftingStones.Count > 0)
 			m_isNewlyCreated = false;
 
