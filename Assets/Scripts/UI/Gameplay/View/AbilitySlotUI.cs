@@ -9,14 +9,17 @@ public class AbilitySlotUI : IDisposable {
 	private readonly Image m_icon;
 	private readonly VisualElement m_cooldownOverlay;
 	private readonly Label m_cooldownTimer;
+	private readonly AbilityTooltipView m_tooltipView;
 
 	private Action<AbilityInstance> m_onClicked;
 	private bool m_isDisposed;
+	private bool m_isHovered;
+	private Vector2 m_pointerPanelPosition;
 
 	private AbilityInstance m_abilityInstance;
 	public AbilityDefinition AbilityDefinition => m_abilityInstance?.Definition;
 
-	public AbilitySlotUI(VisualElement root, int index) {
+	public AbilitySlotUI(VisualElement root, int index, AbilityTooltipView tooltipView = null) {
 
 		if (root == null)
 			throw new ArgumentNullException(nameof(root));
@@ -25,6 +28,7 @@ public class AbilitySlotUI : IDisposable {
 			throw new ArgumentOutOfRangeException(nameof(index));
 
 		m_root = root;
+		m_tooltipView = tooltipView;
 
 		m_button = m_root as Button ?? m_root.Q<Button>(
 			"AbilitySlot"
@@ -60,6 +64,9 @@ public class AbilitySlotUI : IDisposable {
 		m_cooldownTimer.pickingMode = PickingMode.Ignore;
 		
 		m_button.clicked += HandleClicked;
+		m_button.RegisterCallback<PointerEnterEvent>(HandlePointerEnter);
+		m_button.RegisterCallback<PointerMoveEvent>(HandlePointerMove, CallbackOptions.IncludeDisabled);
+		m_button.RegisterCallback<PointerLeaveEvent>(HandlePointerLeave);
 		Bind(null, false, null);
 
 	}
@@ -82,6 +89,9 @@ public class AbilitySlotUI : IDisposable {
 
 		m_abilityInstance = ability;
 		m_onClicked = ability != null ? onClicked : null;
+
+		if (m_isHovered)
+			m_tooltipView?.Show(m_button, m_abilityInstance, m_pointerPanelPosition);
 
 		bool isOnCooldown = definition != null && !ability.IsReady;
 		m_cooldownOverlay.style.display = isOnCooldown ? DisplayStyle.Flex : DisplayStyle.None;
@@ -109,6 +119,37 @@ public class AbilitySlotUI : IDisposable {
 	
 	}
 
+	private void HandlePointerEnter(PointerEnterEvent evt) {
+
+		if (evt.pointerId != PointerId.mousePointerId)
+			return;
+
+		m_isHovered = true;
+		m_pointerPanelPosition = (Vector2)evt.position;
+		m_tooltipView?.Show(m_button, m_abilityInstance, m_pointerPanelPosition);
+
+	}
+
+	private void HandlePointerMove(PointerMoveEvent evt) {
+
+		if (!m_isHovered || evt.pointerId != PointerId.mousePointerId)
+			return;
+
+		m_pointerPanelPosition = (Vector2)evt.position;
+		m_tooltipView?.Move(m_button, m_pointerPanelPosition);
+
+	}
+
+	private void HandlePointerLeave(PointerLeaveEvent evt) {
+
+		if (evt.pointerId != PointerId.mousePointerId)
+			return;
+
+		m_isHovered = false;
+		m_tooltipView?.Hide(m_button);
+
+	}
+
 	private void HandleClicked() {
 		
 		if (!m_isDisposed && m_button.enabledInHierarchy)
@@ -120,6 +161,12 @@ public class AbilitySlotUI : IDisposable {
 
 		if (m_isDisposed)
 			return;
+
+		m_button.UnregisterCallback<PointerEnterEvent>(HandlePointerEnter);
+		m_button.UnregisterCallback<PointerMoveEvent>(HandlePointerMove, CallbackOptions.IncludeDisabled);
+		m_button.UnregisterCallback<PointerLeaveEvent>(HandlePointerLeave);
+		m_isHovered = false;
+		m_tooltipView?.Hide(m_button);
 
 		Bind(null, false, null);
 		

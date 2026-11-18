@@ -30,7 +30,8 @@ public abstract class AbilityDefinition : ScriptableObject {
 
     [Header("General")]
     [SerializeField] private string m_abilityID;
-    [SerializeField] private Sprite m_abilityIcon;
+	[SerializeField, TextArea(2, 5)] private string m_abilityDescription;
+	[SerializeField] private Sprite m_abilityIcon;
     [SerializeField] private AbilityTargetingStrategy m_abilityStrategy;
 
     [Header("Rules")]
@@ -48,6 +49,7 @@ public abstract class AbilityDefinition : ScriptableObject {
 
 
 	public string AbilityID => m_abilityID;
+	public string AbilityDescription => m_abilityDescription;
     public Sprite Icon => m_abilityIcon;
     public AbilityTargetingStrategy TargetingStrategy => m_abilityStrategy;
     public AbilityTargetRules TargetRules => m_targetRules;

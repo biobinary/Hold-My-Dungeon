@@ -93,11 +93,17 @@ public class GameplayUIController : MonoBehaviour<
 
 		}
 
+		AbilityTooltipView.TryCreate(
+			root.Q<VisualElement>("AbilityTooltip"),
+			out AbilityTooltipView tooltipView
+		);
+
 		AbilityHotbarView abilityHotbarView = new AbilityHotbarView(
 			abilityBarRoot,
 			nextButton, 
 			prevButton,
-			endTurnButton
+			endTurnButton,
+			tooltipView
 		);
 
 		m_abilityHotbarPresenter = new AbilityHotbarPresenter(

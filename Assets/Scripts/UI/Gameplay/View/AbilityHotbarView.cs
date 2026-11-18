@@ -19,7 +19,8 @@ public class AbilityHotbarView : IDisposable {
 		VisualElement slotContainer, 
 		Button nextButton,
 		Button previousButton,
-		Button endTurnButton
+		Button endTurnButton,
+		AbilityTooltipView tooltipView = null
 	) {
 
 		if (slotContainer == null)
@@ -45,7 +46,7 @@ public class AbilityHotbarView : IDisposable {
 
 			for (int i = 0; i < m_abilitySlotUI.Length; i++) {
 
-				AbilitySlotUI slotUI = new AbilitySlotUI(slotContainer[i], i);
+				AbilitySlotUI slotUI = new AbilitySlotUI(slotContainer[i], i, tooltipView);
 				m_abilitySlotUI[i] = slotUI;
 
 			}

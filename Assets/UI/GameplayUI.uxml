@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:Template name="AbilitySlot" src="project://database/Assets/UI/Components/AbilitySlot.uxml?fileID=9197481963319205126&amp;guid=ef4dcccea3924da0bc5bcdd868dcc8cb&amp;type=3#AbilitySlot"/>
+    <ui:Template name="AbilityTooltip" src="project://database/Assets/UI/Components/AbilityTooltip.uxml?fileID=9197481963319205126&amp;guid=7645d38c5b9b412da0fc32cd284e9214&amp;type=3#AbilityTooltip"/>
     <ui:Template name="ActionPointItem" src="project://database/Assets/UI/Components/ActionPointItem.uxml?fileID=9197481963319205126&amp;guid=dd64dabeca184a988e8c04288f6921a7&amp;type=3#ActionPointItem"/>
     <ui:Template name="HealthBar" src="project://database/Assets/UI/Components/HealthBar.uxml?fileID=9197481963319205126&amp;guid=763b89de33f8cb6308ce1a450356ad56&amp;type=3#HealthBar"/>
     <ui:Template name="RetroButton" src="project://database/Assets/UI/Components/RetroButton.uxml?fileID=9197481963319205126&amp;guid=27625c5581893e34bba259bc1dda2119&amp;type=3#RetroButton"/>
@@ -47,5 +48,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="StatusEffectPanel" name="StatusEffectPanel" picking-mode="Ignore" class="status-effect-panel-instance" style="display: none;"/>
+        <ui:Instance template="AbilityTooltip" name="AbilityTooltip" picking-mode="Ignore" class="ability-tooltip-instance"/>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,0 +1,58 @@
+.ability-tooltip {
+    flex-grow: 1;
+    min-width: 120px;
+    max-width: 600px;
+    min-height: 60px;
+    padding: 16px 32px;
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_tooltip.png?fileID=21300000&guid=5bdd3f17d2d6c86d6fb249d8030a29b1&type=3#T_tooltip");
+    -unity-slice-left: 4;
+    -unity-slice-top: 4;
+    -unity-slice-right: 4;
+    -unity-slice-bottom: 4;
+}
+
+.ability-tooltip Label {
+    padding: 0;
+    -unity-text-align: middle-left;
+    color: rgb(255, 255, 255);
+}
+
+.ability-tooltip-title,
+.ability-tooltip-stat-value,
+.ability-tooltip-stat-label {
+    margin: 2px 0;
+}
+
+.ability-tooltip-title {
+    flex-grow: 0;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.ability-tooltip-stats {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.ability-tooltip-stat {
+    flex-grow: 1;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+
+.ability-tooltip-stat-value {
+    font-size: 20px;
+}
+
+.ability-tooltip-stat-label {
+    font-size: 16px;
+}
+
+.ability-tooltip-description {
+    margin: 8px 0;
+    font-size: 18px;
+    white-space: normal;
+}

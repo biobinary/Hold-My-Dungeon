@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Components/AbilityTooltip.uss?fileID=7433441132597879392&amp;guid=31a3ebad1e794fd292df4de11b2f744f&amp;type=3#AbilityTooltip"/>
+    <ui:VisualElement name="AbilityTooltipCard" picking-mode="Ignore" class="ability-tooltip" style="background-color: rgb(18, 15, 28); min-width: 300px;">
+        <ui:Label name="AbilityTooltipTitle" picking-mode="Ignore" text="Fire Missile" class="ability-tooltip-title"/>
+        <ui:VisualElement name="AbilityTooltipStats" picking-mode="Ignore" class="ability-tooltip-stats">
+            <ui:VisualElement name="ActionPointCost" picking-mode="Ignore" class="ability-tooltip-stat">
+                <ui:Label name="ActionPointCostValue" picking-mode="Ignore" text="2" class="ability-tooltip-stat-value"/>
+                <ui:Label name="ActionPointCostLabel" picking-mode="Ignore" text="Action Ponits" class="ability-tooltip-stat-label"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="Cooldown" picking-mode="Ignore" class="ability-tooltip-stat">
+                <ui:Label name="CooldownValue" picking-mode="Ignore" text="3" class="ability-tooltip-stat-value"/>
+                <ui:Label name="CooldownLabel" picking-mode="Ignore" text="Cooldowns" class="ability-tooltip-stat-label"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="AbilityTooltipDescription" picking-mode="Ignore" text="" class="ability-tooltip-description"/>
+    </ui:VisualElement>
+</ui:UXML>
