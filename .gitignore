@@ -160,6 +160,10 @@ crashlytics-build.properties
 # Paid Lana Studio assets.
 /Assets/Thirdparty/Lana Studio/
 /Assets/Thirdparty/Lana Studio.meta
+
+# Hovl Studio third-party assets.
+/Assets/Thirdparty/Hovl Studio/
+/Assets/Thirdparty/Hovl Studio.meta
 # Also cover the original import location if the package is imported again.
 /[Aa]ssets/Ciathyza/Gridbox Prototype Materials/
 /[Aa]ssets/Ciathyza/Gridbox Prototype Materials.meta
