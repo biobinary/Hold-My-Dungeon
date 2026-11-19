@@ -14,7 +14,6 @@ public sealed class DefaultMode : IInteractionMode {
 	
 	private readonly List<Vector2Int> m_reachableCells = new();
 	private readonly Dictionary<Vector2Int, MovementPlan> m_reachablePlans = new();
-	private readonly List<Unit> m_hoveredCellUnits = new();
 
 	private bool m_isActive;
 	private bool m_hasRangeCache;
@@ -97,15 +96,10 @@ public sealed class DefaultMode : IInteractionMode {
 
 		if (!m_isActive || !target.HasHit || target.Object == null)
 			return;
-
-		if (!m_gridSystem.TryGetGridPosition(target.Position, out Vector2Int hoveredCell))
-			return;
-
 		Unit targetUnit = target.Object.GetComponentInParent<Unit>();
-		Unit hoveredUnit = ResolveHoveredUnit(target, targetUnit, hoveredCell);
-		
-		if (hoveredUnit != null)
-			m_requestInspect?.Invoke(hoveredUnit);
+
+		if (CanShowUnitGridIndicator(targetUnit))
+			m_requestInspect?.Invoke(targetUnit);
 
 	}
 
@@ -161,9 +155,7 @@ public sealed class DefaultMode : IInteractionMode {
 
 		Unit targetUnit = target.Object.GetComponentInParent<Unit>();
 		MovementPlan previewPlan = UpdateMovementHover(targetUnit, hoveredCell);
-		Unit hoveredUnit = ResolveHoveredUnit(target, targetUnit, hoveredCell);
-		
-		UpdateUnitGridHover(hoveredUnit, previewPlan);
+		UpdateUnitGridHover(CanShowUnitGridIndicator(targetUnit) ? targetUnit : null, previewPlan);
 
 	}
 
@@ -187,35 +179,6 @@ public sealed class DefaultMode : IInteractionMode {
 		ExpectedActionPointCost = 0;
 		m_targetingPreviewPresenter?.SetHoveredCell(null);
 		m_targetingPreviewPresenter?.ShowPathNavigation(null);
-	}
-
-	private Unit ResolveHoveredUnit(WorldTarget target, Unit targetUnit, Vector2Int hoveredCell) {
-
-		if (targetUnit != null)
-			return CanShowUnitGridIndicator(targetUnit) ? targetUnit : null;
-
-		if (target.Collider == null)
-			return null;
-
-		if (!m_gridSystem.TryGetGridObject(hoveredCell, out GridObject cell))
-			return null;
-
-		cell.AppendUnitsTo(m_hoveredCellUnits);
-		Unit hoveredUnit = null;
-
-		foreach (Unit unit in m_hoveredCellUnits) {
-			
-			if (!CanShowUnitGridIndicator(unit))
-				continue;
-
-			hoveredUnit = unit;
-			break;
-		
-		}
-
-		m_hoveredCellUnits.Clear();
-		return hoveredUnit;
-
 	}
 
 	private bool CanShowUnitGridIndicator(Unit unit) {
