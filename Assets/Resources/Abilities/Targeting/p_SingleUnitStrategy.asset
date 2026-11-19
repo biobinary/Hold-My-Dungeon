@@ -10,5 +10,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 785e4b66602e70d4bb7604d04dbc61eb, type: 3}
-  m_Name: p_EnemyMeleeStrategy
-  m_EditorClassIdentifier: Assembly-CSharp::SingleMeleeStrategy
+  m_Name: p_SingleUnitStrategy
+  m_EditorClassIdentifier: Assembly-CSharp::SingleUnitStrategy

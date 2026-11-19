@@ -3,10 +3,10 @@ using System;
 using UnityEngine;
 
 [CreateAssetMenu(
-	fileName = "SingleMeleeStrategy",
-	menuName = "Abilities/Targeting/Single Melee"
+	fileName = "SingleUnitStrategy",
+	menuName = "Abilities/Targeting/Single Unit"
 )]
-public sealed class EnemyMeleeStrategy : AbilityTargetingStrategy {
+public sealed class SingleUnitStrategy : AbilityTargetingStrategy {
 
 	public override IAbilityTargetingSession CreateSession(
 		Unit caster,
