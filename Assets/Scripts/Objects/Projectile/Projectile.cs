@@ -13,7 +13,8 @@ public class Projectile : MonoBehaviour {
 
 	private ProjectileConfiguration m_projectileConfiguration;
 	private Unit m_owner;
-	private Action<RaycastHit> m_onHit;
+	private Action<Unit, RaycastHit> m_onHit;
+	private bool m_canBeReflected;
 	private LayerMask m_collisionLayers;
 	private Vector3 m_direction;
 	private float m_remainingDistance;
@@ -40,6 +41,27 @@ public class Projectile : MonoBehaviour {
 		LayerMask collisionLayers,
 		float extraTravelDistance = 0f,
 		Action<RaycastHit> onHit = null) {
+
+		Action<Unit, RaycastHit> handleHit = onHit == null ? null : (_, hit) => onHit(hit);
+		return Launch(
+			owner,
+			targetPosition,
+			configuration,
+			collisionLayers,
+			extraTravelDistance,
+			handleHit,
+			canBeReflected: false
+		);
+	}
+
+	internal bool Launch(
+		Unit owner,
+		Vector3 targetPosition,
+		ProjectileConfiguration configuration,
+		LayerMask collisionLayers,
+		float extraTravelDistance,
+		Action<Unit, RaycastHit> onHit,
+		bool canBeReflected) {
 
 		bool isProjectiveAvailable = (
 			!m_isLaunched &&
@@ -69,12 +91,10 @@ public class Projectile : MonoBehaviour {
 		m_projectileConfiguration = configuration;
 		m_owner = owner;
 		m_onHit = onHit;
-		m_direction = offset / distance;
-		m_remainingDistance = distance + Mathf.Max(0f, extraTravelDistance);
+		m_canBeReflected = canBeReflected;
 		m_collisionLayers = collisionLayers;
-		m_elapsedTime = 0f;
 		m_isLaunched = true;
-		transform.rotation = Quaternion.FromToRotation(Vector3.forward, m_direction);
+		SetTrajectory(offset / distance, distance + Mathf.Max(0f, extraTravelDistance));
 		
 		return true;
 
@@ -182,7 +202,11 @@ public class Projectile : MonoBehaviour {
 		if (IsFinished)
 			return;
 
-		Action<RaycastHit> onHit = m_onHit;
+		if (m_canBeReflected && TryReflect(hit))
+			return;
+
+		Unit owner = m_owner;
+		Action<Unit, RaycastHit> onHit = m_onHit;
 		IsFinished = true;
 		m_owner = null;
 		m_onHit = null;
@@ -195,7 +219,7 @@ public class Projectile : MonoBehaviour {
 					hit.normal
 				);
 
-			onHit?.Invoke(hit);
+			onHit?.Invoke(owner, hit);
 		
 		} finally {
 		
@@ -204,6 +228,85 @@ public class Projectile : MonoBehaviour {
 		
 		}
 
+	}
+
+	private bool TryReflect(RaycastHit hit) {
+		
+		Unit attacker = m_owner;
+		Unit reflector = hit.collider.GetComponentInParent<Unit>();
+		
+		if (reflector == null || !reflector.isActiveAndEnabled)
+			return false;
+		
+		if (!reflector.IsAlive || reflector.IsKnockdown)
+			return false;
+		
+		if (reflector.UnitFaction == UnitFaction.None || attacker.UnitFaction == UnitFaction.None)
+			return false;
+
+		UnitStatusEffects statusEffects = reflector.UnitStatusEffects;
+		StatusEffectInstance protection = SpellReversalStatusEffect.FindActive(statusEffects);
+		
+		if (protection == null)
+			return false;
+		
+		if (!TryFindReturnTarget(attacker, out Bounds targetBounds))
+			return false;
+
+		Vector3 offset = targetBounds.center - transform.position;
+		float distance = offset.magnitude;
+		
+		if (!(distance > Mathf.Epsilon) || float.IsInfinity(distance))
+			return false;
+
+		m_owner = reflector;
+		SetTrajectory(offset / distance, distance + targetBounds.extents.magnitude);
+		statusEffects.Remove(protection);
+	
+		return true;
+	
+	}
+
+	private bool TryFindReturnTarget(Unit attacker, out Bounds targetBounds) {
+		
+		targetBounds = default;
+		Transform targetPoint = attacker.TargetPoint;
+		Vector3 aimPosition = targetPoint != null && targetPoint.gameObject.activeInHierarchy
+			? targetPoint.position
+			: attacker.transform.position;
+		
+		float nearestDistance = float.PositiveInfinity;
+
+		foreach (Collider collider in attacker.GetComponentsInChildren<Collider>()) {
+		
+			if (!collider.enabled || collider.isTrigger)
+				continue;
+			
+			if ((m_collisionLayers.value & (1 << collider.gameObject.layer)) == 0)
+				continue;
+			
+			if (collider.GetComponentInParent<Unit>() != attacker)
+				continue;
+
+			Bounds bounds = collider.bounds;
+			float distance = (bounds.center - aimPosition).sqrMagnitude;
+			if (distance >= nearestDistance)
+				continue;
+
+			nearestDistance = distance;
+			targetBounds = bounds;
+		
+		}
+
+		return nearestDistance < float.PositiveInfinity;
+	
+	}
+
+	private void SetTrajectory(Vector3 direction, float distance) {
+		m_direction = direction;
+		m_remainingDistance = distance;
+		m_elapsedTime = 0f;
+		transform.rotation = Quaternion.FromToRotation(Vector3.forward, direction);
 	}
 
 	public void Cancel() {

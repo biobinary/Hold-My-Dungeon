@@ -110,7 +110,8 @@ public class ProjectileAction : IUnitAction {
 					m_projectileConfiguration,
 					collisionLayers,
 					extraTravelDistance,
-					HandleHit))
+					HandleHit,
+					canBeReflected: true))
 					yield break;
 
 			}
@@ -154,39 +155,39 @@ public class ProjectileAction : IUnitAction {
 
 	}
 
-	private void HandleHit(RaycastHit hit) {
+	private void HandleHit(Unit source, RaycastHit hit) {
 
 		Unit target = hit.collider.GetComponentInParent<Unit>();
 		if (target == null)
 			return;
 
 		bool isSourceValid = (
-			m_actor != null &&
-			m_actor.isActiveAndEnabled &&
-			m_actor.IsAlive &&
-			!m_actor.IsKnockdown &&
-			m_actor.UnitFaction != UnitFaction.None
+			source != null &&
+			source.isActiveAndEnabled &&
+			source.IsAlive &&
+			!source.IsKnockdown &&
+			source.UnitFaction != UnitFaction.None
 		);
 
 		bool isTargetValid = (
 			target.isActiveAndEnabled &&
 			target.IsAlive &&
 			!target.IsKnockdown &&
-			target != m_actor &&
+			target != source &&
 			target.UnitFaction != UnitFaction.None
 		);
 
 		if (!isSourceValid || !isTargetValid)
 			return;
 
-		ResolveDamageAndStatus(target);
+		ResolveDamageAndStatus(source, target);
 
 	}
 
-	private void ResolveDamageAndStatus(Unit target) {
+	private void ResolveDamageAndStatus(Unit source, Unit target) {
 
 		DamageContext context = new(
-			m_actor,
+			source,
 			target,
 			m_projectileConfiguration.DamageType,
 			m_projectileConfiguration.BaseDamage,
