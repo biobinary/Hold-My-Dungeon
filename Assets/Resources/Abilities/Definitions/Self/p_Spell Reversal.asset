@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: p_Spell Reversal
   m_EditorClassIdentifier: Assembly-CSharp::ApplyStatusToSelfAbilityDefinition
   m_abilityID: Spell Reversal
-  m_abilityDescription: Reflects one spell projectile back at its attacker. Lasts for two round.
+  m_abilityDescription: Reflects one spell projectile back at its attacker. Lasts for one round.
   m_abilityIcon: {fileID: 21300000, guid: 64bddd9fd7dfc8d4faed0ea0d4d144f9, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 2f2a5638360ed2c469de903ae59e8b8b, type: 2}
   m_targetRules:

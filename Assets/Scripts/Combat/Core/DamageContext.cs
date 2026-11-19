@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,6 +21,8 @@ public readonly struct DamageTransfer {
 }
 
 public class DamageContext {
+
+	internal event Action DamageWillApply;
 	
 	public Unit Source { get; }
 	public Unit Target { get; }
@@ -50,6 +53,16 @@ public class DamageContext {
 		IsProjectile = isProjectile;
 		IsTransferred = isTransferred;
 
+	}
+
+	internal void CompleteDamageApplication(bool willApply) {
+	
+		Action onDamageWillApply = DamageWillApply;
+		DamageWillApply = null;
+		
+		if (willApply)
+			onDamageWillApply?.Invoke();
+	
 	}
 
 	public void TransferDamage(Unit receiver, float percentage) {

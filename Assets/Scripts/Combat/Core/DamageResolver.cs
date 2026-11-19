@@ -33,9 +33,12 @@ public static class DamageResolver {
 			Mathf.RoundToInt(context.Damage)
 		);
 
-		if (finalDamage > 0) {
-			context.Target.UnitHealth.TakeDamage(finalDamage);
-		}
+		UnitHealth health = context.Target.UnitHealth;
+		
+		bool willApplyDamage = finalDamage > 0 && health.HasHealth;
+		context.CompleteDamageApplication(willApplyDamage);
+		if (willApplyDamage)
+			health.TakeDamage(finalDamage);
 
 		foreach (DamageTransfer transfer in context.Transfers) {
 

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0677d75f8f2a4394b9448bed2964d5d6, type: 3}
+  m_Name: p_Resonant Defense
+  m_EditorClassIdentifier: Assembly-CSharp::ApplyStatusToSelfAbilityDefinition
+  m_abilityID: Resonant Defense
+  m_abilityDescription: For one round, taking damage from a source reduces the next hit from that source by 50%. Once per source.
+  m_abilityIcon: {fileID: 21300000, guid: b6cc2f0c599e1b946b8ce8c2822e818f, type: 3}
+  m_abilityStrategy: {fileID: 11400000, guid: 2f2a5638360ed2c469de903ae59e8b8b, type: 2}
+  m_targetRules:
+    m_selection: 2
+    m_relation: 1
+    m_rangeMode: 0
+    m_targetCount: 1
+    m_requireLineOfSight: 0
+    m_obstacleLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    m_targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    m_requireEmptyCell: 0
+    m_requireWalkableCell: 0
+  m_APCost: 1
+  m_range: 0
+  m_impactRadius: 0
+  m_cooldown: 0
+  m_animationData:
+    prepareState: Magic_Prepare
+    castState: Magic_Attack_02
+  m_vfxProfile: {fileID: 11400000, guid: e12f578ee1781cf428d5c55697c243e3, type: 2}
+  m_statusEffect: {fileID: 11400000, guid: c9cf121462254ab8a33f134e5e7fd747, type: 2}

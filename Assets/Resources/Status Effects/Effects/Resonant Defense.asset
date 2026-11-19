@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9511b8ea5a084b64986b50618f4c3ad2, type: 3}
+  m_Name: Resonant Defense
+  m_EditorClassIdentifier: Assembly-CSharp::ResonantDefenseStatusEffect
+  m_displayName: Resonant Defense
+  m_descriptions: After taking damage from a source, reduce the next hit from that source by 50%. Once per source.
+  m_durationTurns: 1
+  m_explorationTickIntervalSeconds: 5
+  m_maxStacks: 1
+  m_reapplyMode: 0
