@@ -41,8 +41,6 @@ MonoBehaviour:
   m_projectileConfiguration:
     Speed: 24
     MaxLifetime: 5
-    BaseDamage: 3
-    DamageType: 0
-    StatusEffects: []
   m_baseDamage: 3
+  m_damageType: 0
   m_statusEffects: []

@@ -5,7 +5,7 @@ using UnityEngine;
 public class ProjectileAction : IUnitAction {
 	
 	private readonly Unit m_actor;
-	private readonly AbilityDefinition m_definition;
+	private readonly ProjectileAbilityDefinition m_definition;
 	private readonly AbilityTarget m_abilityTarget;
 	private readonly Projectile m_projectilePrefab;
 	private readonly ProjectileConfiguration m_projectileConfiguration;
@@ -18,7 +18,7 @@ public class ProjectileAction : IUnitAction {
 
 	public ProjectileAction(
 		Unit actor,
-		AbilityDefinition definition,
+		ProjectileAbilityDefinition definition,
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration,
@@ -103,6 +103,9 @@ public class ProjectileAction : IUnitAction {
 				LayerMask obstacles = m_definition.TargetRules.ObstacleLayers;
 				LayerMask targets = m_definition.TargetRules.TargetLayers;
 				LayerMask collisionLayers = obstacles | targets;
+
+				if (m_definition.BaseDamage <= 0)
+					yield break;
 
 				if (!projectile.Launch(
 					m_actor,
@@ -189,8 +192,8 @@ public class ProjectileAction : IUnitAction {
 		DamageContext context = new(
 			source,
 			target,
-			m_projectileConfiguration.DamageType,
-			m_projectileConfiguration.BaseDamage,
+			m_definition.BaseDamageType,
+			m_definition.BaseDamage,
 			isProjectile: true
 		);
 
@@ -204,8 +207,7 @@ public class ProjectileAction : IUnitAction {
 
 		if (isTargetValid) {
 
-			foreach (StatusEffectDefinition effect in
-				m_projectileConfiguration.StatusEffects) {
+			foreach (StatusEffectDefinition effect in m_definition.StatusEffects) {
 
 				if (effect == null)
 					continue;

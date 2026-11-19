@@ -27,11 +27,9 @@ public class Projectile : MonoBehaviour {
 	public bool IsFinished { get; private set; }
 
 	public bool IsConfigurationValid(ProjectileConfiguration configuration) {
-		return (
-			configuration.Speed > 0f && !float.IsInfinity(configuration.Speed) &&
-			configuration.MaxLifetime > 0f && !float.IsInfinity(configuration.MaxLifetime) &&
-			configuration.BaseDamage > 0 && !float.IsInfinity(configuration.BaseDamage)
-		);
+		bool isSpeedValid = configuration.Speed > 0f && !float.IsInfinity(configuration.Speed);
+		bool isLifetimeValid = configuration.MaxLifetime > 0f && !float.IsInfinity(configuration.MaxLifetime);
+		return isSpeedValid && isLifetimeValid;
 	}
 
 	public bool Launch(

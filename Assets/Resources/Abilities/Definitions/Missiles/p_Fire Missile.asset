@@ -41,7 +41,7 @@ MonoBehaviour:
   m_projectileConfiguration:
     Speed: 24
     MaxLifetime: 5
-    BaseDamage: 10
-    DamageType: 2
-    StatusEffects:
-    - {fileID: 11400000, guid: 4590c0dd010d29b4490eaf33870bb725, type: 2}
+  m_baseDamage: 10
+  m_damageType: 2
+  m_statusEffects:
+  - {fileID: 11400000, guid: 4590c0dd010d29b4490eaf33870bb725, type: 2}

@@ -8,9 +8,16 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 	[SerializeField] private Projectile m_projectilePrefab;
 	[SerializeField] private ProjectileConfiguration m_projectileConfiguration;
 
-	internal int BaseDamage => m_projectileConfiguration.BaseDamage;
-	internal DamageType BaseDamageType => m_projectileConfiguration.DamageType;
-	internal IReadOnlyList<StatusEffectDefinition> StatusEffects => m_projectileConfiguration.StatusEffects;
+	[Header("Damage")]
+	[SerializeField, Min(1)] private int m_baseDamage;
+	[SerializeField] private DamageType m_damageType = DamageType.None;
+
+	[Header("Status Effects")]
+	[SerializeField] private List<StatusEffectDefinition> m_statusEffects = new();
+
+	internal int BaseDamage => m_baseDamage;
+	internal DamageType BaseDamageType => m_damageType;
+	internal IReadOnlyList<StatusEffectDefinition> StatusEffects => m_statusEffects;
 
 	internal bool HasValidProjectileConfiguration {
 		
@@ -20,6 +27,9 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 				return false;
 
 			if (!m_projectilePrefab.gameObject.activeSelf || StatusEffects == null)
+				return false;
+
+			if (BaseDamage <= 0)
 				return false;
 
 			return m_projectilePrefab.IsConfigurationValid(
