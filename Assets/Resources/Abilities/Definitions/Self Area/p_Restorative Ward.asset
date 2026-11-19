@@ -42,6 +42,6 @@ MonoBehaviour:
   m_persistentAreaPrefab: {fileID: 0}
   m_baseDamage: 0
   m_damageType: 0
-  m_healAmount: 5
+  m_healAmount: 10
   m_statusEffects:
   - {fileID: 11400000, guid: db053204f69afcb40b5f76becad5a9ae, type: 2}

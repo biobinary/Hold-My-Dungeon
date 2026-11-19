@@ -72,4 +72,8 @@ public abstract class StatusEffectDefinition : ScriptableObject {
 
 	}
 
+	public virtual void RedirectIncomingDamage(
+		StatusEffectInstance effect, DamageContext context) {
+	}
+
 }

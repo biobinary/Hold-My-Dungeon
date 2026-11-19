@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Warded
   m_EditorClassIdentifier: Assembly-CSharp::WardedStatusEffect
   m_displayName: Warded
-  m_descriptions: Reduces all incoming damage by 50%
+  m_descriptions: Reduces all incoming damage by 25%
   m_durationTurns: 2
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 1
   m_reapplyMode: 2
-  m_damageReduction: 0.5
+  m_damageReduction: 0.25

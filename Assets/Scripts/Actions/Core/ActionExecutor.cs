@@ -54,6 +54,7 @@ public class ActionExecutor : MonoBehaviour<
 		IUnitAction action = ability.Definition.CreateAction(
 			caster, 
 			target,
+			m_combatManager,
 			m_abilityVFXController
 		);
 		

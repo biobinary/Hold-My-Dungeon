@@ -8,6 +8,7 @@ public class SpinAbilityDefinition : AbilityDefinition {
 	public override IUnitAction CreateAction(
 		Unit caster, 
 		AbilityTarget target, 
+		CombatManager combatManager,
 		AbilityVFXController abilityVFXController = null) {
 		
 		return new SpinAction(

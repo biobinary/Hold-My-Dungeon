@@ -63,6 +63,7 @@ public abstract class AbilityDefinition : ScriptableObject {
 	public abstract IUnitAction CreateAction(
         Unit caster,
         AbilityTarget target,
+		CombatManager combatManager,
 		AbilityVFXController abilityVFXController = null
 	);
 

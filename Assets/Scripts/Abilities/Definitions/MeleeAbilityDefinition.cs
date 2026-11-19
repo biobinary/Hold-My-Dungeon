@@ -15,6 +15,7 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 	public override IUnitAction CreateAction(
 		Unit caster, 
 		AbilityTarget target, 
+		CombatManager combatManager,
 		AbilityVFXController abilityVFXController = null) {
 		
 		IUnitAction action = new MeleeAction(

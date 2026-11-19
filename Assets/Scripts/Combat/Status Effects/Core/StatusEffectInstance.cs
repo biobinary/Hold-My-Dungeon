@@ -4,7 +4,9 @@ public sealed class StatusEffectInstance {
 
 	public StatusEffectDefinition Definition { get; }
 	public Unit Owner { get; }
-
+	
+	public Unit Source { get; private set; }
+	
 	public int RemainingTurns { get; private set; }
 	public int Stacks { get; private set; } = 1;
 	
@@ -15,10 +17,12 @@ public sealed class StatusEffectInstance {
 	public StatusEffectInstance(
 		StatusEffectDefinition definition, 
 		Unit owner,
-		int phase) {
+		int phase,
+		Unit source = null) {
 		
 		Definition = definition;
 		Owner = owner;
+		Source = source;
 
 		RemainingTurns = definition.DurationTurns;
 		LastAppliedPhase = phase;
@@ -26,7 +30,7 @@ public sealed class StatusEffectInstance {
 
 	}
 
-	public void Reapply(int phase) {
+	public void Reapply(int phase, Unit source) {
 
 		switch(Definition.ReapplyMode) {
 
@@ -40,6 +44,7 @@ public sealed class StatusEffectInstance {
 
 		}
 
+		Source = source;
 		RemainingTurns = Definition.DurationTurns;
 		LastAppliedPhase = phase;
 		

@@ -51,7 +51,8 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 	}
 
-	public bool TryApply(StatusEffectDefinition definition) {
+	public bool TryApply(
+		StatusEffectDefinition definition, Unit source = null) {
 
 		if (definition == null || definition.DurationTurns <= 0)
 			return false;
@@ -74,7 +75,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 				return true;
 
 			StatusEffectInstance instance = m_activeEffects[index];
-			instance.Reapply(phase);
+			instance.Reapply(phase, source);
 			definition.OnReapplied(instance);
 
 			OnEffectsChanged?.Invoke();
@@ -84,7 +85,8 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 			StatusEffectInstance instance = new StatusEffectInstance(
 				definition,
 				m_unit,
-				phase
+				phase,
+				source
 			);
 
 			m_activeEffects.Add(instance);
@@ -207,10 +209,10 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 
 				int previousRemainingTurns = effect.RemainingTurns;
 				bool expired = isInCombat ? effect.AdvanceTurn(phase) : effect.AdvanceDuration();
-				
+
 				if (expired)
-					m_activeEffects.Remove(effect);
-				
+					Remove(effect);
+
 				if (effect.RemainingTurns != previousRemainingTurns)
 					effectsChanged = true;
 			
@@ -235,36 +237,45 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 	
 	}
 
-	public bool Remove(StatusEffectDefinition definition) {
-		
-		if (definition == null)
+	public bool Remove(StatusEffectInstance effect) {
+	
+		if (effect == null || !m_activeEffects.Remove(effect))
 			return false;
 
+		OnEffectRemoved?.Invoke(effect);
+		OnEffectsChanged?.Invoke();
+
+		return true;
+	
+	}
+
+	public bool Remove(StatusEffectDefinition definition) {
+		
 		int index = FindEffectIndex(definition);
+
 		if (index < 0)
 			return false;
 
-		StatusEffectInstance effect = m_activeEffects[index];
-		m_activeEffects.RemoveAt(index);
-
-		OnEffectRemoved?.Invoke(effect);
-        OnEffectsChanged?.Invoke();
-
-		return true;
+		return Remove(m_activeEffects[index]);
 
 	}
 
+
 	public void Clear() {
-	
-		bool hadEffects = m_activeEffects.Count > 0;
 		
+		var snapshot = m_activeEffects.ToArray();
+
 		m_activeEffects.Clear();
 		m_lastProcessedPhase = 0;
-		
-		if (hadEffects)
+
+		foreach (var effect in snapshot)
+			OnEffectRemoved?.Invoke(effect);
+
+		if (snapshot.Length > 0)
 			OnEffectsChanged?.Invoke();
 	
 	}
+
 
 	private UnitHealth GetEligibleHealth() {
 
@@ -355,5 +366,23 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		}
 
 	}
+
+
+	public void RedirectIncomingDamage(DamageContext context) {
+
+		foreach (var effect in m_activeEffects.ToArray()) {
+		
+			if (!m_activeEffects.Contains(effect))
+				continue;
+
+			effect.Definition.RedirectIncomingDamage(
+				effect,
+				context
+			);
+		
+		}
+
+	}
+
 
 }

@@ -22,6 +22,7 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 	public override IUnitAction CreateAction(
 		Unit caster, 
 		AbilityTarget target, 
+		CombatManager combatManager,
 		AbilityVFXController abilityVFXController = null) {
 		
 		IUnitAction groundAreaAction = new GroundAreaAction(

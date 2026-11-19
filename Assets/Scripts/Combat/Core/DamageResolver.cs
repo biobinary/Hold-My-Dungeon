@@ -1,13 +1,16 @@
+
 using UnityEngine;
 
 public static class DamageResolver {
-
 	public static int Resolve(DamageContext context) {
-	
+
 		if (context == null || context.Target == null)
 			return 0;
 
-		if (context.Source != null) {
+		if (!context.Target.IsAlive || context.Target.IsKnockdown)
+			return 0;
+
+		if (!context.IsTransferred && context.Source != null) {
 			context.Source.UnitStatusEffects
 				.ModifyOutgoingDamage(context);
 		}
@@ -15,13 +18,49 @@ public static class DamageResolver {
 		context.Target.UnitStatusEffects
 			.ModifyIncomingDamage(context);
 
-		int finalDamage = Mathf.Max(
-			0, Mathf.CeilToInt(context.Damage)
+		context.Damage = Mathf.Max(
+			0,
+			Mathf.CeilToInt(context.Damage)
 		);
 
-		context.Target.UnitHealth.TakeDamage(finalDamage);
+		if (!context.IsTransferred) {
+			context.Target.UnitStatusEffects
+				.RedirectIncomingDamage(context);
+		}
+
+		int finalDamage = Mathf.Max(
+			0,
+			Mathf.RoundToInt(context.Damage)
+		);
+
+		if (finalDamage > 0) {
+			context.Target.UnitHealth.TakeDamage(finalDamage);
+		}
+
+		foreach (DamageTransfer transfer in context.Transfers) {
+
+			if (transfer.Target == null)
+				continue;
+
+			if (!transfer.Target.IsAlive || transfer.Target.IsKnockdown || 
+				!transfer.Target.IsOnGrid)
+				continue;
+
+			DamageContext transferredContext = new DamageContext(
+				source: context.Source,
+				target: transfer.Target,
+				baseDamage: transfer.Amount,
+				type: context.Type,
+				isProjectile: false,
+				isTransferred: true
+			);
+
+			Resolve(transferredContext);
+
+		}
 
 		return finalDamage;
+
 	}
 
 }
