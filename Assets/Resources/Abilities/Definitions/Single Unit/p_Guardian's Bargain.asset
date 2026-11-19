@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f54b8b90d9742af943ee4e72437823f, type: 3}
+  m_Name: p_Guardian's Bargain
+  m_EditorClassIdentifier: Assembly-CSharp::ApplyStatusToUnitAbilityDefinition
+  m_abilityID: Guardian's Bargain
+  m_abilityDescription: 
+  m_abilityIcon: {fileID: 21300000, guid: 9a2a4d7205398e94bb80d9c2703977e7, type: 3}
+  m_abilityStrategy: {fileID: 11400000, guid: 7f541161f898d1b4cacc04a214d61efa, type: 2}
+  m_targetRules:
+    m_selection: 1
+    m_relation: 1
+    m_rangeMode: 2
+    m_targetCount: 1
+    m_requireLineOfSight: 1
+    m_obstacleLayers:
+      serializedVersion: 2
+      m_Bits: 257
+    m_targetLayers:
+      serializedVersion: 2
+      m_Bits: 64
+    m_requireEmptyCell: 0
+    m_requireWalkableCell: 0
+  m_APCost: 2
+  m_range: 14
+  m_impactRadius: 0
+  m_cooldown: 0
+  m_animationData:
+    prepareState: Magic_Prepare
+    castState: Magic_Attack_02
+  m_vfxProfile: {fileID: 11400000, guid: 381d84b9e02a234499d6628d548d884a, type: 2}
+  m_statusEffect: {fileID: 11400000, guid: d6f47c6bce2a7af4a8069b958cb9862e, type: 2}

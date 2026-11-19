@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80003c38664172142a72e076de33c2cf, type: 3}
+  m_Name: p_VFX_Guardian's Bargain
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityVFXProfile
+  m_entries:
+  - Phase: 0
+    Prefab: {fileID: 8272130947716483232, guid: b69c8fa90ca038d4495a7aa97edddce9, type: 3}
+    SpawnPoint: 0
+    FollowAnchor: 0
+    KeepPrefabRotation: 1
+    ScaleToAreaRadius: 0
+    ReferenceRadius: 0
+  - Phase: 3
+    Prefab: {fileID: 2466685731999384527, guid: 5d475bd8d98442142a3d08bda2b8e239, type: 3}
+    SpawnPoint: 0
+    FollowAnchor: 0
+    KeepPrefabRotation: 1
+    ScaleToAreaRadius: 0
+    ReferenceRadius: 0

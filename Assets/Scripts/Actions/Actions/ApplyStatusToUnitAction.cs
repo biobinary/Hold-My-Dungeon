@@ -7,6 +7,7 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 	private readonly AbilityTarget m_target;
 	private readonly StatusEffectDefinition m_statusEffect;
 	private readonly CombatManager m_combatManager;
+	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly List<Unit> m_allies = new();
 
 	public Unit Actor { get; }
@@ -17,13 +18,15 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 		AbilityDefinition definition,
 		AbilityTarget target,
 		StatusEffectDefinition statusEffect,
-		CombatManager combatManager) {
+		CombatManager combatManager,
+		AbilityVFXController abilityVFXController) {
 
 		Actor = actor;
 		m_definition = definition;
 		m_target = target;
 		m_statusEffect = statusEffect;
 		m_combatManager = combatManager;
+		m_abilityVFXController = abilityVFXController;
 
 	}
 
@@ -33,10 +36,13 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 			return false;
 
 		if (m_statusEffect is SoulLinkStatusEffect soulLink) {
+			
 			if (!TryCopyCombatAllies())
 				return false;
+			
 			if (!SoulLinkRules.CanLink(Actor, m_target.TargetUnit, soulLink, m_allies))
 				return false;
+		
 		}
 
 		return targetEffects.CanApply(m_statusEffect);
@@ -48,24 +54,45 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 		if (!TryGetTargetEffects(out UnitStatusEffects targetEffects))
 			yield break;
 
+		Unit target = m_target.TargetUnit;
+		
 		if (m_statusEffect is SoulLinkStatusEffect soulLink) {
-			if (TryCopyCombatAllies())
-				SoulLinkRules.TryLink(Actor, m_target.TargetUnit, soulLink, m_allies);
-
+			
+			if (!TryCopyCombatAllies())
+				yield break;
+			
+			if (!SoulLinkRules.TryLink(Actor, target, soulLink, m_allies))
+				yield break;
+		
+		} else if (!targetEffects.TryApply(m_statusEffect, Actor)) {
 			yield break;
+		
 		}
 
-		targetEffects.TryApply(m_statusEffect, Actor);
+		if (m_abilityVFXController == null || target == null)
+			yield break;
+
+		UnitVFXAnchors targetAnchors = target.GetComponent<UnitVFXAnchors>();
+		if (targetAnchors == null)
+			yield break;
+
+		m_abilityVFXController.PlayImpact(
+			m_definition.VFXProfile,
+			targetAnchors.CreateContext()
+		);
 
 	}
 
 	private bool TryGetTargetEffects(out UnitStatusEffects targetEffects) {
 
 		targetEffects = null;
+		
 		if (m_statusEffect == null || m_statusEffect.DurationTurns <= 0)
 			return false;
+		
 		if (m_definition == null || m_definition.TargetRules?.Selection != AbilityTargetSelection.SingleUnit)
 			return false;
+		
 		if (!AbilityTargetValidator.IsSelectionValid(m_definition, Actor, m_target))
 			return false;
 

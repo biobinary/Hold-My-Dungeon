@@ -19,7 +19,8 @@ public sealed class ApplyStatusToUnitAbilityDefinition : AbilityDefinition {
 			this,
 			target,
 			m_statusEffect,
-			combatManager
+			combatManager,
+			abilityVFXController
 		);
 
 		return new CastAction(action, AnimationData, abilityVFXController, this);
