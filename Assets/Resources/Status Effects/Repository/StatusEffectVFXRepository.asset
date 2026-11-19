@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96abe59d5cdd49bc995e438ed6d08053, type: 3}
+  m_Name: StatusEffectVFXRepository
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectVFXRepository
+  m_entries:
+  - Definition: {fileID: 11400000, guid: db053204f69afcb40b5f76becad5a9ae, type: 2}
+    Prefab: {fileID: 3280233411586636078, guid: 2f31ba84bb49cba4c87a6a0c840d7b22, type: 3}
+  - Definition: {fileID: 11400000, guid: 4590c0dd010d29b4490eaf33870bb725, type: 2}
+    Prefab: {fileID: 6637772247382763464, guid: 62f864c9dadc0ef43b9282de7b89f72e, type: 3}
+  - Definition: {fileID: 11400000, guid: a5d20165f4474484289a852de1824a2d, type: 2}
+    Prefab: {fileID: 6236252536840137327, guid: c49f29353f88ae0478c31740cad16d7f, type: 3}
+  - Definition: {fileID: 11400000, guid: 784bab5b118b37545bbe39da8cbee410, type: 2}
+    Prefab: {fileID: 8463357702323571939, guid: 6d8e9bad65484d64c9d75c80c656de9f, type: 3}

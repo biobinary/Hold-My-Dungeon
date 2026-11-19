@@ -312,6 +312,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2661029126101402728}
   - component: {fileID: 7241458209142804836}
+  - component: {fileID: 2609949936848812808}
   m_Layer: 7
   m_Name: Unit Status Effects
   m_TagString: Untagged
@@ -347,6 +348,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitStatusEffects
   m_unit: {fileID: 865650142890294005}
+--- !u!114 &2609949936848812808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5299696297443549059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fddf8bd61419430c9b8a14968c38b0be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitStatusEffectVFX
+  m_statusEffects: {fileID: 7241458209142804836}
+  m_repository: {fileID: 11400000, guid: 17de7e0142344bdba79d748148a1d921, type: 2}
+  m_anchor: {fileID: 4102518555337956970}
 --- !u!1 &5811131115282070617
 GameObject:
   m_ObjectHideFlags: 0
