@@ -191,8 +191,8 @@ public sealed class AbilityVFXController {
 
 		anchor = point switch {
 
-			AbilityVFXSpawnPoint.Caster =>
-				context.Caster,
+			AbilityVFXSpawnPoint.Actor =>
+				context.Actor,
 
 			AbilityVFXSpawnPoint.RightHand =>
 				context.RightHand,
@@ -203,8 +203,8 @@ public sealed class AbilityVFXController {
 			AbilityVFXSpawnPoint.Sword =>
 				context.Sword,
 
-			AbilityVFXSpawnPoint.CasterBody =>
-				context.CasterBody,
+			AbilityVFXSpawnPoint.Body =>
+				context.Body,
 
 			_ => null
 

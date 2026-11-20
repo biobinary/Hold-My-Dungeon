@@ -364,6 +364,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnvironmentTurnCoordinator
   m_arcaneWallPrefab: {fileID: 612441013609384145, guid: da1970338caa8e545ad8128ad8c7e107, type: 3}
+  m_arcaneWallSpawnProbability: 0.65
 --- !u!1 &960482634
 GameObject:
   m_ObjectHideFlags: 0

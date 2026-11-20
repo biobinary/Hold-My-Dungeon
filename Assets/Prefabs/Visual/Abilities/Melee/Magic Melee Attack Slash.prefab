@@ -8433,7 +8433,7 @@ GameObject:
   - component: {fileID: 7250222546354187190}
   - component: {fileID: 3194218426012864494}
   m_Layer: 0
-  m_Name: Light Attack Slash
+  m_Name: Magic Melee Attack Slash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

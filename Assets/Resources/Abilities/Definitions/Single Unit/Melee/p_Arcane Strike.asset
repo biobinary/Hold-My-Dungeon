@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8be3660d26bd8bf4d8e80e071c328e12, type: 3}
-  m_Name: p_Light Attack
+  m_Name: p_Arcane Strike
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAbilityDefinition
-  m_abilityID: Light Attack
+  m_abilityID: Arcane Strike
+  m_abilityDescription: 
   m_abilityIcon: {fileID: 21300000, guid: 4ce555d186a697745a42b4ff6cf562dc, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 7f541161f898d1b4cacc04a214d61efa, type: 2}
   m_targetRules:
@@ -38,3 +39,5 @@ MonoBehaviour:
     castState: Physic_Melee_Attack_Light
   m_vfxProfile: {fileID: 11400000, guid: 33f3e3a10765a9f44be47f0452f36f85, type: 2}
   m_baseDamage: 3
+  m_damageType: 0
+  m_statusEffects: []

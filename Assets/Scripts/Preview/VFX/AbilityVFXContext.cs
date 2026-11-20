@@ -3,11 +3,11 @@ using UnityEngine;
 
 public readonly struct AbilityVFXContext {
 
-	public Transform Caster { get; }
+	public Transform Actor { get; }
 	public Transform RightHand { get; }
 	public Transform LeftHand { get; }
 	public Transform Sword { get; }
-	public Transform CasterBody { get; }
+	public Transform Body { get; }
 
 	public Vector3 HitPoint { get; }
 	public Vector3 HitNormal { get; }
@@ -15,17 +15,17 @@ public readonly struct AbilityVFXContext {
 	public float? RadiusWorld { get; }
 
 	public AbilityVFXContext(
-		Transform caster,
+		Transform actor,
 		Transform rightHand,
 		Transform leftHand,
 		Transform sword,
-		Transform casterBody) {
+		Transform body) {
 
-		Caster = caster;
+		Actor = actor;
 		RightHand = rightHand;
 		LeftHand = leftHand;
 		Sword = sword;
-		CasterBody = casterBody;
+		Body = body;
 
 		HitPoint = Vector3.zero;
 		HitNormal = Vector3.up;
@@ -40,11 +40,11 @@ public readonly struct AbilityVFXContext {
 		Vector3 hitNormal,
 		float? radiusWorld) {
 
-		Caster = source.Caster;
+		Actor = source.Actor;
 		RightHand = source.RightHand;
 		LeftHand = source.LeftHand;
 		Sword = source.Sword;
-		CasterBody = source.CasterBody;
+		Body = source.Body;
 
 		HitPoint = hitPoint;
 		HitNormal = hitNormal;

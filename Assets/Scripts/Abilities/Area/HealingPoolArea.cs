@@ -32,7 +32,7 @@ public sealed class HealingPoolArea : PersistentArea {
 
 		VFXSpawnRequest spawnRequest = new VFXSpawnRequest(
 			m_healigVFX,
-			resolvedUnitContext.Caster.position,
+			resolvedUnitContext.Actor.position,
 			Quaternion.identity,
 			Vector3.one,
 			null
