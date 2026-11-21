@@ -105,6 +105,54 @@ public sealed class TraversalQuery {
 
 	}
 
+	internal bool CanSwapPositions(Unit first, Unit second) {
+
+		CharacterController firstBody = first.UnitMotor.Controller;
+		CharacterController secondBody = second.UnitMotor.Controller;
+		if (!IsConfigurationSupported(first, firstBody) || !IsConfigurationSupported(second, secondBody))
+			return false;
+
+		Vector3 firstDestination = second.transform.position;
+		Vector3 secondDestination = first.transform.position;
+
+		if (SwapBodiesOverlap(firstBody, firstDestination, secondBody, secondDestination))
+			return false;
+
+		Physics.SyncTransforms();
+
+		return IsBodyClear(first, firstBody, firstDestination, firstDestination, second) &&
+			IsBodyClear(second, secondBody, secondDestination, secondDestination, first);
+
+	}
+
+	private static bool SwapBodiesOverlap(
+		CharacterController first,
+		Vector3 firstDestination,
+		CharacterController second,
+		Vector3 secondDestination) {
+
+		GetBodyCapsule(
+			first, 
+			firstDestination, 
+			out Vector3 firstBottom, 
+			out Vector3 firstTop
+		);
+		
+		GetBodyCapsule(
+			second, 
+			secondDestination, 
+			out Vector3 secondBottom, 
+			out Vector3 secondTop
+		);
+
+		Vector3 gap = firstBottom - secondBottom;
+		gap.y = Mathf.Max(0f, Mathf.Max(firstBottom.y - secondTop.y, secondBottom.y - firstTop.y));
+		float combinedRadius = first.radius + second.radius;
+		
+		return gap.sqrMagnitude < combinedRadius * combinedRadius;
+
+	}
+
 	private Vector3 GetCellPosition(Unit actor, Vector2Int cell) {
 		Vector3 position = m_gridSystem.GridMap.GridToWorld(cell.x, cell.y);
 		position.y = actor.transform.position.y;
@@ -120,18 +168,16 @@ public sealed class TraversalQuery {
 		Unit actor,
 		CharacterController body,
 		Vector3 start,
-		Vector3 end) {
+		Vector3 end,
+		Unit departingUnit = null) {
 
-		Vector3 center = start + body.transform.TransformVector(body.center);
-		float halfSegment = body.height * 0.5f - body.radius;
-		Vector3 bottom = center - Vector3.up * halfSegment;
-		Vector3 top = center + Vector3.up * halfSegment;
+		GetBodyCapsule(body, start, out Vector3 bottom, out Vector3 top);
 		Vector3 offset = end - start;
 
 		foreach (Collider collider in Physics.OverlapCapsule(
 			bottom, top, body.radius, m_obstacleMask, QueryTriggerInteraction.Ignore)) {
 			
-			if (IsBlockingCollider(actor, collider))
+			if (IsBlockingCollider(actor, collider, departingUnit))
 				return false;
 
 		}
@@ -144,7 +190,7 @@ public sealed class TraversalQuery {
 			bottom + offset, top + offset, body.radius, m_obstacleMask,
 			QueryTriggerInteraction.Ignore)) {
 			
-			if (IsBlockingCollider(actor, collider))
+			if (IsBlockingCollider(actor, collider, departingUnit))
 				return false;
 
 		}
@@ -153,7 +199,7 @@ public sealed class TraversalQuery {
 			bottom, top, body.radius, offset / distance, distance,
 			m_obstacleMask, QueryTriggerInteraction.Ignore)) {
 			
-			if (IsBlockingCollider(actor, hit.collider))
+			if (IsBlockingCollider(actor, hit.collider, departingUnit))
 				return false;
 		
 		}
@@ -162,14 +208,24 @@ public sealed class TraversalQuery {
 
 	}
 
-	private bool IsBlockingCollider(Unit actor, Collider collider) {
+	private static void GetBodyCapsule(
+		CharacterController body, Vector3 position, out Vector3 bottom, out Vector3 top) {
+
+		Vector3 center = position + body.transform.TransformVector(body.center);
+		Vector3 halfSegment = Vector3.up * (body.height * 0.5f - body.radius);
+		bottom = center - halfSegment;
+		top = center + halfSegment;
+
+	}
+
+	private bool IsBlockingCollider(Unit actor, Collider collider, Unit departingUnit) {
 		
 		if (collider == null || 
 			collider.isTrigger || 
 			collider.transform.IsChildOf(actor.transform))
 			return false;
 
-		return true;
+		return departingUnit == null || !collider.transform.IsChildOf(departingUnit.transform);
 
 	}
 

@@ -183,11 +183,11 @@ public class ProjectileAction : IUnitAction {
 		if (!isSourceValid || !isTargetValid)
 			return;
 
-		ResolveDamageAndStatus(source, target);
+		OnUnitHit(source, target);
 
 	}
 
-	private void ResolveDamageAndStatus(Unit source, Unit target) {
+	protected virtual void OnUnitHit(Unit source, Unit target) {
 
 		DamageContext context = new(
 			source,
@@ -200,6 +200,7 @@ public class ProjectileAction : IUnitAction {
 		DamageResolver.Resolve(context);
 
 		bool isTargetValid = (
+			target != null &&
 			target.isActiveAndEnabled &&
 			target.IsAlive &&
 			!target.IsKnockdown

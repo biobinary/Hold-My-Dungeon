@@ -143,6 +143,10 @@ public class Unit : MonoBehaviour<GridSystem> {
 
 	}
 
+	internal void SetRegisteredGridPosition(Vector2Int position) {
+		m_gridPosition = position;
+	}
+
 	public void BeginTurn() {
 		
 		if (!isActiveAndEnabled || !IsAlive || IsKnockdown)

@@ -127,6 +127,60 @@ public sealed class GridSystem {
 
 	}
 
+	internal bool TrySwapUnitPositions(Unit first, Unit second) {
+
+		if (first == second || !CanSwapUnit(first) || !CanSwapUnit(second))
+			return false;
+
+		if (!TryGetGridObject(first.GridPosition, out GridObject firstCell) ||
+			!TryGetGridObject(second.GridPosition, out GridObject secondCell) ||
+			firstCell == secondCell)
+			return false;
+
+		if (!m_query.CanSwapPositions(first, second))
+			return false;
+
+		if (m_activeGridMap.WorldToGrid(first.transform.position) != first.GridPosition ||
+			m_activeGridMap.WorldToGrid(second.transform.position) != second.GridPosition)
+			return false;
+
+		if (!GridObject.TrySwapOccupants(firstCell, first, secondCell, second))
+			return false;
+
+		UnitMotor.SwapPositions(first.UnitMotor, second.UnitMotor);
+
+		first.SetRegisteredGridPosition(secondCell.gridPosition);
+		second.SetRegisteredGridPosition(firstCell.gridPosition);
+
+		OccupancyRevision++;
+
+		Physics.SyncTransforms();
+
+		try {
+			firstCell.NotifyUnitsChanged();
+
+		} finally {
+			secondCell.NotifyUnitsChanged();
+
+		}
+
+		return true;
+
+	}
+
+	private bool CanSwapUnit(Unit unit) {
+
+		if (unit == null || !unit.isActiveAndEnabled || !unit.IsAlive || unit.IsKnockdown)
+			return false;
+
+		if (!unit.IsOnGrid || !ReferenceEquals(unit.GridSystem, this))
+			return false;
+
+		UnitMotor motor = unit.UnitMotor;
+		return motor != null && motor.isActiveAndEnabled && !motor.IsFollowingPath;
+
+	}
+
 	public int GetWidth() {
 
 		if (!HasActiveGrid)

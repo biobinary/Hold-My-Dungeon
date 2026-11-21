@@ -296,6 +296,32 @@ public class UnitMotor : MonoBehaviour {
 
 	}
 
+	internal static void SwapPositions(UnitMotor first, UnitMotor second) {
+
+		first.Stop();
+		second.Stop();
+
+		CharacterController firstBody = first.Controller;
+		CharacterController secondBody = second.Controller;
+		
+		Vector3 firstPosition = firstBody.transform.position;
+		Vector3 secondPosition = secondBody.transform.position;
+
+		firstBody.enabled = false;
+		secondBody.enabled = false;
+		
+		try {
+			firstBody.transform.position = secondPosition;
+			secondBody.transform.position = firstPosition;
+		
+		} finally {
+			firstBody.enabled = true;
+			secondBody.enabled = true;
+		
+		}
+
+	}
+
 	public IEnumerator WaitUntilArrived() {
 
 		while (isActiveAndEnabled && IsFollowingPath)

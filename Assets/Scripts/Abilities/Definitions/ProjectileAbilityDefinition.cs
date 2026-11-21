@@ -18,6 +18,8 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 	internal int BaseDamage => m_baseDamage;
 	internal DamageType BaseDamageType => m_damageType;
 	internal IReadOnlyList<StatusEffectDefinition> StatusEffects => m_statusEffects;
+	protected Projectile ProjectilePrefab => m_projectilePrefab;
+	protected ProjectileConfiguration FlightConfiguration => m_projectileConfiguration;
 
 	internal bool HasValidProjectileConfiguration {
 		
