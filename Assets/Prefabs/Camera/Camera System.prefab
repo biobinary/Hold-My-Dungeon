@@ -44,8 +44,8 @@ Camera:
   m_GameObject: {fileID: 554345026072720614}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -155,7 +155,7 @@ MonoBehaviour:
   IgnoreTimeScale: 0
   WorldUpOverride: {fileID: 0}
   ChannelMask: -1
-  UpdateMethod: 2
+  UpdateMethod: 1
   BlendUpdateMethod: 1
   LensModeOverride:
     Enabled: 0
@@ -422,7 +422,6 @@ MonoBehaviour:
   m_orbitHoldReference: {fileID: -2318635761026157837, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_orbitDeltaReference: {fileID: 3971790626949059039, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_zoomReference: {fileID: 8232804486954254924, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_refocusReference: {fileID: 5838907266091631354, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &7522100133474962036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -448,7 +447,7 @@ MonoBehaviour:
   m_initialPitch: 55
   m_pitchRange: {x: 25, y: 75}
   m_orbitSensitivity: 0.2
-  m_initialDistance: 18
-  m_distanceRange: {x: 6, y: 30}
+  m_initialDistance: 15
+  m_distanceRange: {x: 15, y: 25}
   m_zoomSpeed: 2
   m_zoomSmoothTime: 0.12
