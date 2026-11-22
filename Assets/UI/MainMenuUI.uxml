@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/MainMenuUI.uss?fileID=7433441132597879392&amp;guid=fd27a63f74ef4ff9995ae563d4bd2cb9&amp;type=3#MainMenuUI"/>
+    <ui:VisualElement name="Root" class="main-menu">
+        <ui:VisualElement name="TitleArea" class="main-menu__title-area">
+            <ui:Label name="GameTitle" text="Weird Dungeon Arena" class="main-menu__text main-menu__title"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="StartPromptArea" class="main-menu__prompt-area">
+            <ui:VisualElement name="PromptAccent" picking-mode="Ignore" class="main-menu__prompt-accent"/>
+            <ui:Label name="StartPrompt" text="Press Any Key to Start" class="main-menu__text main-menu__prompt"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
