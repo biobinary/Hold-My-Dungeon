@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01395494a6dccdc4096becd3c91be43c, type: 3}
+  m_Name: Battle Arena Level
+  m_EditorClassIdentifier: Assembly-CSharp::GridMapDefinition
+  m_width: 16
+  m_height: 16
+  m_cellSize: 4
+  m_gridDebugPreviewPrefab: {fileID: 3915212611579626605, guid: e69e412a1fce52a4fbc4955b9688ff6f, type: 3}
