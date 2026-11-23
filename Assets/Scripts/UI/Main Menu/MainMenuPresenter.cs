@@ -13,7 +13,9 @@ public sealed class MainMenuPresenter : MonoBehaviour {
 	private VisualElement m_menuRoot;
 	private Tween m_fadeTween;
 	private float m_opacity;
-	private bool m_fadeRequested;
+	private bool m_shouldBeVisible;
+
+	public bool IsFadeInComplete => m_menuRoot != null && m_opacity >= 1f && m_fadeTween == null;
 
 	private void OnEnable() {
 
@@ -45,7 +47,20 @@ public sealed class MainMenuPresenter : MonoBehaviour {
 	}
 
 	public void FadeIn() {
-		m_fadeRequested = true;
+		SetVisibilityTarget(true);
+	}
+
+	public void Hide() {
+		SetVisibilityTarget(false);
+	}
+
+	private void SetVisibilityTarget(bool visible) {
+		if (m_shouldBeVisible != visible) {
+			m_shouldBeVisible = visible;
+			m_fadeTween?.Kill();
+			m_fadeTween = null;
+		}
+
 		TryStartFade();
 	}
 
@@ -57,21 +72,25 @@ public sealed class MainMenuPresenter : MonoBehaviour {
 
 	private void TryStartFade() {
 		
-		if (!m_fadeRequested || m_menuRoot == null)
+		if (m_menuRoot == null || m_fadeTween != null)
 			return;
 
-		if (m_fadeTween != null || m_opacity >= 1f)
+		float targetOpacity = m_shouldBeVisible ? 1f : 0f;
+		if (m_opacity == targetOpacity)
 			return;
 
 		if (m_fadeDuration <= 0f) {
-			SetOpacity(1f);
+			SetOpacity(targetOpacity);
 			return;
 		}
 
-		m_fadeTween = DOTween.To(() => m_opacity, SetOpacity, 1f, m_fadeDuration)
+		m_fadeTween = DOTween.To(() => m_opacity, SetOpacity, targetOpacity, m_fadeDuration)
 			.SetEase(Ease.OutSine)
 			.SetUpdate(true)
-			.OnComplete(() => m_fadeTween = null);
+			.OnComplete(() => {
+				SetOpacity(targetOpacity);
+				m_fadeTween = null;
+			});
 	
 	}
 

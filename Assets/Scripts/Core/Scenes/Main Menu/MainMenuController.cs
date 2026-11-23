@@ -1,15 +1,26 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using Sisus.Init;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 
 public class MainMenuController : MonoBehaviour<SceneLoader> {
 
 	[Header("References")]
 	[SerializeField] private MainMenuPresenter m_mainMenuPresenter;
 	[SerializeField] private MainMenuCutscene m_cutscene;
+	[SerializeField] private CutsceneDialogue m_storyIntroduction;
+
+	public event Action OnStoryIntroductionCompleted;
 
 	private SceneLoader m_sceneLoader;
 	private Coroutine m_sceneWaitRoutine;
+	
+	private IDisposable m_startInputSubscription;
+
+	private bool m_openingCompleted;
+	private bool m_storyStarted;
 
 	protected override void Init(SceneLoader sceneLoader) {
 		m_sceneLoader = sceneLoader;
@@ -28,6 +39,15 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 
 		}
 
+		if (m_openingCompleted) {
+			
+			if (!m_storyStarted)
+				ShowStartPrompt();
+
+			return;
+
+		}
+
 		m_sceneWaitRoutine = StartCoroutine(
 			PlayIntroductionWhenSceneOpens()
 		);
@@ -35,26 +55,103 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 	}
 
 	private void OnDisable() {
+		
+		StopListeningForStartInput();
 
-		if (m_sceneWaitRoutine == null)
+		if (m_sceneWaitRoutine != null) {
+			StopCoroutine(m_sceneWaitRoutine);
+			m_sceneWaitRoutine = null;
+		}
+
+		if (m_storyStarted && m_storyIntroduction != null)
+			m_storyIntroduction.Cancel();
+
+	}
+
+	public void StartStoryIntroduction() {
+		
+		if (!CanStartStoryIntroduction())
 			return;
 
-		StopCoroutine(m_sceneWaitRoutine);
-		m_sceneWaitRoutine = null;
+		if (m_storyIntroduction == null) {
+			
+			Debug.LogError(
+				"Assign the Story Introduction cutscene dialogue.", 
+				this
+			);
+
+			return;
+
+		}
+
+		m_storyStarted = true;
+		
+		if (!m_storyIntroduction.TryPlay(
+				HandleStoryIntroductionCompleted, 
+				HandleStoryIntroductionCancelled)) {
+			
+			m_storyStarted = false;
+			return;
+
+		}
+
+		if (m_storyStarted) {
+			StopListeningForStartInput();
+			m_mainMenuPresenter.Hide();
+		}
+
+	}
+
+	private void ShowStartPrompt() {
+
+		if (m_mainMenuPresenter == null)
+			return;
+
+		m_mainMenuPresenter.FadeIn();
+		m_startInputSubscription ??= InputSystem.onAnyButtonPress.Call(HandleStartButtonPressed);
+
+	}
+
+	private void StopListeningForStartInput() {
+		m_startInputSubscription?.Dispose();
+		m_startInputSubscription = null;
+	}
+
+	private void HandleStartButtonPressed(InputControl button) {
+
+		if (button.device is not (Keyboard or Mouse or Gamepad))
+			return;
+
+		if (CanStartStoryIntroduction())
+			StartStoryIntroduction();
+
+	}
+
+	private bool CanStartStoryIntroduction() {
+
+		if (!isActiveAndEnabled || !m_openingCompleted || m_storyStarted)
+			return false;
+
+		if (!IsSceneReady() || m_mainMenuPresenter == null)
+			return false;
+
+		return m_mainMenuPresenter.IsFadeInComplete;
 
 	}
 
 	private IEnumerator PlayIntroductionWhenSceneOpens() {
 		
 		var waitUntilOpen = new WaitUntil(IsSceneReady);
-		
+
 		do {
+		
 			yield return waitUntilOpen;
 			yield return null;
-
+		
 		} while (!IsSceneReady());
 
 		m_sceneWaitRoutine = null;
+		
 		if (m_cutscene != null)
 			m_cutscene.PlayIntroduction(HandleIntroductionCompleted);
 
@@ -74,9 +171,28 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 		if (!isActiveAndEnabled || !IsSceneReady())
 			return;
 
-		if (m_mainMenuPresenter != null)
-			m_mainMenuPresenter.FadeIn();
+		m_openingCompleted = true;
+		
+		ShowStartPrompt();
 
+	}
+
+	private void HandleStoryIntroductionCompleted() {
+		
+		if (isActiveAndEnabled && IsSceneReady())
+			OnStoryIntroductionCompleted?.Invoke();
+
+	}
+
+	private void HandleStoryIntroductionCancelled() {
+		
+		m_storyStarted = false;
+		
+		if (!isActiveAndEnabled || !IsSceneReady())
+			return;
+
+		ShowStartPrompt();
+	
 	}
 
 }

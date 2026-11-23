@@ -1,17 +1,14 @@
 ﻿using System;
-using System.Collections;
 using UnityEngine;
+using UnityEngine.Playables;
 
 public class MainMenuCutscene : MonoBehaviour {
 
-	private const int IntroductionLayer = 0;
-	private static readonly int k_introductionTrigger = Animator.StringToHash("Introduction");
-	private static readonly int k_introductionState = Animator.StringToHash("Base Layer.Introduction");
-
 	[Header("References")]
-	[SerializeField] private Animator m_animator;
+	[SerializeField] private PlayableDirector m_director;
 
-	private Coroutine m_introductionRoutine;
+	private PlayableDirector m_playingDirector;
+	private Action m_onIntroductionCompleted;
 	private bool m_introductionCompleted;
 
 	public void PlayIntroduction(Action onCompleted) {
@@ -21,69 +18,75 @@ public class MainMenuCutscene : MonoBehaviour {
 			return;
 		}
 
-		if (m_introductionRoutine != null || !isActiveAndEnabled)
+		if (m_playingDirector != null || !isActiveAndEnabled)
 			return;
 
-		if (!HasActiveAnimator()) {
-			Debug.LogError("Assign an active Animator for the main menu introduction.", this);
+		if (m_director == null || !m_director.isActiveAndEnabled) {
+			
+			Debug.LogError(
+				"Assign an active PlayableDirector for the main menu introduction.", 
+				this
+			);
+
 			return;
+
 		}
 
-		var currentState = m_animator.GetCurrentAnimatorStateInfo(IntroductionLayer);
-		if (currentState.fullPathHash != k_introductionState)
-			m_animator.SetTrigger(k_introductionTrigger);
+		if (m_director.playableAsset == null || m_director.extrapolationMode != DirectorWrapMode.None) {
+			
+			Debug.LogError(
+				"Assign an introduction Timeline and set its director's Wrap Mode to None.", 
+				this
+			);
+			
+			return;
 
-		m_introductionRoutine = StartCoroutine(WaitForIntroduction(onCompleted));
-	
+		}
+
+		m_playingDirector = m_director;
+		
+		m_onIntroductionCompleted = onCompleted;
+		
+		m_playingDirector.stopped += HandleDirectorStopped;
+		m_playingDirector.time = 0d;
+		m_playingDirector.Play();
+
 	}
 
 	private void OnDisable() {
-	
-		if (m_introductionRoutine == null)
+		
+		PlayableDirector director = m_playingDirector;
+		ClearPlayback();
+
+		if (director != null)
+			director.Stop();
+
+	}
+
+	private void HandleDirectorStopped(PlayableDirector director) {
+		
+		if (director != m_playingDirector)
 			return;
 
-		StopCoroutine(m_introductionRoutine);
-		m_introductionRoutine = null;
-	
-	}
+		Action onCompleted = m_onIntroductionCompleted;
+		ClearPlayback();
 
-	private IEnumerator WaitForIntroduction(Action onCompleted) {
-	
-		while (true) {
-		
-			yield return null;
+		if (!isActiveAndEnabled || !director.isActiveAndEnabled)
+			return;
 
-			if (!HasActiveAnimator()) {
-				m_introductionRoutine = null;
-				yield break;
-			}
-
-			if (m_animator.IsInTransition(IntroductionLayer))
-				continue;
-
-			var state = m_animator.GetCurrentAnimatorStateInfo(IntroductionLayer);
-			if (state.fullPathHash == k_introductionState && state.normalizedTime >= 1f)
-				break;
-		
-		}
-
-		m_introductionRoutine = null;
 		m_introductionCompleted = true;
-	
 		onCompleted?.Invoke();
-	
+
 	}
 
-	private bool HasActiveAnimator() {
+	private void ClearPlayback() {
 		
-		if (m_animator == null || !m_animator.isActiveAndEnabled)
-			return false;
+		if (m_playingDirector != null)
+			m_playingDirector.stopped -= HandleDirectorStopped;
 
-		return (
-			m_animator.runtimeAnimatorController != null && 
-			m_animator.layerCount > IntroductionLayer
-		);
-	
+		m_playingDirector = null;
+		m_onIntroductionCompleted = null;
+
 	}
 
 }

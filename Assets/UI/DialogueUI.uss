@@ -1,0 +1,29 @@
+.dialogue {
+    display: none;
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 6%;
+    padding: 20px 24px;
+    background-color: rgb(18, 15, 28);
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_panel.png?fileID=21300000&guid=b24b2f997aaad9f7043cd8c80fe989d7&type=3#T_panel");
+    -unity-slice-scale: 2.5px;
+    -unity-slice-left: 5;
+    -unity-slice-top: 5;
+    -unity-slice-right: 5;
+    -unity-slice-bottom: 5;
+}
+
+.dialogue__text {
+    margin: 0;
+    padding: 0;
+    color: rgb(242, 244, 248);
+    font-size: 24px;
+    white-space: normal;
+}
+
+.dialogue__continue {
+    align-self: flex-end;
+    margin: 12px 0 0 0;
+    padding: 8px 14px;
+}

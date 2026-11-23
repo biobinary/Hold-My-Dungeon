@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="RetroButton" src="project://database/Assets/UI/Components/RetroButton.uxml?fileID=9197481963319205126&amp;guid=27625c5581893e34bba259bc1dda2119&amp;type=3#RetroButton"/>
+    <Style src="project://database/Assets/UI/DialogueUI.uss?fileID=7433441132597879392&amp;guid=98a9a8d51a5d4a92b430d77e05eac17d&amp;type=3#DialogueUI"/>
+    <ui:VisualElement name="DialogueRoot" class="dialogue" style="display: none;">
+        <ui:Label name="DialogueText" picking-mode="Ignore" text="" class="dialogue__text"/>
+        <ui:Instance template="RetroButton" name="ContinueButton" class="dialogue__continue">
+            <AttributeOverrides element-name="ButtonLabel" text="Continue"/>
+        </ui:Instance>
+    </ui:VisualElement>
+</ui:UXML>
