@@ -9,6 +9,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 
 	[Header("References")]
 	[SerializeField] private CutsceneDialogue m_introCutscene;
+	[SerializeField] private GameObject m_gameplayUI;
 
 	public event Action OnIntroCutsceneCompleted;
 
@@ -28,8 +29,20 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 	}
 
 	private void OnEnable() {
-		if (!m_introCutsceneCompleted)
+
+		if (!m_introCutsceneCompleted) {
+
+			if (m_gameplayUI != null)
+				m_gameplayUI.SetActive(false);
+
 			m_sceneWaitRoutine = StartCoroutine(PlayIntroWhenSceneOpens());
+
+			return;
+
+		}
+
+		m_gameplayUI.SetActive(true);
+
 	}
 
 	private void OnDisable() {
@@ -40,6 +53,9 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 		}
 
 		RestoreGameplayInput();
+
+		if (m_gameplayUI != null)
+			m_gameplayUI.SetActive(true);
 
 		if (!m_introCutscenePlaying)
 			return;
@@ -138,16 +154,29 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 	}
 
 	private void HandleIntroCutsceneCompleted() {
+		
 		m_introCutscenePlaying = false;
 		m_introCutsceneCompleted = true;
+		
 		RestoreGameplayInput();
 		m_playerParty.SelectRandomPlayerUnit();
+
+		if (m_gameplayUI != null)
+			m_gameplayUI.SetActive(true);
+		
 		OnIntroCutsceneCompleted?.Invoke();
+
 	}
 
 	private void HandleIntroCutsceneCancelled() {
+		
 		m_introCutscenePlaying = false;
+		
 		RestoreGameplayInput();
+		
+		if (m_gameplayUI != null)
+			m_gameplayUI.SetActive(true);
+
 	}
 
 }

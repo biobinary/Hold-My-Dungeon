@@ -9,6 +9,7 @@ public class GameplayUIController : MonoBehaviour<
 	CombatManager> {
 
 	[SerializeField] private PanelRenderer m_panelRenderer;
+	
 	private UnitSelectionController m_selectionController;
 	private PlayerInteractionController m_interactionController;
 	private ActionExecutor m_actionExecutor;
