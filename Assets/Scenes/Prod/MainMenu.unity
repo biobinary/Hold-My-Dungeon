@@ -5619,8 +5619,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 159815538}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.022580832, y: 0.70674616, z: -0.022580832, w: 0.70674616}
-  m_LocalPosition: {x: 46.2, y: 46, z: 32}
+  m_LocalRotation: {x: -0.04022288, y: -0.5455731, z: 0.02616036, w: -0.8366886}
+  m_LocalPosition: {x: 54.227684, y: 1.5556827, z: 33.5249}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10257,6 +10257,7 @@ MonoBehaviour:
   m_mainMenuPresenter: {fileID: 1533830927}
   m_cutscene: {fileID: 1015636222}
   m_storyIntroduction: {fileID: 1945304204}
+  m_nextSceneName: BattleArena
 --- !u!1 &564418080
 GameObject:
   m_ObjectHideFlags: 0

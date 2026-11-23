@@ -12,6 +12,9 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 	[SerializeField] private MainMenuCutscene m_cutscene;
 	[SerializeField] private CutsceneDialogue m_storyIntroduction;
 
+	[Header("Scene Settings")]
+	[SerializeField] private string m_nextSceneName;
+
 	public event Action OnStoryIntroductionCompleted;
 
 	private SceneLoader m_sceneLoader;
@@ -178,9 +181,12 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 	}
 
 	private void HandleStoryIntroductionCompleted() {
-		
-		if (isActiveAndEnabled && IsSceneReady())
-			OnStoryIntroductionCompleted?.Invoke();
+
+		if (!isActiveAndEnabled || !IsSceneReady())
+			return;
+
+		OnStoryIntroductionCompleted?.Invoke();
+		m_sceneLoader.LoadScene(m_nextSceneName);
 
 	}
 

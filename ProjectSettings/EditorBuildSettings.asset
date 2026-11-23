@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Prod/MainMenu.unity
+    guid: 25422d12344907843885151293bf6466
+  - enabled: 1
+    path: Assets/Scenes/Prod/BattleArena.unity
+    guid: 4f8646611c695fb4b8f0d2bc4e02c772
+  - enabled: 1
     path: Assets/Scenes/Prod/PreloadScene.unity
     guid: 91ba07dda3ff0314baa90b6ab0ddb580
   m_configObjects:
