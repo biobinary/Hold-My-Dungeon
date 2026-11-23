@@ -40,11 +40,11 @@ public class PlayerParty : MonoBehaviour<UnitSelectionController, CombatManager>
 
 	private IEnumerator Start() {
 		yield return null;
-		SelectInitialUnit();
+		SelectRandomPlayerUnit();
 	}
 
 
-	private void SelectInitialUnit() {
+	public void SelectRandomPlayerUnit() {
 
 		List<Unit> candidates = new(m_playerUnits);
 

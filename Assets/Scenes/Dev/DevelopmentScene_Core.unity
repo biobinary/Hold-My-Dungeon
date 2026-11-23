@@ -293,6 +293,7 @@ MonoBehaviour:
   - {fileID: 865650141938780494}
   m_enemies:
   - {fileID: 588761462}
+  m_environmentActors: []
 --- !u!1 &431509576
 GameObject:
   m_ObjectHideFlags: 0

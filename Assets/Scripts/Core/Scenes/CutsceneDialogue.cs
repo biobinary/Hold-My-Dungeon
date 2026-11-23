@@ -15,11 +15,12 @@ public sealed class CutsceneDialogue : MonoBehaviour {
 	private Action m_onCompleted;
 	private Action m_onCancelled;
 	
+	private bool m_stopDirectorOnCompletion;
 	private bool m_showingDialogue;
 	private bool m_completedDialogue;
 	private bool m_reachedEndLastFrame;
 
-	public bool TryPlay(Action onCompleted, Action onCancelled) {
+	public bool TryPlay(Action onCompleted, Action onCancelled, bool stopDirectorOnCompletion = false) {
 		
 		if (!isActiveAndEnabled || m_playingDirector != null)
 			return false;
@@ -64,6 +65,7 @@ public sealed class CutsceneDialogue : MonoBehaviour {
 		
 		m_onCompleted = onCompleted;
 		m_onCancelled = onCancelled;
+		m_stopDirectorOnCompletion = stopDirectorOnCompletion;
 
 		m_playingDirector.stopped += HandleDirectorStopped;
 		m_playingDirector.time = 0d;
@@ -140,8 +142,14 @@ public sealed class CutsceneDialogue : MonoBehaviour {
 
 		}
 
+		PlayableDirector director = m_playingDirector;
 		Action onCompleted = m_onCompleted;
+		bool stopDirector = m_stopDirectorOnCompletion;
 		ClearPlayback();
+
+		if (stopDirector)
+			director.Stop();
+
 		onCompleted?.Invoke();
 	}
 
@@ -216,6 +224,7 @@ public sealed class CutsceneDialogue : MonoBehaviour {
 		m_playingDirector = null;
 		m_onCompleted = null;
 		m_onCancelled = null;
+		m_stopDirectorOnCompletion = false;
 		
 		m_pendingDialogue.Clear();
 		
