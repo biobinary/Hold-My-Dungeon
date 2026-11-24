@@ -9,6 +9,7 @@ public sealed class GridSystem {
 	private readonly MovementPlanner m_planner = null;
 	private readonly GridPathfinder m_pathfinder = null;
 	private GridMap m_activeGridMap = null;
+	private MovementPlan m_reservedMovement;
 
     public GridMap GridMap => m_activeGridMap;
 	public MovementPlanner Planner => m_planner;
@@ -16,6 +17,7 @@ public sealed class GridSystem {
 	public long OccupancyRevision { get; private set; }
 
 	public bool HasActiveGrid => m_activeGridMap != null && m_activeGridMap.IsInitialized;
+	internal MovementPlan ReservedMovement => HasActiveGrid ? m_reservedMovement : null;
 
 	private readonly LayerMask m_obstacleMask;
 
@@ -55,6 +57,9 @@ public sealed class GridSystem {
     }
 
 	public void ClearGridMap() {
+		if (m_reservedMovement != null)
+			ReleaseMovementReservation(m_reservedMovement);
+
 		m_activeGridMap?.ClearDebugPreview();
 		m_activeGridMap = null;
 	}
@@ -69,12 +74,62 @@ public sealed class GridSystem {
 
 	}
 
-	public bool TryAddUnitAtGridPosition(Vector2Int position, Unit unit) {
+	internal bool TryReserveMovement(MovementPlan plan) {
 
-		if (!TryGetGridObject(position, out GridObject gridObject))
+		if (plan == null || m_reservedMovement != null || !HasActiveGrid)
 			return false;
 
-		if (gridObject == null)
+		if (!ReferenceEquals(plan.Map, m_activeGridMap) || plan.Origin == plan.Destination)
+			return false;
+
+		Unit actor = plan.Actor;
+		if (actor == null || !actor.IsOnGrid || !ReferenceEquals(actor.GridSystem, this))
+			return false;
+
+		if (actor.GridPosition != plan.Origin ||
+			!TryGetGridObject(plan.Origin, out GridObject origin) || !origin.ContainsUnit(actor))
+			return false;
+
+		if (!IsCellAvailableTo(plan.Destination, actor))
+			return false;
+
+		m_reservedMovement = plan;
+		OccupancyRevision++;
+		return true;
+
+	}
+
+	internal bool OwnsMovementReservation(MovementPlan plan) =>
+		plan != null && ReferenceEquals(ReservedMovement, plan);
+
+	internal void ReleaseMovementReservation(MovementPlan plan) {
+
+		if (plan == null || !ReferenceEquals(m_reservedMovement, plan))
+			return;
+
+		m_reservedMovement = null;
+		OccupancyRevision++;
+
+	}
+
+	internal bool IsCellAvailableTo(Vector2Int position, Unit unit) =>
+		TryGetGridObject(position, out GridObject cell) && IsCellAvailableTo(cell, unit);
+
+	private bool IsCellAvailableTo(GridObject cell, Unit unit) {
+
+		MovementPlan reservation = ReservedMovement;
+		if (reservation != null && reservation.Destination == cell.gridPosition &&
+			!ReferenceEquals(reservation.Actor, unit))
+			return false;
+
+		return !cell.HasOtherUnit(unit);
+
+	}
+
+	public bool TryAddUnitAtGridPosition(Vector2Int position, Unit unit) {
+
+		if (!TryGetGridObject(position, out GridObject gridObject) ||
+			!IsCellAvailableTo(gridObject, unit))
 			return false;
 
 		if (!gridObject.AddUnit(unit))
@@ -111,19 +166,21 @@ public sealed class GridSystem {
 		if (from == to)
 			return source.ContainsUnit(unit);
 
-		if (!source.ContainsUnit(unit) || destination.ContainsUnit(unit))
+		if (!IsCellAvailableTo(destination, unit) || !GridObject.TryMoveOccupant(source, destination, unit))
 			return false;
 
-		if (!source.RemoveUnit(unit))
-			return false;
+		unit.SetRegisteredGridPosition(to);
+		OccupancyRevision++;
 
-		if (destination.AddUnit(unit)) {
-			OccupancyRevision++;
-			return true;
+		try {
+			source.NotifyUnitsChanged();
+
+		} finally {
+			destination.NotifyUnitsChanged();
+
 		}
 
-		source.AddUnit(unit);
-		return false;
+		return true;
 
 	}
 
@@ -174,6 +231,9 @@ public sealed class GridSystem {
 			return false;
 
 		if (!unit.IsOnGrid || !ReferenceEquals(unit.GridSystem, this))
+			return false;
+
+		if (ReferenceEquals(ReservedMovement?.Actor, unit))
 			return false;
 
 		UnitMotor motor = unit.UnitMotor;

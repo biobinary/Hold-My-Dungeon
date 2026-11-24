@@ -104,14 +104,14 @@ public class Unit : MonoBehaviour<GridSystem> {
 			m_unitHealth.OnHealthDepleted -= HandleHealthDepleted;
 	}
 
-	private void Update() {
+	private void Update() => SyncGridPosition();
 
-		if (!IsAlive || IsKnockdown)
+	internal void SyncGridPosition() {
+
+		if (!isActiveAndEnabled || !IsAlive || IsKnockdown)
 			return;
 
 		if (!IsOnGrid) {
-			m_isRegistered = false;
-			m_registeredGridMap = null;
 			TryRegisterGridPosition();
 			return;
 		}
@@ -119,27 +119,34 @@ public class Unit : MonoBehaviour<GridSystem> {
 		if (!m_gridSystem.TryGetGridPosition(transform.position, out Vector2Int newGridPosition))
 			return;
 		
-		if (newGridPosition != m_gridPosition &&
-			m_gridSystem.TryUnitMovedGridPosition(this, m_gridPosition, newGridPosition)) {
-			m_gridPosition = newGridPosition;
-		}
+		if (newGridPosition != m_gridPosition)
+			m_gridSystem.TryUnitMovedGridPosition(this, m_gridPosition, newGridPosition);
 
 	}
 
-	private void TryRegisterGridPosition() {
+	internal bool TryRegisterGridPosition() {
 
-		if (!IsAlive || IsKnockdown || m_isRegistered ||
-			m_gridSystem == null || !m_gridSystem.HasActiveGrid)
-			return;
+		if (!isActiveAndEnabled || !IsAlive || IsKnockdown)
+			return false;
 
-		if (!m_gridSystem.TryGetGridPosition(transform.position, out Vector2Int position))
-			return;
+		if (IsOnGrid)
+			return true;
 
-		if (m_gridSystem.TryAddUnitAtGridPosition(position, this)) {
-			m_gridPosition = position;
-			m_registeredGridMap = m_gridSystem.GridMap;
-			m_isRegistered = true;
-		}
+		m_isRegistered = false;
+		m_registeredGridMap = null;
+
+		if (m_gridSystem == null ||
+			!m_gridSystem.TryGetGridPosition(transform.position, out Vector2Int position))
+			return false;
+
+		GridMap map = m_gridSystem.GridMap;
+		if (!m_gridSystem.TryAddUnitAtGridPosition(position, this))
+			return false;
+
+		m_gridPosition = position;
+		m_registeredGridMap = map;
+		m_isRegistered = true;
+		return IsOnGrid;
 
 	}
 

@@ -67,6 +67,16 @@ public class GridObject {
 
     public bool ContainsUnit(Unit unit) => m_units.Contains(unit);
 
+    internal static bool TryMoveOccupant(GridObject source, GridObject destination, Unit unit) {
+
+        if (!source.ContainsUnit(unit) || !destination.m_units.Add(unit))
+            return false;
+
+        source.m_units.Remove(unit);
+        return true;
+
+    }
+
     internal static bool TrySwapOccupants(GridObject firstCell, Unit first, GridObject secondCell, Unit second) {
 
         if (firstCell == secondCell || firstCell.m_units.Count != 1 || 

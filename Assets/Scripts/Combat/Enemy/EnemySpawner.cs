@@ -62,15 +62,31 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 		try {
 
-			if (m_combatManager.IsInCombat || !TrySpawnEnemies())
+			if (m_combatManager.IsInCombat || !TryGetEnemyTemplates(out List<Unit> templates))
+				yield break;
+
+			GridMap map = m_gridSystem.GridMap;
+			while (CanContinueSpawnOn(map) && !TrySpawnEnemies(templates)) {
+				DiscardPendingEnemies();
+
+				long revision = m_gridSystem.OccupancyRevision;
+				bool actionInProgress = m_combatManager.IsActionInProgress;
+				do {
+					yield return null;
+				} while (CanContinueSpawnOn(map) &&
+					m_gridSystem.OccupancyRevision == revision &&
+					m_combatManager.IsActionInProgress == actionInProgress);
+			}
+
+			if (!CanContinueSpawnOn(map) || m_pendingEnemies == null)
 				yield break;
 
 			yield return null;
 			
-			while (m_combatManager.IsActionInProgress && !m_combatManager.IsInCombat)
+			while (m_combatManager.IsActionInProgress && CanContinueSpawnOn(map))
 				yield return null;
 
-			if (m_combatManager.IsInCombat)
+			if (!CanContinueSpawnOn(map))
 				yield break;
 			
 			if (!TryCollectParticipants(out List<Unit> participants))
@@ -97,7 +113,13 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 	}
 
-	private bool TrySpawnEnemies() {
+	private bool CanContinueSpawnOn(GridMap map) =>
+		isActiveAndEnabled && !m_combatManager.IsInCombat &&
+		m_gridSystem.HasActiveGrid && ReferenceEquals(m_gridSystem.GridMap, map);
+
+	private bool TryGetEnemyTemplates(out List<Unit> templates) {
+
+		templates = null;
 		
 		if (!m_gridSystem.HasActiveGrid || m_enemyPrefabs.Count == 0) {
 			
@@ -110,20 +132,7 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 		}
 
-		List<Vector2Int> availableCells = GetShuffledEmptyCells();
-		if (availableCells.Count < m_enemyPrefabs.Count) {
-			
-			Debug.LogWarning(
-				"There are not enough empty grid cells for the enemy group.", 
-				this
-			);
-			
-			return false;
-		
-		}
-
-		Physics.SyncTransforms();
-		m_pendingEnemies = new List<Unit>(m_enemyPrefabs.Count);
+		templates = new List<Unit>(m_enemyPrefabs.Count);
 
 		foreach (GameObject prefab in m_enemyPrefabs) {
 			
@@ -149,10 +158,11 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 			}
 			
-			if (!TryPlaceEnemy(template, availableCells)) {
-				
+			if (template.UnitMotor?.Controller == null ||
+				template.UnitHealth == null || template.ActionPoints == null) {
+
 				Debug.LogWarning(
-					$"No valid spawn cell is available for {prefab.name}.", 
+					$"{prefab.name} requires a CharacterController, UnitHealth and ActionPoints.",
 					this
 				);
 
@@ -160,12 +170,30 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 			}
 
+			templates.Add(template);
+
 		}
 
 		return true;
 	}
 
-	private List<Vector2Int> GetShuffledEmptyCells() {
+	private bool TrySpawnEnemies(List<Unit> templates) {
+
+		List<Vector2Int> availableCells = GetShuffledAvailableCells();
+		if (availableCells.Count < templates.Count)
+			return false;
+
+		m_pendingEnemies = new List<Unit>(templates.Count);
+		foreach (Unit template in templates) {
+			if (!TryPlaceEnemy(template, availableCells))
+				return false;
+		}
+
+		return true;
+
+	}
+
+	private List<Vector2Int> GetShuffledAvailableCells() {
 		
 		List<Vector2Int> cells = new List<Vector2Int>();
 		
@@ -177,8 +205,7 @@ public sealed class EnemySpawner : MonoBehaviour<
 			for (int y = 0; y < height; y++) {
 			
 				Vector2Int position = new Vector2Int(x, y);
-				if (m_gridSystem.TryGetGridObject(position, out GridObject cell) && 
-					!cell.HasOtherUnit(null))
+				if (m_gridSystem.IsCellAvailableTo(position, null))
 					cells.Add(position);
 			
 			}
@@ -197,10 +224,14 @@ public sealed class EnemySpawner : MonoBehaviour<
 	private bool TryPlaceEnemy(Unit template, List<Vector2Int> availableCells) {
 		
 		Unit enemy = null;
+		TraversalQuery query = m_gridSystem.Query;
 
 		for (int index = availableCells.Count - 1; index >= 0; index--) {
 		
 			Vector2Int cell = availableCells[index];
+			if (!m_gridSystem.IsCellAvailableTo(cell, null))
+				continue;
+
 			if (!m_gridSystem.TryGetWorldPosition(cell, out Vector3 position))
 				continue;
 
@@ -213,11 +244,14 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 			}
 
-			if (!m_gridSystem.Query.CanOccupyCell(enemy, enemy.UnitMotor?.Controller, cell))
+			Physics.SyncTransforms();
+			if (!query.CanOccupyCell(enemy, enemy.UnitMotor?.Controller, cell))
+				continue;
+
+			if (!query.IsMovementPathClearWithSpawnAt(cell) || !enemy.TryRegisterGridPosition())
 				continue;
 
 			availableCells.RemoveAt(index);
-			Physics.SyncTransforms();
 			
 			return true;
 
@@ -287,11 +321,14 @@ public sealed class EnemySpawner : MonoBehaviour<
 	}
 
 	private void ClearPendingSpawn() {
-		
-		List<Unit> enemies = m_pendingEnemies;
-		
-		m_pendingEnemies = null;
 		m_spawnRoutine = null;
+		DiscardPendingEnemies();
+	}
+
+	private void DiscardPendingEnemies() {
+
+		List<Unit> enemies = m_pendingEnemies;
+		m_pendingEnemies = null;
 
 		if (enemies != null)
 			DestroyEnemies(enemies);

@@ -11,11 +11,13 @@ public class ActionExecutor : MonoBehaviour<
 	private CombatManager m_combatManager;
 	private AbilityVFXController m_abilityVFXController;
 	private Coroutine m_executionCoroutine;
+	private IEnumerator m_actionExecution;
 	private Unit m_actor;
 
 	private long m_actionTicket;
 	private bool m_isExecuting;
 	private bool m_isChangingState;
+	private bool m_isAdvancingAction;
 
 	public bool IsExecuting => m_isExecuting;
 
@@ -109,7 +111,8 @@ public class ActionExecutor : MonoBehaviour<
 				ability.StartCooldown(ability.Definition.Cooldown);
 			}
 
-			Coroutine coroutine = StartCoroutine(ExecuteRoutine(action, m_actionTicket));
+			m_actionExecution = action.Execute();
+			Coroutine coroutine = StartCoroutine(ExecuteRoutine(m_actionExecution, m_actionTicket));
 			if (m_isExecuting)
 				m_executionCoroutine = coroutine;
 			
@@ -146,10 +149,25 @@ public class ActionExecutor : MonoBehaviour<
 		}
 	}
 
-	private IEnumerator ExecuteRoutine(IUnitAction action, long actionTicket) {
+	private IEnumerator ExecuteRoutine(IEnumerator execution, long actionTicket) {
 		
 		try {
-			yield return action.Execute();
+			while (isActiveAndEnabled) {
+				bool hasNext;
+				m_isAdvancingAction = true;
+
+				try {
+					hasNext = execution.MoveNext();
+
+				} finally {
+					m_isAdvancingAction = false;
+				}
+
+				if (!hasNext || !isActiveAndEnabled)
+					yield break;
+
+				yield return execution.Current;
+			}
 		
 		} finally {
 			CompleteExecution(actionTicket);
@@ -160,7 +178,7 @@ public class ActionExecutor : MonoBehaviour<
 
 	private void OnDisable() {
 		
-		if (m_isChangingState)
+		if (m_isChangingState || m_isAdvancingAction)
 			return;
 
 		try {
@@ -176,19 +194,25 @@ public class ActionExecutor : MonoBehaviour<
 
 	private void CompleteExecution(long actionTicket) {
 		
-		if (!m_isExecuting || ReferenceEquals(m_actor, null))
+		if (!m_isExecuting || actionTicket != m_actionTicket || ReferenceEquals(m_actor, null))
 			return;
 
 		bool wasChangingState = m_isChangingState;
 		m_isChangingState = true;
 		
 		Unit actor = m_actor;
+		IEnumerator execution = m_actionExecution;
 		m_actor = null;
+		m_actionExecution = null;
 		m_executionCoroutine = null;
 		
 		try {
 			
-			m_combatManager.ReleaseAction(actionTicket);
+			try {
+				(execution as System.IDisposable)?.Dispose();
+			} finally {
+				m_combatManager.ReleaseAction(actionTicket);
+			}
 
 			bool stillInCombatAndValid = (
 				actor != null &&

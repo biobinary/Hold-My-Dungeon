@@ -105,6 +105,29 @@ public sealed class TraversalQuery {
 
 	}
 
+	internal bool IsMovementPathClearWithSpawnAt(Vector2Int spawnCell) {
+
+		MovementPlan plan = m_gridSystem.ReservedMovement;
+		if (plan == null)
+			return true;
+
+		Unit actor = plan.Actor;
+		CharacterController body = actor != null ? actor.UnitMotor?.Controller : null;
+		if (!IsConfigurationSupported(actor, body))
+			return false;
+
+		IReadOnlyList<Vector3> waypoints = plan.Waypoints;
+		for (int i = 1; i < waypoints.Count; i++) {
+			Vector3 start = waypoints[i - 1];
+			Vector3 end = waypoints[i];
+			if (!AreCrossedCellsFree(actor, start, end, spawnCell) || !IsBodyClear(actor, body, start, end))
+				return false;
+		}
+
+		return true;
+
+	}
+
 	internal bool CanSwapPositions(Unit first, Unit second) {
 
 		CharacterController firstBody = first.UnitMotor.Controller;
@@ -160,8 +183,7 @@ public sealed class TraversalQuery {
 	}
 
 	private bool IsCellFree(Unit actor, Vector2Int cell) {
-		return m_gridSystem.TryGetGridObject(cell, out GridObject gridObject) &&
-			!gridObject.HasOtherUnit(actor);
+		return m_gridSystem.IsCellAvailableTo(cell, actor);
 	}
 
 	private bool IsBodyClear(
@@ -229,7 +251,7 @@ public sealed class TraversalQuery {
 
 	}
 
-	private bool AreCrossedCellsFree(Unit actor, Vector3 start, Vector3 end) {
+	private bool AreCrossedCellsFree(Unit actor, Vector3 start, Vector3 end, Vector2Int? blockedCell = null) {
 		
 		GridMap map = m_gridSystem.GridMap;
 		
@@ -255,7 +277,7 @@ public sealed class TraversalQuery {
 		
 		while (remainingSteps-- > 0) {
 
-			if (!IsCellFree(actor, cell))
+			if (cell == blockedCell || !IsCellFree(actor, cell))
 				return false;
 
 			if (cell == destination)
@@ -263,8 +285,10 @@ public sealed class TraversalQuery {
 
 			if (Mathf.Abs(nextX - nextZ) <= Tolerance) {
 			
-				if (!IsCellFree(actor, cell + new Vector2Int(stepX, 0)) ||
-					!IsCellFree(actor, cell + new Vector2Int(0, stepZ)))
+				Vector2Int sideX = cell + new Vector2Int(stepX, 0);
+				Vector2Int sideZ = cell + new Vector2Int(0, stepZ);
+				if (sideX == blockedCell || sideZ == blockedCell ||
+					!IsCellFree(actor, sideX) || !IsCellFree(actor, sideZ))
 					return false;
 
 				cell += new Vector2Int(stepX, stepZ);

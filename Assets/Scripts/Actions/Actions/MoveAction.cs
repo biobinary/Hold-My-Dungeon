@@ -45,7 +45,7 @@ public class MoveAction : IUnitAction {
 		if (m_motor == null || !m_motor.isActiveAndEnabled || m_motor.Controller == null)
 			return false;
 
-		return true;
+		return m_motor.Controller.enabled;
 
 	}
 
@@ -82,6 +82,9 @@ public class MoveAction : IUnitAction {
 		
 		m_preparedPlan = null;
 
+		if (!m_gridSystem.TryReserveMovement(plan))
+			yield break;
+
 		IEnumerator arrival = null;
 		
 		try {
@@ -95,7 +98,7 @@ public class MoveAction : IUnitAction {
 			
 			Vector3 lastProgressPosition = m_motor.Controller.transform.position;
 
-			while (IsUnitMotorValid() && arrival.MoveNext()) {
+			while (IsUnitMotorValid() && m_gridSystem.OwnsMovementReservation(plan) && arrival.MoveNext()) {
 			
 				double now = Time.timeAsDouble;
 				
@@ -137,10 +140,18 @@ public class MoveAction : IUnitAction {
 
 		} finally {
 
-			if (m_motor != null)
-				m_motor.Stop();
+			try {
+				if (m_motor != null)
+					m_motor.Stop();
 
-			(arrival as IDisposable)?.Dispose();
+				(arrival as IDisposable)?.Dispose();
+
+				if (m_actor != null && m_gridSystem.OwnsMovementReservation(plan))
+					m_actor.SyncGridPosition();
+
+			} finally {
+				m_gridSystem.ReleaseMovementReservation(plan);
+			}
 
 		}
 
