@@ -5,6 +5,7 @@
     <ui:Template name="HealthBar" src="project://database/Assets/UI/Components/HealthBar.uxml?fileID=9197481963319205126&amp;guid=763b89de33f8cb6308ce1a450356ad56&amp;type=3#HealthBar"/>
     <ui:Template name="RetroButton" src="project://database/Assets/UI/Components/RetroButton.uxml?fileID=9197481963319205126&amp;guid=27625c5581893e34bba259bc1dda2119&amp;type=3#RetroButton"/>
     <ui:Template name="StatusEffectPanel" src="project://database/Assets/UI/Components/StatusEffectPanel.uxml?fileID=9197481963319205126&amp;guid=49dff13a815341f79897d1916e72dbfb&amp;type=3#StatusEffectPanel"/>
+    <ui:Template name="EnemySpawnCountdown" src="project://database/Assets/UI/Components/EnemySpawnCountdown.uxml?fileID=9197481963319205126&amp;guid=41796e264dd149e0ba9adfa58ff9f0a4&amp;type=3#EnemySpawnCountdown"/>
     <Style src="project://database/Assets/UI/GameplayUSS.uss?fileID=7433441132597879392&amp;guid=2b717b47db190d744a278dd299515bbf&amp;type=3#GameplayUSS"/>
     <ui:VisualElement name="Root" picking-mode="Ignore" class="hud-root">
         <ui:VisualElement name="GameplayDock" picking-mode="Ignore" class="hud-dock">
@@ -47,6 +48,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Instance template="EnemySpawnCountdown" name="EnemySpawnCountdownSlot" picking-mode="Ignore" style="display: none; position: absolute; top: 30px; right: 30px;"/>
         <ui:Instance template="StatusEffectPanel" name="StatusEffectPanel" picking-mode="Ignore" class="status-effect-panel-instance" style="display: none;"/>
         <ui:Instance template="AbilityTooltip" name="AbilityTooltip" picking-mode="Ignore" class="ability-tooltip-instance"/>
     </ui:VisualElement>

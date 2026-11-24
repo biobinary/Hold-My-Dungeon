@@ -8,6 +8,8 @@ public class PlayerParty : MonoBehaviour<UnitSelectionController, CombatManager>
 	[Header("Unit References")]
 	[SerializeField] private List<Unit> m_playerUnits = new();
 
+	public IReadOnlyList<Unit> Units => m_playerUnits;
+
 	private UnitSelectionController m_selectionController;
 	private CombatManager m_combatManager;
 

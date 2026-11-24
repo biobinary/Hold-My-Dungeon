@@ -5,35 +5,49 @@ using Sisus.Init;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerParty> {
+public sealed class BattleArenaController : MonoBehaviour<
+	SceneLoader, CombatManager> {
 
 	[Header("References")]
 	[SerializeField] private CutsceneDialogue m_introCutscene;
-	[SerializeField] private GameObject m_gameplayUI;
+	[SerializeField] private PlayerParty m_playerParty;
+	[SerializeField] private EnemySpawner m_enemySpawner;
+	[SerializeField] private GameplayUIController m_gameplayUI;
+
+	[Header("Enemy Spawn")]
+	[SerializeField, Min(1)] private int m_enemySpawnCountdownSeconds = 5;
 
 	public event Action OnIntroCutsceneCompleted;
 
 	private readonly List<InputAction> m_suspendedGameplayActions = new();
+	private readonly EnemySpawnCountdown m_enemySpawnCountdown = new();
 
-	private PlayerParty m_playerParty;
 	private SceneLoader m_sceneLoader;
-	
+	private CombatManager m_combatManager;
+
 	private Coroutine m_sceneWaitRoutine;
+	private Coroutine m_enemySpawnCountdownRoutine;
 
 	private bool m_introCutscenePlaying;
 	private bool m_introCutsceneCompleted;
 
-	protected override void Init(SceneLoader sceneLoader, PlayerParty playerParty) {
+	protected override void Init(
+		SceneLoader sceneLoader, CombatManager combatManager) {
+		
 		m_sceneLoader = sceneLoader;
-		m_playerParty = playerParty;
+		m_combatManager = combatManager;
+
 	}
 
 	private void OnEnable() {
+		
+		if (m_gameplayUI != null)
+			m_gameplayUI.BindEnemySpawnCountdown(m_enemySpawnCountdown);
 
 		if (!m_introCutsceneCompleted) {
 
 			if (m_gameplayUI != null)
-				m_gameplayUI.SetActive(false);
+				m_gameplayUI.gameObject.SetActive(false);
 
 			m_sceneWaitRoutine = StartCoroutine(PlayIntroWhenSceneOpens());
 
@@ -41,11 +55,19 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 
 		}
 
-		m_gameplayUI.SetActive(true);
+		m_gameplayUI.gameObject.SetActive(true);
+		StartEnemySpawnLoop();
 
 	}
 
 	private void OnDisable() {
+		
+		if (m_combatManager != null) {
+			m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
+			m_combatManager.CombatEnded -= StartEnemySpawnCountdown;
+		}
+		
+		StopEnemySpawnCountdown();
 		
 		if (m_sceneWaitRoutine != null) {
 			StopCoroutine(m_sceneWaitRoutine);
@@ -55,7 +77,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 		RestoreGameplayInput();
 
 		if (m_gameplayUI != null)
-			m_gameplayUI.SetActive(true);
+			m_gameplayUI.gameObject.SetActive(true);
 
 		if (!m_introCutscenePlaying)
 			return;
@@ -153,6 +175,72 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 
 	}
 
+	private void StartEnemySpawnLoop() {
+		
+		if (!isActiveAndEnabled || m_combatManager == null)
+			return;
+
+		m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
+		m_combatManager.CombatStarted += StopEnemySpawnCountdown;
+
+		m_combatManager.CombatEnded -= StartEnemySpawnCountdown;
+		m_combatManager.CombatEnded += StartEnemySpawnCountdown;
+
+		StartEnemySpawnCountdown();
+
+	}
+
+	private void StartEnemySpawnCountdown() {
+		
+		if (m_enemySpawnCountdownRoutine != null || !CanSpawnEnemies())
+			return;
+
+		m_enemySpawnCountdownRoutine = StartCoroutine(
+			RunEnemySpawnCountdown()
+		);
+
+	}
+
+	private void StopEnemySpawnCountdown() {
+		
+		if (m_enemySpawnCountdownRoutine != null) {
+			StopCoroutine(m_enemySpawnCountdownRoutine);
+			m_enemySpawnCountdownRoutine = null;
+		}
+
+		m_enemySpawnCountdown.Reset();
+
+	}
+
+	private IEnumerator RunEnemySpawnCountdown() {
+		
+		yield return m_enemySpawnCountdown.Run(
+			m_enemySpawnCountdownSeconds,
+			seconds => Debug.Log(
+				$"Enemy spawn countdown: {seconds}", 
+				this
+			)
+		);
+
+		m_enemySpawnCountdownRoutine = null;
+	
+		if (CanSpawnEnemies())
+			m_enemySpawner.SpawnAndBeginCombat();
+	
+	}
+
+	private bool CanSpawnEnemies() {
+		
+		if (!isActiveAndEnabled || !m_introCutsceneCompleted || !IsSceneReady())
+			return false;
+		
+		if (m_combatManager == null || m_enemySpawner == null)
+			return false;
+
+		return !m_combatManager.IsInCombat;
+
+	}
+
 	private void HandleIntroCutsceneCompleted() {
 		
 		m_introCutscenePlaying = false;
@@ -162,8 +250,10 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 		m_playerParty.SelectRandomPlayerUnit();
 
 		if (m_gameplayUI != null)
-			m_gameplayUI.SetActive(true);
+			m_gameplayUI.gameObject.SetActive(true);
 		
+		StartEnemySpawnLoop();
+
 		OnIntroCutsceneCompleted?.Invoke();
 
 	}
@@ -175,7 +265,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, PlayerPar
 		RestoreGameplayInput();
 		
 		if (m_gameplayUI != null)
-			m_gameplayUI.SetActive(true);
+			m_gameplayUI.gameObject.SetActive(true);
 
 	}
 

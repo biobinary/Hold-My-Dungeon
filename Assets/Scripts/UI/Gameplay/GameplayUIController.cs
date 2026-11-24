@@ -3,10 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 public class GameplayUIController : MonoBehaviour<
-	UnitSelectionController, 
-	PlayerInteractionController, 
-	ActionExecutor,
-	CombatManager> {
+	UnitSelectionController, PlayerInteractionController, ActionExecutor, CombatManager> {
 
 	[SerializeField] private PanelRenderer m_panelRenderer;
 	
@@ -19,11 +16,13 @@ public class GameplayUIController : MonoBehaviour<
 	[SerializeField] private VisualTreeAsset m_statusEffectRowTemplate;
 
 	private VisualElement m_root;
+	private EnemySpawnCountdown m_enemySpawnCountdown;
 
 	private AbilityHotbarPresenter m_abilityHotbarPresenter;
 	private TurnSystemPresenter m_turnSystemPresenter;
 	private PlayerInfoPresenter m_playerInfoPresenter;
 	private UnitStatusEffectPresenter m_statusEffectPresenter;
+	private EnemySpawnCountdownPresenter m_enemySpawnCountdownPresenter;
 
 	protected override void Init(
 		UnitSelectionController selectionController,
@@ -51,6 +50,20 @@ public class GameplayUIController : MonoBehaviour<
 			m_panelRenderer.UnregisterUIReloadCallback(OnUIReaload);
 
 		DisposePresenters();
+		m_root = null;
+
+	}
+
+	public void BindEnemySpawnCountdown(EnemySpawnCountdown countdown) {
+		
+		if (ReferenceEquals(m_enemySpawnCountdown, countdown))
+			return;
+
+		DisposeEnemySpawnCountdownPresenter();
+		m_enemySpawnCountdown = countdown;
+
+		if (isActiveAndEnabled)
+			InitializeEnemySpawnCountdown(m_root);
 
 	}
 
@@ -243,6 +256,38 @@ public class GameplayUIController : MonoBehaviour<
 
 	}
 
+	private void InitializeEnemySpawnCountdown(VisualElement root) {
+		
+		if (root == null || m_enemySpawnCountdown == null)
+			return;
+
+		TemplateContainer panel = root.Q<TemplateContainer>("EnemySpawnCountdownSlot");
+		Label timeLabel = panel?.Q<Label>("EnemySpawnCountdownTime");
+		
+		if (panel == null || timeLabel == null) {
+			
+			Debug.LogWarning(
+				"Enemy spawn countdown panel or time label is missing.", 
+				this
+			);
+			
+			return;
+
+		}
+
+		m_enemySpawnCountdownPresenter = new EnemySpawnCountdownPresenter(
+			m_enemySpawnCountdown,
+			panel,
+			timeLabel
+		);
+
+	}
+
+	private void DisposeEnemySpawnCountdownPresenter() {
+		m_enemySpawnCountdownPresenter?.Dispose();
+		m_enemySpawnCountdownPresenter = null;
+	}
+
 	private void DisposePresenters() {
 		
 		if (m_abilityHotbarPresenter != null)
@@ -259,6 +304,8 @@ public class GameplayUIController : MonoBehaviour<
 
 		m_statusEffectPresenter?.Dispose();
 		m_statusEffectPresenter = null;
+
+		DisposeEnemySpawnCountdownPresenter();
 
 	}
 
@@ -281,11 +328,13 @@ public class GameplayUIController : MonoBehaviour<
 			return;
 
 		root.pickingMode = PickingMode.Ignore;
+		
 		if (isActiveAndEnabled) {
 			InitializeAbilityHotbar(root);
 			InitializeTurnSystem(root);
 			InitializePlayerInfo(root);
 			InitializeUnitStatusEffect(root);
+			InitializeEnemySpawnCountdown(root);
 		}
 
 	}

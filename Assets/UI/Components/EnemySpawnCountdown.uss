@@ -1,0 +1,37 @@
+.enemy-spawn-countdown {
+    align-self: flex-start;
+    flex-direction: row;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 18px;
+    background-color: rgba(18, 15, 28, 0.94);
+    background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_panel.png?fileID=21300000&guid=b24b2f997aaad9f7043cd8c80fe989d7&type=3#T_panel");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2.5px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-right: 22px;
+    padding-left: 22px;
+}
+
+.enemy-spawn-countdown__label {
+    margin: 0 14px 0 0;
+    padding: 0;
+    color: rgb(242, 244, 248);
+    font-size: 20px;
+    white-space: nowrap;
+}
+
+.enemy-spawn-countdown__time {
+    min-width: 92px;
+    margin: 0;
+    padding: 0;
+    color: rgb(242, 244, 248);
+    font-size: 30px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    white-space: nowrap;
+}
