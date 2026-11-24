@@ -4,7 +4,7 @@ using Sisus.Init;
 using UnityEngine;
 
 public sealed class EnemySpawner : MonoBehaviour<
-	CombatManager, GridSystem> {
+	CombatManager, GridSystem, VFXRuntime> {
 
 	[Header("References")]
 	[SerializeField] private PlayerParty m_playerParty;
@@ -12,16 +12,26 @@ public sealed class EnemySpawner : MonoBehaviour<
 	[Header("Enemy Prefabs")]
 	[SerializeField] private List<GameObject> m_enemyPrefabs = new();
 
+	[Header("VFX")]
+	[SerializeField] private GameObject m_spawnVFXPrefab;
+
 	private CombatManager m_combatManager;
 	private GridSystem m_gridSystem;
+	private VFXRuntime m_vfxRuntime;
 
 	private Coroutine m_spawnRoutine;
 	
 	private List<Unit> m_pendingEnemies;
 
-	protected override void Init(CombatManager combatManager, GridSystem gridSystem) {
+	protected override void Init(
+		CombatManager combatManager, 
+		GridSystem gridSystem, 
+		VFXRuntime VFXRuntime) {
+		
 		m_combatManager = combatManager;
 		m_gridSystem = gridSystem;
+		m_vfxRuntime = VFXRuntime;
+
 	}
 
 	public void SpawnAndBeginCombat() {
@@ -66,20 +76,27 @@ public sealed class EnemySpawner : MonoBehaviour<
 				yield break;
 
 			GridMap map = m_gridSystem.GridMap;
+			
 			while (CanContinueSpawnOn(map) && !TrySpawnEnemies(templates)) {
+			
 				DiscardPendingEnemies();
 
 				long revision = m_gridSystem.OccupancyRevision;
 				bool actionInProgress = m_combatManager.IsActionInProgress;
+				
 				do {
 					yield return null;
+				
 				} while (CanContinueSpawnOn(map) &&
 					m_gridSystem.OccupancyRevision == revision &&
 					m_combatManager.IsActionInProgress == actionInProgress);
+			
 			}
 
 			if (!CanContinueSpawnOn(map) || m_pendingEnemies == null)
 				yield break;
+
+			PlaySpawnVFX(m_pendingEnemies);
 
 			yield return null;
 			
@@ -229,6 +246,7 @@ public sealed class EnemySpawner : MonoBehaviour<
 		for (int index = availableCells.Count - 1; index >= 0; index--) {
 		
 			Vector2Int cell = availableCells[index];
+			
 			if (!m_gridSystem.IsCellAvailableTo(cell, null))
 				continue;
 
@@ -236,7 +254,14 @@ public sealed class EnemySpawner : MonoBehaviour<
 				continue;
 
 			if (enemy == null) {
-				enemy = template.Instantiate(m_gridSystem, position, template.transform.rotation, transform);
+				
+				enemy = template.Instantiate(
+					m_gridSystem, 
+					position, 
+					template.transform.rotation, 
+					transform
+				);
+				
 				m_pendingEnemies.Add(enemy);
 
 			} else {
@@ -344,6 +369,31 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 			enemy.gameObject.SetActive(false);
 			Destroy(enemy.gameObject);
+
+		}
+
+	}
+
+	private void PlaySpawnVFX(List<Unit> enemies) {
+
+		if (m_spawnVFXPrefab == null)
+			return;
+
+		foreach (Unit enemy in enemies) {
+
+			if (enemy == null)
+				continue;
+
+			VFXSpawnRequest request = new VFXSpawnRequest(
+				m_spawnVFXPrefab,
+				enemy.transform.position,
+				Quaternion.identity,
+				Vector3.one
+			);
+
+			m_vfxRuntime.Play(
+				request
+			);
 
 		}
 
