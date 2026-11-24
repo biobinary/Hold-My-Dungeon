@@ -12,6 +12,7 @@ public class UnitHealthbar : MonoBehaviour {
 	private Unit m_boundUnit;
 	private UnitHealth m_health;
 	private bool m_requestedVisible = true;
+	private bool m_hiddenForCutscene;
 
 	private void OnEnable() {
 
@@ -39,6 +40,12 @@ public class UnitHealthbar : MonoBehaviour {
 
 	public void SetActive(bool isActive) {
 		m_requestedVisible = isActive;
+		RefreshVisibility();
+
+	}
+
+	public void SetHiddenForCutscene(bool hidden) {
+		m_hiddenForCutscene = hidden;
 		RefreshVisibility();
 
 	}
@@ -133,6 +140,7 @@ public class UnitHealthbar : MonoBehaviour {
 
 		bool isVisible = isActiveAndEnabled &&
 			m_requestedVisible &&
+			!m_hiddenForCutscene &&
 			m_view != null &&
 			m_boundUnit != null &&
 			m_health != null &&

@@ -5,8 +5,7 @@ using Sisus.Init;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public sealed class BattleArenaController : MonoBehaviour<
-	SceneLoader, CombatManager> {
+public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatManager> {
 
 	[Header("References")]
 	[SerializeField] private CutsceneDialogue m_introCutscene;
@@ -79,6 +78,8 @@ public sealed class BattleArenaController : MonoBehaviour<
 		if (m_gameplayUI != null)
 			m_gameplayUI.gameObject.SetActive(true);
 
+		SetPartyHealthbarsHiddenForCutscene(hidden: false);
+
 		if (!m_introCutscenePlaying)
 			return;
 
@@ -117,6 +118,8 @@ public sealed class BattleArenaController : MonoBehaviour<
 		try {
 			
 			SuspendGameplayInput();
+			SetPartyHealthbarsHiddenForCutscene(hidden: true);
+			
 			introStarted = m_introCutscene.TryPlay(
 				HandleIntroCutsceneCompleted,
 				HandleIntroCutsceneCancelled,
@@ -130,6 +133,27 @@ public sealed class BattleArenaController : MonoBehaviour<
 
 		}
 	
+	}
+
+	private void SetPartyHealthbarsHiddenForCutscene(bool hidden) {
+
+		if (m_playerParty == null)
+			return;
+
+		foreach (Unit unit in m_playerParty.Units) {
+			
+			if (unit == null)
+				continue;
+
+			UnitHealthbar healthbar = unit.GetComponentInChildren<UnitHealthbar>(
+				includeInactive: true
+			);
+
+			if (healthbar != null)
+				healthbar.SetHiddenForCutscene(hidden);
+
+		}
+
 	}
 
 	private bool IsSceneReady() {
@@ -248,6 +272,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		
 		RestoreGameplayInput();
 		m_playerParty.SelectRandomPlayerUnit();
+		SetPartyHealthbarsHiddenForCutscene(hidden: false);
 
 		if (m_gameplayUI != null)
 			m_gameplayUI.gameObject.SetActive(true);
@@ -261,6 +286,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 	private void HandleIntroCutsceneCancelled() {
 		
 		m_introCutscenePlaying = false;
+		SetPartyHealthbarsHiddenForCutscene(hidden: false);
 		
 		RestoreGameplayInput();
 		
