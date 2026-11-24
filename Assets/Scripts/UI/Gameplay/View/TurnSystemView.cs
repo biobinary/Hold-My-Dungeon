@@ -3,6 +3,10 @@ using UnityEngine.UIElements;
 
 public class TurnSystemView {
 
+    private const string PlayerTitleClass = "turn-status-title--player";
+    private const string EnemyTitleClass = "turn-status-title--enemy";
+    private const string OtherTitleClass = "turn-status-title--other";
+
     private readonly VisualElement m_turnStatusPanel;
     private readonly Label m_turnStatusTitle;
 
@@ -20,6 +24,12 @@ public class TurnSystemView {
 
     public void SetTitle(string title) {
         m_turnStatusTitle.text = title;
+    }
+
+    public void SetTitleVariant(UnitFaction faction) {
+        m_turnStatusTitle.EnableInClassList(PlayerTitleClass, faction == UnitFaction.Player);
+        m_turnStatusTitle.EnableInClassList(EnemyTitleClass, faction == UnitFaction.Enemy);
+        m_turnStatusTitle.EnableInClassList(OtherTitleClass, faction == UnitFaction.Environment);
     }
 
     public void SetVisibility(bool isVisible) {

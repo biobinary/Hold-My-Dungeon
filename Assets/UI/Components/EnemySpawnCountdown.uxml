@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/Components/EnemySpawnCountdown.uss?fileID=7433441132597879392&amp;guid=4de39ca298e941beaab753ac02871f73&amp;type=3#EnemySpawnCountdown"/>
-    <ui:VisualElement name="EnemySpawnCountdown" picking-mode="Ignore" class="enemy-spawn-countdown">
+    <ui:VisualElement name="EnemySpawnCountdown" picking-mode="Ignore" class="enemy-spawn-countdown" style="padding-top: 14px; padding-bottom: 14px;">
         <ui:Label name="EnemySpawnCountdownLabel" text="Next enemy spawn in" picking-mode="Ignore" class="enemy-spawn-countdown__label"/>
         <ui:Label name="EnemySpawnCountdownTime" text="00:30" picking-mode="Ignore" class="enemy-spawn-countdown__time"/>
     </ui:VisualElement>

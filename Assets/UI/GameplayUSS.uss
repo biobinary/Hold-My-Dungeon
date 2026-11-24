@@ -125,9 +125,9 @@
 }
 
 .turn-status-panel {
-    width: 625px;
+    width: 500px;
     flex-grow: 0;
-    height: 100px;
+    height: 80px;
     background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_dialogue.png?fileID=21300000&guid=429561e146116aa6410c5826266738a3&type=3#T_dialogue");
     -unity-slice-type: sliced;
     -unity-slice-scale: 3.75px;
@@ -139,8 +139,20 @@
 }
 
 .turn-status-title {
-    font-size: 36px;
+    font-size: 28px;
     color: rgb(214, 62, 44);
+}
+
+.turn-status-title.turn-status-title--player {
+    color: rgb(66, 231, 90);
+}
+
+.turn-status-title.turn-status-title--enemy {
+    color: rgb(247, 49, 41);
+}
+
+.turn-status-title.turn-status-title--other {
+    color: rgb(239, 198, 41);
 }
 
 .hud-root .ability-slot,
