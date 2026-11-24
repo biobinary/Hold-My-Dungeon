@@ -6844,6 +6844,9 @@ MonoBehaviour:
   m_panelRenderer: {fileID: 324964635}
   m_actionPointIndicatorTemplate: {fileID: 9197481963319205126, guid: dd64dabeca184a988e8c04288f6921a7, type: 3}
   m_statusEffectRowTemplate: {fileID: 9197481963319205126, guid: ef13d3fb8c784d68b6e3c55330b64c15, type: 3}
+  m_turnPanelHoldDuration: 0.6
+  m_scaleInDurationRatio: 0.25
+  m_turnPanelSlideDuration: 0.45
 --- !u!1931382934 &324964635
 PanelRenderer:
   m_ObjectHideFlags: 0

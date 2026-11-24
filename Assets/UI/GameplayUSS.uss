@@ -127,20 +127,28 @@
 .turn-status-panel {
     width: 500px;
     flex-grow: 0;
-    height: 80px;
+    height: auto;
     background-image: url("project://database/Assets/PSXHorrorUIFree/Sprites/themes/fog/T_dialogue.png?fileID=21300000&guid=429561e146116aa6410c5826266738a3&type=3#T_dialogue");
     -unity-slice-type: sliced;
     -unity-slice-scale: 3.75px;
-    background-color: rgba(18, 15, 28, 0.902);
+    background-color: rgba(18, 15, 28, 0.298);
     -unity-background-scale-mode: stretch-to-fill;
     background-size: 100% 100%;
     align-items: center;
     justify-content: center;
+    padding-top: 20px;
+    padding-bottom: 20px;
 }
 
 .turn-status-title {
-    font-size: 28px;
+    font-size: 26px;
     color: rgb(214, 62, 44);
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-right: 0;
+    margin-left: 0;
 }
 
 .turn-status-title.turn-status-title--player {

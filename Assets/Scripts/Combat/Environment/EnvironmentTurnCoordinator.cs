@@ -74,8 +74,6 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 
 		try {
 			
-			yield return null;
-			
 			SummonArcaneWall(ticket);
 
 			foreach (EnvironmentActor actor in m_actors) {

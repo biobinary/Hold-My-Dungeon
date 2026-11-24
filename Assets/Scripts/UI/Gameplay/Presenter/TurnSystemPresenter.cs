@@ -5,6 +5,7 @@ public class TurnSystemPresenter : IDisposable {
 	private readonly CombatManager m_combatManager;
 	private readonly TurnSystemView m_view;
 
+	private UnitFaction? m_displayedFaction;
 	private bool m_isDisposed = false;
 
 	public TurnSystemPresenter(
@@ -14,14 +15,22 @@ public class TurnSystemPresenter : IDisposable {
 		m_combatManager = combatManager;
 		m_view = view;
 
-		m_combatManager.TurnChanged += Refresh;
-		m_combatManager.CombatEnded += Refresh;
+		m_combatManager.TurnChanged += OnTurnChanged;
+		m_combatManager.CombatEnded += OnCombatEnded;
 
-		Refresh();
+		Refresh(playTransition: false);
 
 	}
 
-	private void Refresh() {
+	private void OnTurnChanged() {
+		Refresh(playTransition: true);
+	}
+
+	private void OnCombatEnded() {
+		Refresh(playTransition: false);
+	}
+
+	private void Refresh(bool playTransition) {
 
 		if (m_isDisposed)
 			return;
@@ -30,6 +39,11 @@ public class TurnSystemPresenter : IDisposable {
 			? m_combatManager.ActiveFaction
 			: UnitFaction.None;
 
+		if (activeFaction == m_displayedFaction)
+			return;
+
+		m_displayedFaction = activeFaction;
+
 		string title = activeFaction switch {
 			UnitFaction.Enemy => "ENEMY TURN",
 			UnitFaction.Environment => "ENVIRONMENT TURN",
@@ -37,14 +51,18 @@ public class TurnSystemPresenter : IDisposable {
 			_ => null
 		};
 
-		bool isVisible = title != null;
-
 		m_view.SetTitleVariant(activeFaction);
+		if (title == null) {
+			m_view.SetVisibility(false);
+			return;
+		}
 
-		if (isVisible)
-			m_view.SetTitle(title);
+		m_view.SetTitle(title);
 
-		m_view.SetVisibility(isVisible);
+		if (playTransition)
+			m_view.PlayTransition();
+		else
+			m_view.SetVisibility(true);
 
 	}
 
@@ -55,8 +73,9 @@ public class TurnSystemPresenter : IDisposable {
 
 		m_isDisposed = true;
 
-		m_combatManager.TurnChanged -= Refresh;
-		m_combatManager.CombatEnded -= Refresh;
+		m_combatManager.TurnChanged -= OnTurnChanged;
+		m_combatManager.CombatEnded -= OnCombatEnded;
+		m_view.SetVisibility(false);
 
 	}
 

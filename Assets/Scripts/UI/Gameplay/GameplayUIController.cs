@@ -15,6 +15,11 @@ public class GameplayUIController : MonoBehaviour<
 	[SerializeField] private VisualTreeAsset m_actionPointIndicatorTemplate;
 	[SerializeField] private VisualTreeAsset m_statusEffectRowTemplate;
 
+	[Header("Turn Panel")]
+	[SerializeField, Min(0f)] private float m_turnPanelHoldDuration = 0.3f;
+	[SerializeField, Range(0.01f, 1.0f)] private float m_scaleInDurationRatio = 0.2f;
+	[SerializeField, Min(0f)] private float m_turnPanelSlideDuration = 0.45f;
+
 	private VisualElement m_root;
 	private EnemySpawnCountdown m_enemySpawnCountdown;
 
@@ -154,7 +159,10 @@ public class GameplayUIController : MonoBehaviour<
 		}
 
 		TurnSystemView turnSystemView = new TurnSystemView(
-			turnStatusPanel
+			turnStatusPanel,
+			m_turnPanelHoldDuration,
+			m_turnPanelSlideDuration,
+			m_scaleInDurationRatio
 		);
 
 		m_turnSystemPresenter = new TurnSystemPresenter(
