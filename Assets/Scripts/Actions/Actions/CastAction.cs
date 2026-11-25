@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CastAction : IUnitAction {
@@ -10,6 +11,7 @@ public class CastAction : IUnitAction {
 	private readonly AbilityAnimationData m_animationData;
 	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly AbilityDefinition m_abilityDefinition;
+	private readonly AbilityTarget m_facingTarget;
 
 	public Unit Actor => m_inner.Actor;
 	public int APCost => m_inner.APCost;
@@ -17,15 +19,16 @@ public class CastAction : IUnitAction {
 	private VFXHandle m_castVFXHandle;
 
 	public CastAction(
-		IUnitAction action, 
-		AbilityAnimationData animationData,
+		IUnitAction action, AbilityAnimationData animationData,
 		AbilityVFXController abilityVFXController = null,
-		AbilityDefinition abilityDefinition = null) {
+		AbilityDefinition abilityDefinition = null,
+		AbilityTarget facingTarget = default) {
 		
 		m_inner = action ?? throw new ArgumentNullException(nameof(action));
 		m_animationData = animationData;
 		m_abilityVFXController = abilityVFXController;
 		m_abilityDefinition = abilityDefinition;
+		m_facingTarget = facingTarget;
 
 	}
 
@@ -55,6 +58,24 @@ public class CastAction : IUnitAction {
 
 	}
 
+	private Vector3? GetFacingPoint() {
+
+		Unit targetUnit = m_facingTarget.TargetUnit;
+		if (targetUnit != null)
+			return targetUnit.transform.position;
+
+		IReadOnlyList<WorldTarget> worldTargets = m_facingTarget.Targets;
+		if (worldTargets != null && worldTargets.Count > 0)
+			return worldTargets[worldTargets.Count - 1].Position;
+
+		IReadOnlyList<Vector3> groundPoints = m_facingTarget.GroundPoints;
+		if (groundPoints != null && groundPoints.Count > 0)
+			return groundPoints[groundPoints.Count - 1];
+
+		return null;
+
+	}
+
 	public IEnumerator Execute() {
 
 		Unit actor = Actor;
@@ -67,6 +88,10 @@ public class CastAction : IUnitAction {
 
 		bool released = false;
 		bool castEnded = false;
+
+		UnitMotor motor = actor.UnitMotor;
+		if (motor != null && GetFacingPoint() is Vector3 facingPoint)
+			motor.FaceTowardsImmediately(facingPoint);
 
 		if (!animator.PlayCast(
 			m_animationData,

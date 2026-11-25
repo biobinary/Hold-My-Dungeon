@@ -27,7 +27,8 @@ public sealed class PhaseBoltAbilityDefinition : ProjectileAbilityDefinition {
 			action, 
 			AnimationData, 
 			abilityVFXController, 
-			this
+			this,
+			facingTarget: target
 		);
 
 	}

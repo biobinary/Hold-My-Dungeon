@@ -192,14 +192,19 @@ public class UnitMotor : MonoBehaviour {
 			m_targetingRotationSpeed
 		);
 
-		if (Quaternion.Angle(
+		float facingAngle = Quaternion.Angle(
 			m_characterController.transform.rotation,
 			m_targetRotation
-		) <= m_rotationTolerance) {
+		);
 
-			m_characterController.transform.rotation = m_targetRotation;
-			m_hasTargetRotation = false;
-		}
+		if (facingAngle <= m_rotationTolerance)
+			CompleteTargetRotation();
+
+	}
+
+	private void CompleteTargetRotation() {
+		m_characterController.transform.rotation = m_targetRotation;
+		m_hasTargetRotation = false;
 	}
 
 	private void SmoothRotate(
@@ -218,22 +223,39 @@ public class UnitMotor : MonoBehaviour {
 		);
 	}
 
-	public void FaceTowards(Vector3 worldPosition) {
+	public void FaceTowards(Vector3 worldPosition) =>
+		FaceTowards(worldPosition, immediately: false);
 
-		if (IsFollowingPath)
+	internal void FaceTowardsImmediately(Vector3 worldPosition) =>
+		FaceTowards(worldPosition, immediately: true);
+
+	private void FaceTowards(Vector3 worldPosition, bool immediately) {
+
+		if (m_characterController == null || IsFollowingPath)
 			return;
 
 		Vector3 direction = Flat(
 			worldPosition - m_characterController.transform.position
 		);
 
-		if (direction.sqrMagnitude < 0.0001f)
+		if (direction.sqrMagnitude < 0.0001f) {
+			
+			if (immediately)
+				m_hasTargetRotation = false;
+
 			return;
+
+		}
 
 		m_targetRotation = Quaternion.LookRotation(
 			direction,
 			Vector3.up
 		);
+
+		if(immediately) {
+			CompleteTargetRotation();
+			return;
+		}
 
 		m_hasTargetRotation = true;
 

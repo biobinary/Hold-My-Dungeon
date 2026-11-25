@@ -32,7 +32,8 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 			action, 
 			AnimationData,
 			abilityVFXController,
-			this
+			this,
+			facingTarget: target
 		);
 	
 	}

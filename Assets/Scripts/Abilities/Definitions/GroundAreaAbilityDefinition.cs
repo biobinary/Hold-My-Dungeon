@@ -42,7 +42,8 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 			groundAreaAction,
 			AnimationData,
 			abilityVFXController,
-			this
+			this,
+			facingTarget: target
 		);
 
 	}

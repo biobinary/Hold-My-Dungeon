@@ -61,7 +61,8 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 			projectileAction, 
 			AnimationData, 
 			abilityVFXController, 
-			this
+			this,
+			facingTarget: target
 		);
 
 	}

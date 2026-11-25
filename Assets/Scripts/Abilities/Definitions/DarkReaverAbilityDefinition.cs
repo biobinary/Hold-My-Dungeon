@@ -61,7 +61,14 @@ public class DarkReaverAbilityDefinition : AbilityDefinition {
 			abilityVFXController
 		);
 
-		return new CastAction(action, AnimationData, abilityVFXController, this);
+		return new CastAction(
+			action,
+			AnimationData,
+			abilityVFXController,
+			this,
+			facingTarget: target
+		);
+
 	}
 
 	public override bool TryGetEffect(out AbilityEffects abilityEffects) {

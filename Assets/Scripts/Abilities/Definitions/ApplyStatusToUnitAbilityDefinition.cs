@@ -23,7 +23,13 @@ public sealed class ApplyStatusToUnitAbilityDefinition : AbilityDefinition {
 			abilityVFXController
 		);
 
-		return new CastAction(action, AnimationData, abilityVFXController, this);
+		return new CastAction(
+			action,
+			AnimationData,
+			abilityVFXController,
+			this,
+			facingTarget: target
+		);
 
 	}
 
