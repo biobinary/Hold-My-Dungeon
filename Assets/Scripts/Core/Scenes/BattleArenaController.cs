@@ -27,6 +27,9 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 	private Coroutine m_sceneWaitRoutine;
 	private Coroutine m_enemySpawnCountdownRoutine;
 
+	private int m_currentWave = 1;
+	private bool m_waveSequenceEnded;
+
 	private bool m_introCutscenePlaying;
 	private bool m_introCutsceneCompleted;
 
@@ -63,7 +66,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 		
 		if (m_combatManager != null) {
 			m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
-			m_combatManager.CombatEnded -= StartEnemySpawnCountdown;
+			m_combatManager.CombatEnded -= HandleCombatEnded;
 		}
 		
 		StopEnemySpawnCountdown();
@@ -207,9 +210,24 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 		m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
 		m_combatManager.CombatStarted += StopEnemySpawnCountdown;
 
-		m_combatManager.CombatEnded -= StartEnemySpawnCountdown;
-		m_combatManager.CombatEnded += StartEnemySpawnCountdown;
+		m_combatManager.CombatEnded -= HandleCombatEnded;
+		m_combatManager.CombatEnded += HandleCombatEnded;
 
+		StartEnemySpawnCountdown();
+
+	}
+
+	private void HandleCombatEnded() {
+
+		if (m_waveSequenceEnded)
+			return;
+
+		if (!m_combatManager.PlayerWonLastCombat) {
+			m_waveSequenceEnded = true;
+			return;
+		}
+
+		m_currentWave++;
 		StartEnemySpawnCountdown();
 
 	}
@@ -249,11 +267,14 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 		m_enemySpawnCountdownRoutine = null;
 	
 		if (CanSpawnEnemies())
-			m_enemySpawner.SpawnAndBeginCombat();
+			m_enemySpawner.SpawnAndBeginCombat(m_currentWave);
 	
 	}
 
 	private bool CanSpawnEnemies() {
+
+		if (m_waveSequenceEnded)
+			return false;
 		
 		if (!isActiveAndEnabled || !m_introCutsceneCompleted || !IsSceneReady())
 			return false;

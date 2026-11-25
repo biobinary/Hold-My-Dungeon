@@ -9,8 +9,8 @@ public sealed class EnemySpawner : MonoBehaviour<
 	[Header("References")]
 	[SerializeField] private PlayerParty m_playerParty;
 
-	[Header("Enemy Prefabs")]
-	[SerializeField] private List<GameObject> m_enemyPrefabs = new();
+	[Header("Wave Configuration")]
+	[SerializeField] private WaveConfiguration m_waveConfiguration;
 
 	[Header("VFX")]
 	[SerializeField] private GameObject m_spawnVFXPrefab;
@@ -34,7 +34,7 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 	}
 
-	public void SpawnAndBeginCombat() {
+	public void SpawnAndBeginCombat(int wave) {
 		
 		if (!isActiveAndEnabled || m_spawnRoutine != null)
 			return;
@@ -53,7 +53,7 @@ public sealed class EnemySpawner : MonoBehaviour<
 		if (m_combatManager.IsInCombat)
 			return;
 
-		m_spawnRoutine = StartCoroutine(SpawnAndBeginCombatRoutine());
+		m_spawnRoutine = StartCoroutine(SpawnAndBeginCombatRoutine(wave));
 
 	}
 
@@ -66,13 +66,13 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 	}
 
-	private IEnumerator SpawnAndBeginCombatRoutine() {
+	private IEnumerator SpawnAndBeginCombatRoutine(int wave) {
 		
 		yield return null;
 
 		try {
 
-			if (m_combatManager.IsInCombat || !TryGetEnemyTemplates(out List<Unit> templates))
+			if (m_combatManager.IsInCombat || !TryGetEnemyTemplates(wave, out List<Unit> templates))
 				yield break;
 
 			GridMap map = m_gridSystem.GridMap;
@@ -134,14 +134,14 @@ public sealed class EnemySpawner : MonoBehaviour<
 		isActiveAndEnabled && !m_combatManager.IsInCombat &&
 		m_gridSystem.HasActiveGrid && ReferenceEquals(m_gridSystem.GridMap, map);
 
-	private bool TryGetEnemyTemplates(out List<Unit> templates) {
+	private bool TryGetEnemyTemplates(int wave, out List<Unit> templates) {
 
 		templates = null;
 		
-		if (!m_gridSystem.HasActiveGrid || m_enemyPrefabs.Count == 0) {
+		if (!m_gridSystem.HasActiveGrid || m_waveConfiguration == null) {
 			
 			Debug.LogWarning(
-				"EnemySpawner requires an active grid and at least one enemy prefab.", 
+				"EnemySpawner requires an active grid and at least one wave configuration.", 
 				this
 			);
 			
@@ -149,9 +149,12 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 		}
 
-		templates = new List<Unit>(m_enemyPrefabs.Count);
+		WaveGenerator generator = new WaveGenerator(m_waveConfiguration);
+		List<GameObject> enemies = generator.Generate(wave);
 
-		foreach (GameObject prefab in m_enemyPrefabs) {
+		templates = new List<Unit>(enemies.Count);
+
+		foreach (GameObject prefab in enemies) {
 			
 			if (prefab == null || !prefab.TryGetComponent(out Unit template)) {
 				
@@ -164,7 +167,8 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 			}
 			
-			if (!prefab.activeSelf || !template.enabled || template.UnitFaction != UnitFaction.Enemy) {
+			if (!prefab.activeSelf || !template.enabled || 
+				template.UnitFaction != UnitFaction.Enemy) {
 				
 				Debug.LogWarning(
 					$"{prefab.name} must be active and have the Enemy faction.", 

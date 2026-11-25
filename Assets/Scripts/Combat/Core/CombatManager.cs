@@ -25,6 +25,7 @@ public sealed class CombatManager {
 	
 	public bool IsInCombat => Mode == GameplayMode.Combat;
 	public bool IsActionInProgress { get; private set; }
+	public bool PlayerWonLastCombat { get; private set; }
 
 	private long m_actionTicket;
 	private long m_environmentTurnTicket;
@@ -427,6 +428,14 @@ public sealed class CombatManager {
 		
 		if (!IsInCombat)
 			return;
+
+		bool hasEligiblePlayer = m_turnRegistry.GetUnits(UnitFaction.Player)
+			.Any(m_turnRegistry.Contains);
+		
+		bool hasEligibleEnemy = m_turnRegistry.GetUnits(UnitFaction.Enemy)
+			.Any(m_turnRegistry.Contains);
+
+		PlayerWonLastCombat = hasEligiblePlayer && !hasEligibleEnemy;
 
 		Mode = GameplayMode.Exploration;
 		ActiveFaction = UnitFaction.None;

@@ -54657,8 +54657,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
   m_playerParty: {fileID: 92271238}
-  m_enemyPrefabs:
-  - {fileID: 5608716213837195548, guid: 6b9d4535942845c4cb90416fc1a67548, type: 3}
+  m_waveConfiguration: {fileID: 11400000, guid: d6c4ff9c699b35c4c9ebc316150c4407, type: 2}
   m_spawnVFXPrefab: {fileID: 6396912751680872622, guid: 0f25a8cce6a71764d97ccbe6766ea76f, type: 3}
 --- !u!1001 &1609034933
 PrefabInstance:
