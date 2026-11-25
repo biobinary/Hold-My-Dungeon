@@ -3,7 +3,12 @@ guid: 27c4239c55548d74fb143196948d735c
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Calcu
+    second: {fileID: 2100000, guid: 55e14dd6bafced3419a511f2988cafde, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
