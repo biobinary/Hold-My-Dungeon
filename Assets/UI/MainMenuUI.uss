@@ -38,15 +38,17 @@
 }
 
 .main-menu__title {
-    color: rgb(255, 255, 255);
+    color: rgb(255, 243, 204);
     font-size: 86px;
     letter-spacing: 2px;
     -unity-font-style: bold;
     margin-top: 32px;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/Cinzel-Bold%20SDF.asset?fileID=11400000&guid=bd6c50122c3a26e4191ee5cc171aabd0&type=2#Cinzel-Bold SDF");
 }
 
 .main-menu__prompt {
-    color: rgb(242, 244, 248);
+    color: rgb(255, 243, 204);
     font-size: 30px;
     letter-spacing: 1px;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/Marcellus-Regular%20SDF.asset?fileID=11400000&guid=5ca8dbc6fcff39a4691b00da38c3bc1d&type=2#Marcellus-Regular SDF");
 }
