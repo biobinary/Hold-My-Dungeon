@@ -475,7 +475,7 @@ MonoBehaviour:
   m_unitStatusEffects: {fileID: 4487341281279808195}
   m_unitFaction: 1
   m_projectileOrigin: {fileID: 653396604067168034}
-  m_targetPoint: {fileID: 4969418403190734487}
+  m_targetPoint: {fileID: 9035861082702083688}
   m_movementDistancePerAP: 1
 --- !u!114 &316109114366208470
 MonoBehaviour:
@@ -525,7 +525,7 @@ MonoBehaviour:
   m_casterRightHand: {fileID: 663704245375650285}
   m_casterLeftHand: {fileID: 7309340657291133504}
   m_casterSword: {fileID: 3216577637415812935}
-  m_casterBody: {fileID: 2591243552067771976}
+  m_casterBody: {fileID: 9035861082702083688}
 --- !u!1 &5704438225051986346
 GameObject:
   m_ObjectHideFlags: 0
@@ -1900,11 +1900,6 @@ CharacterJoint:
   m_EnablePreprocessing: 0
   m_MassScale: 1
   m_ConnectedMassScale: 1
---- !u!4 &2591243552067771976 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6513732575808906175, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
-  m_PrefabInstance: {fileID: 8759676149686058487}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2706549632015227746 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -2585339411423762795, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
@@ -2168,11 +2163,6 @@ CharacterJoint:
   m_EnablePreprocessing: 0
   m_MassScale: 1
   m_ConnectedMassScale: 1
---- !u!4 &4969418403190734487 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -4799020013807254688, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
-  m_PrefabInstance: {fileID: 8759676149686058487}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &5359890487941405520 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3743255502897915559, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
@@ -2645,6 +2635,11 @@ MonoBehaviour:
   m_hurtboxLayerMask:
     serializedVersion: 2
     m_Bits: 64
+--- !u!4 &9035861082702083688 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8866095852431324257, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
+  m_PrefabInstance: {fileID: 8759676149686058487}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &9086617466553162268 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
