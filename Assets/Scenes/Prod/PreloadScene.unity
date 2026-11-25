@@ -497,6 +497,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38fc0cfdfa2fefe44818c26df65397f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyTurnCoordinator
+  m_defaultEnemyCombatPersonality: {fileID: 11400000, guid: 5b6ce7a6f5d555349ae254130e333feb, type: 2}
 --- !u!4 &1087480613
 Transform:
   m_ObjectHideFlags: 0

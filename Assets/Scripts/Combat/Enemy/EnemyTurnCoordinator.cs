@@ -7,21 +7,21 @@ using UnityEngine;
 public sealed class EnemyTurnCoordinator : MonoBehaviour<
 	GridSystem, CombatManager, ActionExecutor, CameraFocusController> {
 
+	private const int MaxRejectedActionsPerUnitTurn = 2;
+	private const int MaxConsecutiveActionsWithoutAPSpend = 2;
+
+	[SerializeField] private EnemyCombatPersonality m_defaultEnemyCombatPersonality;
+
 	private GridSystem m_gridSystem;
 	private CombatManager m_combatManager;
 	private ActionExecutor m_actionExecutor;
 	private CameraFocusController m_cameraFocusController;
 
+	private EnemyTurnPlanner m_turnPlanner;
 	private Coroutine m_turnRoutine;
+	private long m_phaseVersion;
 
 	private readonly List<Unit> m_activeUnits = new();
-	private readonly Vector3[] m_temporaryRandPos = new Vector3[] {
-		new Vector3(33.5f, 0.0f, 37.0f),
-		new Vector3(20.0f, 0.0f, 37.0f),
-		new Vector3(33.0f, 0.0f, 40.0f)
-	};
-
-	private List<Vector3> m_candidatePos = new();
 
 	protected override void Init(
 		GridSystem gridSystem,
@@ -29,139 +29,246 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 		ActionExecutor actionExecutor, 
 		CameraFocusController cameraFocusController) {
 
+		UnsubscribeCombatEvents();
+		m_phaseVersion++;
+
 		m_gridSystem = gridSystem;
 		m_combatManager = combatManager;
 		m_actionExecutor = actionExecutor;
 		m_cameraFocusController = cameraFocusController;
-
-	}
-
-	private void OnEnable() {
 		
-		if(m_combatManager != null)
-			m_combatManager.TurnChanged += OnTurnChanged;
+		m_turnPlanner = new EnemyTurnPlanner(gridSystem, combatManager);
+		
+		SubscribeCombatEvents();
 
 	}
+
+	private void OnEnable() => SubscribeCombatEvents();
 
 	private void OnDisable() {
+		UnsubscribeCombatEvents();
+		m_phaseVersion++;
 
-		if (m_combatManager != null)
-			m_combatManager.TurnChanged -= OnTurnChanged;
-
-		if (m_turnRoutine != null) {
+		if (m_turnRoutine != null)
 			StopCoroutine(m_turnRoutine);
-			m_turnRoutine = null;
-		}
 
+		m_turnRoutine = null;
 		m_activeUnits.Clear();
+	}
 
+	private void SubscribeCombatEvents() {
+		
+		if (!isActiveAndEnabled || m_combatManager == null)
+			return;
+
+		UnsubscribeCombatEvents();
+		
+		m_combatManager.TurnChanged += OnTurnChanged;
+		m_combatManager.CombatEnded += OnCombatEnded;
+	
+		TryStartEnemyPhase();
+	
+	}
+
+	private void UnsubscribeCombatEvents() {
+		
+		if (m_combatManager == null)
+			return;
+
+		m_combatManager.TurnChanged -= OnTurnChanged;
+		m_combatManager.CombatEnded -= OnCombatEnded;
+	
 	}
 
 	private void OnTurnChanged() {
+		m_phaseVersion++;
+		TryStartEnemyPhase();
+	}
 
-		if (m_turnRoutine != null)
+	private void OnCombatEnded() {
+		m_phaseVersion++;
+	}
+
+	private void TryStartEnemyPhase() {
+		
+		if (m_turnRoutine != null || !IsEnemyPhase())
 			return;
 
-		if (m_combatManager.ActiveFaction != UnitFaction.Enemy)
-			return;
+		m_turnRoutine = StartCoroutine(RunEnemyPhase());
 
-		m_turnRoutine = StartCoroutine(
-			RunEnemyPhase(m_combatManager.Phase)
+	}
+
+	private IEnumerator RunEnemyPhase() {
+		
+		try {
+		
+			yield return null;
+
+			while (IsEnemyPhase() && CanRunAI()) {
+			
+				long phaseVersion = m_phaseVersion;
+				
+				yield return WaitForAction(phaseVersion);
+				
+				if (!IsEnemyPhase(phaseVersion))
+					continue;
+
+				if (!CanRunAI())
+					break;
+
+				Unit unit = FindNextEnemy();
+				if (unit == null)
+					break;
+
+				EnemyCombatPersonality personality = unit.EnemyPersonality;
+				if (personality == null)
+					personality = m_defaultEnemyCombatPersonality;
+
+				if (personality == null) {
+					EndUnitTurn(unit, phaseVersion);
+					continue;
+				}
+
+				yield return RunPlannedUnitTurn(unit, personality, phaseVersion);
+			
+			}
+
+		} finally {
+			m_turnRoutine = null;
+		
+		}
+
+	}
+
+	private IEnumerator RunPlannedUnitTurn(Unit unit, EnemyCombatPersonality personality, long phaseVersion) {
+		
+		HashSet<Vector2Int> excludedDestinations = new();
+		GridMap gridMap = m_gridSystem.GridMap;
+		
+		int rejectedActions = 0;
+		int actionsWithoutAPSpend = 0;
+
+		while (IsEnemyPhase(phaseVersion) && m_combatManager.CanAct(unit)) {
+		
+			if (!CanRunAI())
+				yield break;
+
+			if (!ReferenceEquals(gridMap, m_gridSystem.GridMap)) {
+				gridMap = m_gridSystem.GridMap;
+				excludedDestinations.Clear();
+			}
+
+			Vector2Int origin = unit.GridPosition;
+			int previousAP = unit.ActionPoints.Current;
+			Vector2Int? destination;
+			bool accepted;
+			
+			try {
+			
+				EnemyTurnDecision decision = m_turnPlanner.Choose(
+					unit, 
+					personality, 
+					excludedDestinations
+				);
+				
+				if (decision.Kind == EnemyTurnDecisionKind.EndTurn)
+					break;
+
+				if (!IsEnemyPhase(phaseVersion) || !m_combatManager.CanAct(unit))
+					break;
+
+				destination = decision.Move?.Destination ?? decision.Cast.Estimate.MoveDestination?.gridPosition;
+				accepted = TryExecuteDecision(unit, decision);
+			
+			} catch (System.Exception exception) {
+				Debug.LogException(exception, unit);
+				break;
+			
+			}
+
+			if (!accepted) {
+				
+				if (destination.HasValue)
+					excludedDestinations.Add(destination.Value);
+
+				rejectedActions++;
+				if (rejectedActions >= MaxRejectedActionsPerUnitTurn)
+					break;
+
+				yield return null;
+				continue;
+
+			}
+
+			if (!IsEnemyPhase(phaseVersion))
+				yield break;
+
+			if (unit != null && m_cameraFocusController != null)
+				m_cameraFocusController.SetFollowTarget(unit.transform);
+
+			yield return WaitForAction(phaseVersion);
+			yield return null;
+
+			if (!IsEnemyPhase(phaseVersion) || !m_combatManager.CanAct(unit))
+				yield break;
+
+			if (destination.HasValue) {
+				
+				if (unit.GridPosition != origin)
+					excludedDestinations.Add(origin);
+				
+				if (unit.GridPosition != destination.Value)
+					excludedDestinations.Add(destination.Value);
+
+			} else {
+				excludedDestinations.Clear();
+
+			}
+
+			if (unit.ActionPoints.Current < previousAP) {
+				actionsWithoutAPSpend = 0;
+				continue;
+			}
+
+			actionsWithoutAPSpend++;
+			if (actionsWithoutAPSpend >= MaxConsecutiveActionsWithoutAPSpend)
+				break;
+
+		}
+
+		EndUnitTurn(unit, phaseVersion);
+	
+	}
+
+	private bool TryExecuteDecision(Unit unit, EnemyTurnDecision decision) {
+		
+		if (decision.Move != null) {
+			
+			MoveAction action = new(
+				m_gridSystem, 
+				unit, 
+				decision.Move.DestinationPosition
+			);
+
+			return m_actionExecutor.TryExecute(action);
+
+		}
+
+		return m_actionExecutor.TryExecuteAbility(
+			unit, 
+			decision.Cast.Ability, 
+			decision.Cast.Selection
 		);
 
 	}
 
-	private IEnumerator RunEnemyPhase(int phase) {
-
-		yield return null;
-
-		while (IsEnemyPhase(phase)) {
-
-			if (!CanRunAI())
-				break;
-
-			yield return WaitForAction(phase);
-
-			if (!IsEnemyPhase(phase))
-				break;
-
-			Unit unit = FindNextEnemy();
-
-			if (unit == null)
-				break;
-
-			yield return RunUnitTurn(unit, phase);
-
-		}
-
-		m_turnRoutine = null;
-	}
-
-	private IEnumerator RunUnitTurn(Unit unit, int phase) {
-
-		while (IsEnemyPhase(phase) && m_combatManager.CanAct(unit)) {
-
-			if (!CanRunAI())
+	private IEnumerator WaitForAction(long phaseVersion) {
+		
+		while (IsEnemyPhase(phaseVersion) && m_actionExecutor != null) {
+		
+			if (!m_actionExecutor.IsExecuting && 
+				!m_combatManager.IsActionInProgress)
 				yield break;
-
-			// TODO
-			// --------------------------------------------------------
-
-			m_candidatePos.Clear();
-			m_candidatePos.AddRange(m_temporaryRandPos);
-
-			Vector3 currentPos = unit.transform.position;
-			currentPos.y = 0f;
-
-			Vector3 randPos = default;
-
-			while (m_candidatePos.Count > 0) {
-				
-				int randIndex = Random.Range(0, m_candidatePos.Count);
-
-				randPos = m_candidatePos[randIndex];
-				randPos.y = 0f;
-
-				if ((currentPos - randPos).sqrMagnitude > 0.1f) {
-					break;
-				}
-
-				m_candidatePos.RemoveAt(randIndex);
-
-			}
-
-			IUnitAction action = new MoveAction(
-				m_gridSystem,
-				unit,
-				randPos
-			);
-
-			// --------------------------------------------------------
-
-			if (!IsValidAction(unit, action)) {
-				EndUnitTurn(unit, phase);
-				yield break;
-			}
-
-			if (!m_actionExecutor.TryExecute(action)) {
-				EndUnitTurn(unit, phase);
-				yield break;
-			}
-
-			m_cameraFocusController.SetFollowTarget(unit.transform);
-
-			yield return null;
-			yield return WaitForAction(phase);
-
-		}
-
-	}
-
-	private IEnumerator WaitForAction(int phase) {
-
-		while (IsEnemyPhase(phase) &&
-			   m_actionExecutor != null &&
-			   m_actionExecutor.IsExecuting) {
 
 			yield return null;
 
@@ -181,30 +288,19 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 
 	}
 
-	private bool IsEnemyPhase(int phase) {
+	private bool IsEnemyPhase(long phaseVersion) =>
+		phaseVersion == m_phaseVersion && IsEnemyPhase();
 
-		if (!isActiveAndEnabled)
+	private bool IsEnemyPhase() {
+		
+		if (!isActiveAndEnabled || m_combatManager == null)
 			return false;
 
-		return m_combatManager != null &&
-			   m_combatManager.IsInCombat &&
-			   m_combatManager.ActiveFaction == UnitFaction.Enemy &&
-			   m_combatManager.Phase == phase;
-
-	}
-
-	private bool IsValidAction(Unit unit, IUnitAction action) {
-
-		if (action != null && action.Actor == unit)
-			return true;
-
-		Debug.LogWarning(
-			$"Enemy AI returned an invalid action for {unit.name}.",
-			unit
+		return (
+			m_combatManager.IsInCombat && 
+			m_combatManager.ActiveFaction == UnitFaction.Enemy
 		);
-
-		return false;
-
+	
 	}
 
 	private Unit FindNextEnemy() {
@@ -226,9 +322,9 @@ public sealed class EnemyTurnCoordinator : MonoBehaviour<
 
 	}
 
-	private void EndUnitTurn(Unit unit, int phase) {
+	private void EndUnitTurn(Unit unit, long phaseVersion) {
 
-		if (!IsEnemyPhase(phase) || unit == null)
+		if (!IsEnemyPhase(phaseVersion) || unit == null)
 			return;
 
 		if (m_combatManager.CanAct(unit))

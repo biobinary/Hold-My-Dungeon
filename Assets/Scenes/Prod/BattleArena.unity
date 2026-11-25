@@ -21778,7 +21778,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 2147483647
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &722345510
 Transform:
   m_ObjectHideFlags: 0
@@ -54658,7 +54658,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
   m_playerParty: {fileID: 92271238}
   m_enemyPrefabs:
-  - {fileID: 3472789421501708765, guid: 7778a3b31e3a4005972c3abdff804be3, type: 3}
+  - {fileID: 5608716213837195548, guid: 6b9d4535942845c4cb90416fc1a67548, type: 3}
   m_spawnVFXPrefab: {fileID: 6396912751680872622, guid: 0f25a8cce6a71764d97ccbe6766ea76f, type: 3}
 --- !u!1001 &1609034933
 PrefabInstance:
