@@ -295,30 +295,136 @@ public class ArcaneWall : EnvironmentActor {
 
 		cell = default;
 
+		bool hasUnitPair = TryGetClosestUnitPair(
+			out Vector2Int playerPosition,
+			out Vector2Int enemyPosition
+		);
+
 		int width = m_gridSystem.GetWidth();
 		int height = m_gridSystem.GetHeight();
-
-		int availableCells = 0;
+		int bestPriority = 0;
+		int candidateCount = 0;
 
 		for (int x = 0; x < width; x++) {
-
 			for (int z = 0; z < height; z++) {
 
 				Vector2Int position = new Vector2Int(x, z);
+				int priority = hasUnitPair
+					? GetPivotPriority(position, playerPosition, enemyPosition)
+					: 0;
+
+				if (priority < bestPriority)
+					continue;
 
 				if (!IsGridPositionEmpty(position))
 					continue;
 
-				availableCells++;
+				if (priority > bestPriority) {
+					bestPriority = priority;
+					candidateCount = 0;
+				}
 
-				if (Random.Range(0, availableCells) == 0)
+				candidateCount++;
+				if (Random.Range(0, candidateCount) == 0)
 					cell = position;
+
+			}
+		}
+
+		return candidateCount > 0;
+
+	}
+
+	private bool TryGetClosestUnitPair(
+		out Vector2Int playerPosition, out Vector2Int enemyPosition) {
+
+		playerPosition = default;
+		enemyPosition = default;
+
+		List<Unit> units = new();
+		m_gridSystem.GridMap.CopyUnits(units);
+
+		List<Vector2Int> playerPositions = new();
+		List<Vector2Int> enemyPositions = new();
+
+		foreach (Unit unit in units) {
+
+			if (unit == null || !unit.isActiveAndEnabled)
+				continue;
+
+			if (!unit.IsAlive || unit.IsKnockdown)
+				continue;
+
+			if (unit.UnitFaction == UnitFaction.Player)
+				playerPositions.Add(unit.GridPosition);
+
+			else if (unit.UnitFaction == UnitFaction.Enemy)
+				enemyPositions.Add(unit.GridPosition);
+
+		}
+
+		if (playerPositions.Count == 0 || enemyPositions.Count == 0)
+			return false;
+
+		float closestDistanceSquared = float.PositiveInfinity;
+		
+		foreach (Vector2Int playerCell in playerPositions) {
+		
+			foreach (Vector2Int enemyCell in enemyPositions) {
+			
+				Vector2 offset = enemyCell - playerCell;
+				float distanceSquared = offset.sqrMagnitude;
+				
+				if (distanceSquared >= closestDistanceSquared)
+					continue;
+
+				closestDistanceSquared = distanceSquared;
+				playerPosition = playerCell;
+				enemyPosition = enemyCell;
 
 			}
 
 		}
 
-		return availableCells > 0;
+		return true;
+
+	}
+
+	private static int GetPivotPriority(
+		Vector2Int position, Vector2Int playerPosition, Vector2Int enemyPosition) {
+
+		const int fallbackPriority = 0;
+		const int nearbyPriority = 1;
+		const int corridorPriority = 2;
+
+		const float minimumDistance = 2.0f;
+		const float maximumDistance = 4.0f;
+		const float corridorHalfWidth = 1.0f;
+
+		Vector2 fromPlayer = position - playerPosition;
+		Vector2 fromEnemy = position - enemyPosition;
+		float distanceSquared = Mathf.Min(fromPlayer.sqrMagnitude, fromEnemy.sqrMagnitude);
+		
+		if (distanceSquared < minimumDistance * minimumDistance)
+			return fallbackPriority;
+
+		if (distanceSquared > maximumDistance * maximumDistance)
+			return fallbackPriority;
+
+		Vector2 playerToEnemy = enemyPosition - playerPosition;
+		float segmentLengthSquared = playerToEnemy.sqrMagnitude;
+		float projection = Vector2.Dot(fromPlayer, playerToEnemy);
+		
+		if (projection <= 0.0f || projection >= segmentLengthSquared)
+			return nearbyPriority;
+
+		Vector2 nearestOffset = playerToEnemy * (projection / segmentLengthSquared);
+		float distanceFromCorridorSquared = (fromPlayer - nearestOffset).sqrMagnitude;
+		if (distanceFromCorridorSquared <= corridorHalfWidth * corridorHalfWidth)
+			return corridorPriority;
+
+		return nearbyPriority;
+
 
 	}
 

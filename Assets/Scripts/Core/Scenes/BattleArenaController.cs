@@ -14,7 +14,8 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 	[SerializeField] private GameplayUIController m_gameplayUI;
 
 	[Header("Enemy Spawn")]
-	[SerializeField, Min(1)] private int m_enemySpawnCountdownSeconds = 5;
+	[SerializeField] private Vector2 m_enemySpawnTimeInterval = new Vector2(15.0f, 30.0f);
+	[SerializeField] private AnimationCurve m_spawnTimePenalty = new AnimationCurve();
 
 	public event Action OnIntroCutsceneCompleted;
 
@@ -255,9 +256,17 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 	}
 
 	private IEnumerator RunEnemySpawnCountdown() {
-		
+
+		float spawnTime = UnityEngine.Random.Range(
+			m_enemySpawnTimeInterval.x,
+			m_enemySpawnTimeInterval.y
+		);
+
+		spawnTime -= m_spawnTimePenalty.Evaluate(m_currentWave);
+		spawnTime = Mathf.Max(1.0f, spawnTime);
+
 		yield return m_enemySpawnCountdown.Run(
-			m_enemySpawnCountdownSeconds,
+			(int)Mathf.Round(spawnTime),
 			seconds => Debug.Log(
 				$"Enemy spawn countdown: {seconds}", 
 				this

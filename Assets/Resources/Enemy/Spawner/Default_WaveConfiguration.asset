@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveConfiguration
   m_enemies:
   - m_prefab: {fileID: 5608716213837195548, guid: 6b9d4535942845c4cb90416fc1a67548, type: 3}
-    m_spawnCost: 1
+    m_spawnCost: 5
     m_minimumWave: 1
     m_spawnWeight:
       serializedVersion: 2

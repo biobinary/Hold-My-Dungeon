@@ -7,12 +7,11 @@ using UnityEngine;
 [Service(LoadScene = "PreloadScene")]
 public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 
-	private const int MaxArcaneWallActor = 4;
-
 	[Header("References")]
 	[SerializeField] private ArcaneWall m_arcaneWallPrefab;
 
 	[Header("Arcane Wall Settings")]
+	[SerializeField, Min(1)] private int m_maxArcaneWallActor = 5;
 	[SerializeField, Range(0.0f, 1.0f)] private float m_arcaneWallSpawnProbability = 0.65f;
 
 	private CombatManager m_combatManager;
@@ -183,12 +182,15 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 
 		}
 
-		bool createArcaneWall = arcaneWallCount < MaxArcaneWallActor;
+		bool canCreateArcaneWall = (
+			(arcaneWallCount < m_maxArcaneWallActor) &&
+			UnityEngine.Random.value < m_arcaneWallSpawnProbability
+		);
 
-		if (createArcaneWall)
-			createArcaneWall = UnityEngine.Random.value < m_arcaneWallSpawnProbability;
+		while (canCreateArcaneWall) {
 
-		if (createArcaneWall && m_arcaneWallPrefab != null) {
+			if (m_arcaneWallPrefab == null)
+				break;
 
 			ArcaneWall arcaneWall = Instantiate(
 				m_arcaneWallPrefab
@@ -198,6 +200,13 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 				m_combatManager.RegisterEnvironmentActor(arcaneWall)) {
 				m_actors.Add(arcaneWall);
 			}
+
+			arcaneWallCount++;
+
+			canCreateArcaneWall = (
+				(arcaneWallCount < m_maxArcaneWallActor) &&
+				UnityEngine.Random.value < m_arcaneWallSpawnProbability
+			);
 
 		}
 
