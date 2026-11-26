@@ -16,6 +16,7 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 
 	private CombatManager m_combatManager;
 	private readonly List<EnvironmentActor> m_actors = new();
+	private readonly List<ArcaneWall> m_spawnedArcaneWalls = new();
 	private Coroutine m_turnRoutine;
 	private long m_turnTicket;
 
@@ -28,6 +29,7 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 		if (!isActiveAndEnabled || m_combatManager == null)
 			return;
 
+		m_combatManager.CombatStarted += OnCombatStarted;
 		m_combatManager.EnvironmentTurnStarted += OnEnvironmentTurnStarted;
 		m_combatManager.CombatEnded += OnCombatEnded;
 
@@ -36,6 +38,7 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 	private void OnDisable() {
 
 		if (m_combatManager != null) {
+			m_combatManager.CombatStarted -= OnCombatStarted;
 			m_combatManager.EnvironmentTurnStarted -= OnEnvironmentTurnStarted;
 			m_combatManager.CombatEnded -= OnCombatEnded;
 		}
@@ -45,6 +48,18 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 
 		if (m_combatManager != null)
 			m_combatManager.CompleteEnvironmentTurn(ticket);
+
+	}
+
+	private void OnCombatStarted() {
+
+		m_spawnedArcaneWalls.RemoveAll(wall => wall == null);
+		foreach (ArcaneWall wall in m_spawnedArcaneWalls) {
+			if (!wall.isActiveAndEnabled)
+				continue;
+
+			m_combatManager.RegisterEnvironmentActor(wall);
+		}
 
 	}
 
@@ -199,6 +214,7 @@ public sealed class EnvironmentTurnCoordinator : MonoBehaviour<CombatManager> {
 			if (m_combatManager.IsEnvironmentTurn(ticket) &&
 				m_combatManager.RegisterEnvironmentActor(arcaneWall)) {
 				m_actors.Add(arcaneWall);
+				m_spawnedArcaneWalls.Add(arcaneWall);
 			}
 
 			arcaneWallCount++;
