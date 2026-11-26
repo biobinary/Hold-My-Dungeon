@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Sisus.Init;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,6 +10,8 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 
 	[Header("References")]
 	[SerializeField] private CutsceneDialogue m_introCutscene;
+	[SerializeField] private GameObject m_gameplayCamera;
+	[SerializeField] private CinemachineBrain m_cinemachineBrain;
 	[SerializeField] private PlayerParty m_playerParty;
 	[SerializeField] private EnemySpawner m_enemySpawner;
 	[SerializeField] private GameplayUIController m_gameplayUI;
@@ -33,6 +36,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 
 	private bool m_introCutscenePlaying;
 	private bool m_introCutsceneCompleted;
+	private bool m_restoreGameplayCamera;
 
 	protected override void Init(
 		SceneLoader sceneLoader, CombatManager combatManager) {
@@ -48,6 +52,8 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 			m_gameplayUI.BindEnemySpawnCountdown(m_enemySpawnCountdown);
 
 		if (!m_introCutsceneCompleted) {
+			
+			SuspendGameplayCamera();
 
 			if (m_gameplayUI != null)
 				m_gameplayUI.gameObject.SetActive(false);
@@ -84,12 +90,13 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 
 		SetPartyHealthbarsHiddenForCutscene(hidden: false);
 
-		if (!m_introCutscenePlaying)
-			return;
+		if (m_introCutscenePlaying) {
+			m_introCutscenePlaying = false;
+			if (m_introCutscene != null)
+				m_introCutscene.Cancel();
+		}
 
-		m_introCutscenePlaying = false;
-		if (m_introCutscene != null)
-			m_introCutscene.Cancel();
+		RestoreGameplayCamera();
 
 	}
 
@@ -106,6 +113,8 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 		m_sceneWaitRoutine = null;
 
 		if (m_introCutscene == null) {
+			
+			RestoreGameplayCamera();
 			
 			Debug.LogError(
 				"Assign the Battle Arena intro cutscene dialogue.", 
@@ -166,6 +175,30 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 			return false;
 
 		return m_sceneLoader.IsSceneOpen && !m_sceneLoader.IsLoading;
+
+	}
+
+	private void SuspendGameplayCamera() {
+
+		if (m_gameplayCamera == null || !m_gameplayCamera.activeSelf)
+			return;
+
+		m_restoreGameplayCamera = true;
+		m_gameplayCamera.SetActive(false);
+
+	}
+
+	private bool RestoreGameplayCamera() {
+
+		if (!m_restoreGameplayCamera)
+			return false;
+
+		m_restoreGameplayCamera = false;
+		if (m_gameplayCamera == null)
+			return false;
+
+		m_gameplayCamera.SetActive(true);
+		return m_gameplayCamera.activeInHierarchy;
 
 	}
 
@@ -299,6 +332,9 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 		
 		m_introCutscenePlaying = false;
 		m_introCutsceneCompleted = true;
+
+		if (RestoreGameplayCamera() && m_cinemachineBrain != null)
+			m_cinemachineBrain.ResetState();
 		
 		RestoreGameplayInput();
 		m_playerParty.SelectRandomPlayerUnit();
@@ -316,6 +352,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 	private void HandleIntroCutsceneCancelled() {
 		
 		m_introCutscenePlaying = false;
+		RestoreGameplayCamera();
 		SetPartyHealthbarsHiddenForCutscene(hidden: false);
 		
 		RestoreGameplayInput();
