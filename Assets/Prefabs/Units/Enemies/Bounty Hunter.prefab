@@ -1169,6 +1169,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: -1221922011502621642, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -472998727868822497, guid: e19d3c5430c68994abca474eff49f9c0, type: 3}
       propertyPath: m_Layer
       value: 6

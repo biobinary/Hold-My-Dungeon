@@ -11306,7 +11306,7 @@ GameObject:
   - component: {fileID: 7012116906225670358}
   - component: {fileID: 4867380274228446622}
   m_Layer: 0
-  m_Name: Frost Slash Slash
+  m_Name: Frost Slash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

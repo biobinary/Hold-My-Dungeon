@@ -75265,6 +75265,26 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.08518866
       objectReference: {fileID: 0}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: m_startingAbilities.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 113fcb4164f93944e907bc51d559b6ab, type: 2}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: e2eb06ca63178b84fbe780d96fd76bbc, type: 2}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 8963895d8c8cca74186e36799c1464e6, type: 2}
+    - target: {fileID: 1671946837617859696, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: m_maxHealth
+      value: 10000
+      objectReference: {fileID: 0}
     - target: {fileID: 1970467137662660847, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.00000006426124

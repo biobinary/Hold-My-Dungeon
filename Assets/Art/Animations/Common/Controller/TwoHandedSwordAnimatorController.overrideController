@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: TwoHandedSwordAnimatorController
+  m_Controller: {fileID: 9100000, guid: 4bb765ead55c8b546877bc004e3431ba, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -203655887218126122, guid: cc4c17dc181fb7f4390acfab834f1d5e, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: 5724e4ebd87516947b804f37a2cf5679, type: 3}
+  - m_OriginalClip: {fileID: 5028858930562253152, guid: cbda1e23bcf279b4d98492e28e39e647, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: 1110b10f22bd68a43b17062f98c89f7e, type: 3}
+  - m_OriginalClip: {fileID: 5812220751296067160, guid: c164e05fef09a9240975110cf6e787f0, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: ffcb691722535d54bba9faaf827b48f7, type: 3}
