@@ -191,9 +191,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dec30866f53290a41b8cc606e20c9018, type: 2}
   - {fileID: 11400000, guid: a1304311fa8fb844585640a64422f879, type: 2}
   - {fileID: 11400000, guid: 6cb8d9bb0ca7b474991636d6a6fd782c, type: 2}
-  - {fileID: 11400000, guid: 6cb8d9bb0ca7b474991636d6a6fd782c, type: 2}
   - {fileID: 11400000, guid: 7e17362028114a08a1b2a432cf8a5d82, type: 2}
-  - {fileID: 11400000, guid: d9925337e5af61246baf8e8ab1fac891, type: 2}
+  - {fileID: 11400000, guid: 38eaa3c317624dcea733239beb443b53, type: 2}
 --- !u!1 &2796160104542985970
 GameObject:
   m_ObjectHideFlags: 0
@@ -582,6 +581,7 @@ MonoBehaviour:
   m_projectileOrigin: {fileID: 1080921440145742394}
   m_targetPoint: {fileID: 6085286817626340774}
   m_movementDistancePerAP: 1
+  m_enemyCombatPersonality: {fileID: 0}
 --- !u!114 &1802834762463347424
 MonoBehaviour:
   m_ObjectHideFlags: 0
