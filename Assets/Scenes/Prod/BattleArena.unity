@@ -3776,7 +3776,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineFollow
   TrackerSettings:
     BindingMode: 5
-    PositionDamping: {x: 10, y: 2, z: 10}
+    PositionDamping: {x: 10, y: 1, z: 10}
     AngularDampingMode: 0
     RotationDamping: {x: 10, y: 10, z: 10}
     QuaternionDamping: 1
@@ -43253,7 +43253,7 @@ Transform:
   m_GameObject: {fileID: 1267322926}
   serializedVersion: 2
   m_LocalRotation: {x: 0.034909472, y: 0.7139537, z: -0.035686355, w: 0.69841105}
-  m_LocalPosition: {x: 28.839195, y: 3.5563745, z: 18.200937}
+  m_LocalPosition: {x: 28.83953, y: 3.5563745, z: 18.20909}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43316,7 +43316,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineFollow
   TrackerSettings:
     BindingMode: 5
-    PositionDamping: {x: 10, y: 2, z: 10}
+    PositionDamping: {x: 10, y: 1, z: 10}
     AngularDampingMode: 0
     RotationDamping: {x: 10, y: 10, z: 10}
     QuaternionDamping: 1
@@ -46367,6 +46367,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  m_deathSceneDelay: 3.5
 --- !u!1 &1378519351 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: dc25aef965d5b9e4682afde6b7502aa0, type: 3}

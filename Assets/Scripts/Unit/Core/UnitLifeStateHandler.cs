@@ -4,20 +4,24 @@ using Sisus.Init;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public class UnitDeathHandler : MonoBehaviour<CombatManager> {
+public class UnitLifeStateHandler : MonoBehaviour<CombatManager> {
 
 	[Header("Dependencies")]
 	[SerializeField] private Unit m_unit;
 	[SerializeField] private UnitHurtbox m_unitHurtbox;
-	[SerializeField] private UnitDeathAnimator m_deathAnimator;
+	[SerializeField] private UnitLifeStateAnimator m_deathAnimator;
 
 	[Header("Gameplay Components To Suspend")]
 	[SerializeField] private List<Collider> m_gameplayColliders = new();
 	[SerializeField] private List<Behaviour> m_gameplayBehaviours = new();
 
+	private readonly List<Collider> m_suspendedColliders = new();
+	private readonly List<Behaviour> m_suspendedBehaviours = new();
+
 	private CombatManager m_combatManager;
 
 	private bool m_hasStarted;
+	private bool m_hurtboxWasEnabled;
 	private UnitLifeState m_lastHandledState = UnitLifeState.Normal;
 
 	protected override void Init(CombatManager combatManager) {
@@ -34,9 +38,15 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 		bool isServicesValid = ( m_combatManager != null );
 
 		if (!isUnitValid || !isServicesValid) {
-			Debug.LogError("UnitDeathHandler requires a Unit with assigned health and injected combat/selection services.", this);
+		
+			Debug.LogError(
+				"UnitDeathHandler requires a Unit with assigned health and injected combat/selection services.", 
+				this
+			);
+			
 			enabled = false;
 			return;
+
 		}
 
 		m_unit.OnLifeStateChanged += HandleLifeStateChanged;
@@ -64,32 +74,80 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 
 	private void HandleLifeStateChanged(UnitLifeState state) {
 		
-		if (m_unit == null || state != m_unit.LifeState ||
-			state == UnitLifeState.Normal || state == m_lastHandledState)
+		if (m_unit == null || state != m_unit.LifeState || state == m_lastHandledState)
 			return;
 
 		m_lastHandledState = state;
 
-		RunCleanup(StopMotor);
-		RunCleanup(() => m_unit.UnitAbilityAnimator?.CancelPrepare());
-		RunCleanup(() => m_unit.UnitAbilityAnimator?.InterruptCast());
-		RunCleanup(SuspendConfiguredComponents);
-		RunCleanup(() => m_combatManager.UnregisterParticipant(m_unit));
+		if (state == UnitLifeState.Normal) {
+			RecoverFromKnockdown();
+			return;
+		}
 
-		// Cleanup callbacks may have advanced Knockdown to Dead synchronously.
+		bool isKnockdown = state == UnitLifeState.Knockdown;
+		if (isKnockdown)
+			m_hurtboxWasEnabled = m_unitHurtbox != null && m_unitHurtbox.IsEnabled;
+
+		RunLifeStateStep(StopMotor);
+		RunLifeStateStep(() => m_unit.UnitAbilityAnimator?.CancelPrepare());
+		RunLifeStateStep(() => m_unit.UnitAbilityAnimator?.InterruptCast());
+
 		if (m_unit.LifeState != state)
 			return;
 
-		bool isKnockdown = state == UnitLifeState.Knockdown;
+		RunLifeStateStep(SuspendConfiguredComponents);
+		RunLifeStateStep(() => {
+			m_combatManager.UnregisterParticipant(m_unit);
+		});
+
+		if (m_unit.LifeState != state)
+			return;
+
 		if (m_deathAnimator != null)
-			RunCleanup(() => m_deathAnimator.Play(isKnockdown));
+			RunLifeStateStep(() => {
+				m_deathAnimator.Play(isKnockdown);
+			});
 
 		if (m_unitHurtbox != null)
-			RunCleanup(() => m_unitHurtbox.SetEnabled(isKnockdown));
+			RunLifeStateStep(() => {
+				m_unitHurtbox.SetEnabled(isKnockdown);
+			});
 
-		// Action cleanup and ticket release remain owned by the action/executor.
-		// TODO (Game over): when all Players on the active level are knocked down,
-		// call FinalizeDeath() on them and handle game over in the level flow.
+	}
+
+	private void RecoverFromKnockdown() {
+
+		if (m_unitHurtbox != null)
+			RunLifeStateStep(() => {
+				m_unitHurtbox.SetEnabled(m_hurtboxWasEnabled);
+			});
+
+		RunLifeStateStep(RestoreSuspendedComponents);
+
+		if (m_deathAnimator != null)
+			RunLifeStateStep(m_deathAnimator.Recover);
+
+		RunLifeStateStep(() => {
+			m_combatManager.RegisterParticipant(m_unit);
+		});
+
+	}
+
+	private void RestoreSuspendedComponents() {
+
+		foreach (Collider collider in m_suspendedColliders) {
+			if (collider != null)
+				collider.enabled = true;
+		}
+		
+		m_suspendedColliders.Clear();
+
+		foreach (Behaviour behaviour in m_suspendedBehaviours) {
+			if (behaviour != null)
+				behaviour.enabled = true;
+		}
+		
+		m_suspendedBehaviours.Clear();
 
 	}
 
@@ -110,8 +168,11 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 		
 			foreach (Collider collider in m_gameplayColliders) {
 			
-				if (collider == null)
+				if (collider == null || !collider.enabled)
 					continue;
+
+				if (m_unit.IsKnockdown)
+					m_suspendedColliders.Add(collider);
 
 				collider.enabled = false;
 
@@ -134,23 +195,28 @@ public class UnitDeathHandler : MonoBehaviour<CombatManager> {
 			return;
 
 		if (behaviour is Unit || behaviour is UnitHealth ||
-			behaviour is UnitDeathHandler || behaviour is Animator ||
+			behaviour is UnitLifeStateHandler || behaviour is Animator ||
 			behaviour is ActionExecutor) {
 			Debug.LogWarning("UnitDeathHandler cannot suspend a core unit component, visual Animator or shared ActionExecutor.", this);
 			return;
 		}
 
+		if (!behaviour.enabled)
+			return;
+
+		if (m_unit.IsKnockdown)
+			m_suspendedBehaviours.Add(behaviour);
+
 		behaviour.enabled = false;
 	
 	}
 
-	private void RunCleanup(Action cleanup) {
+	private void RunLifeStateStep(Action lifetimeStep) {
 		
 		try {
-			cleanup();
+			lifetimeStep();
 
 		} catch (Exception exception) {
-			// A listener failure must not prevent the remaining death cleanup.
 			Debug.LogException(exception, this);
 
 		}

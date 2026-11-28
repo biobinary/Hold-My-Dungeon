@@ -174,11 +174,14 @@ public sealed class GroundAreaAction : IUnitAction {
 
 			}
 
-			if (!target.isActiveAndEnabled || !target.IsAlive || target.IsKnockdown)
+			if (target == null || !target.isActiveAndEnabled || !target.IsAlive)
 				continue;
 
-			if (m_healAmount > 0 && target.UnitHealth != null)
+			if (m_healAmount > 0)
 				target.UnitHealth.Heal(m_healAmount);
+
+			if (!target.IsAlive || target.IsKnockdown)
+				continue;
 
 			if (m_statusEffects != null) {
 			

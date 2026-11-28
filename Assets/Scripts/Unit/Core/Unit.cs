@@ -86,8 +86,14 @@ public class Unit : MonoBehaviour<GridSystem> {
 	}
 
 	protected override void OnAwake() {
-		if (m_unitHealth != null)
-			m_unitHealth.OnHealthDepleted += HandleHealthDepleted;
+		
+		if (m_unitHealth == null)
+			return;
+
+		m_unitHealth.SetOwner(this);
+		m_unitHealth.OnHealthDepleted += HandleHealthDepleted;
+		m_unitHealth.OnHealthRestored += HandleHealthRestored;
+
 	}
 
 	private void Start() {
@@ -104,8 +110,13 @@ public class Unit : MonoBehaviour<GridSystem> {
 	}
 
 	private void OnDestroy() {
-		if (!ReferenceEquals(m_unitHealth, null))
-			m_unitHealth.OnHealthDepleted -= HandleHealthDepleted;
+		
+		if (ReferenceEquals(m_unitHealth, null))
+			return;
+
+		m_unitHealth.OnHealthDepleted -= HandleHealthDepleted;
+		m_unitHealth.OnHealthRestored -= HandleHealthRestored;
+
 	}
 
 	private void Update() => SyncGridPosition();
@@ -179,9 +190,18 @@ public class Unit : MonoBehaviour<GridSystem> {
 	
 	}
 
+	private void HandleHealthRestored() {
+		
+		if (IsKnockdown && m_unitHealth.HasHealth)
+			SetLifeState(UnitLifeState.Normal);
+
+	}
+
 	public bool FinalizeDeath() {
 		
-		if (m_unitHealth == null || m_unitHealth.HasHealth || LifeState == UnitLifeState.Dead)
+		if (m_unitHealth == null || 
+			m_unitHealth.HasHealth || 
+			LifeState == UnitLifeState.Dead)
 			return false;
 
 		SetLifeState(UnitLifeState.Dead);

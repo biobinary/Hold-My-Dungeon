@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Prod/BattleArena.unity
     guid: 4f8646611c695fb4b8f0d2bc4e02c772
   - enabled: 1
+    path: Assets/Scenes/Prod/DeathScene.unity
+    guid: 336933ebe53c3d44b87797aa401b15d0
+  - enabled: 1
     path: Assets/Scenes/Prod/PreloadScene.unity
     guid: 91ba07dda3ff0314baa90b6ab0ddb580
   m_configObjects:

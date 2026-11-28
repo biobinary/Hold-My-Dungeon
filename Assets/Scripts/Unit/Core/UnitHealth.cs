@@ -13,6 +13,12 @@ public class UnitHealth : MonoBehaviour {
 	public int Max => Mathf.Max(1, m_maxHealth);
 	public bool HasHealth => Current > 0;
 
+	private Unit m_unit;
+
+	internal void SetOwner(Unit unit) {
+		m_unit = unit;
+	}
+
 	private void Awake() {
 		Current = Max;
 	}
@@ -37,12 +43,21 @@ public class UnitHealth : MonoBehaviour {
 
 	public void Heal(int amount) {
 		
-		if (amount <= 0 || !HasHealth || Current == Max)
+		if (amount <= 0 || Current >= Max)
+			return;
+
+		if (!HasHealth && (m_unit == null || !m_unit.IsKnockdown))
 			return;
 
 		Current += Mathf.Min(amount, Max - Current);
-		OnChanged?.Invoke(Current, Max);
-		OnHealthRestored?.Invoke();
+
+		try {
+			OnChanged?.Invoke(Current, Max);
+		
+		} finally {
+			OnHealthRestored?.Invoke();
+		
+		}
 
 	}
 

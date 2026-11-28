@@ -20,6 +20,8 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 	protected Unit Caster { get; private set; }
 	protected VFXRuntime VFXRuntime { get; private set; }
 
+	protected virtual bool AffectsKnockedDownUnits => false;
+
 	protected virtual void OnUnitEnter(Unit unit) { }
 	protected virtual void OnUnitStay(Unit unit) { }
 	protected virtual void OnUnitExit(Unit unit, bool areaEnded) { }
@@ -207,16 +209,18 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 
 	}
 
-	private static bool CanAffect(Unit unit) {
+	private bool CanAffect(Unit unit) {
 		
 		if (unit == null || !unit.isActiveAndEnabled) 
 			return false;
 		
-		if (!unit.IsAlive || unit.IsKnockdown) 
+		if (!unit.IsAlive)
 			return false;
 
-		UnitHealth health = unit.UnitHealth;
-		return health != null && health.HasHealth;
+		if (unit.IsKnockdown)
+			return AffectsKnockedDownUnits;
+
+		return unit.UnitHealth.HasHealth;
 
 	}
 

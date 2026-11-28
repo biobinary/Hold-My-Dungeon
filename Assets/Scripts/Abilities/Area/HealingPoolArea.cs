@@ -8,6 +8,8 @@ public sealed class HealingPoolArea : PersistentArea {
 	[Header("Healing VFX")]
 	[SerializeField] private GameObject m_healigVFX;
 
+	protected override bool AffectsKnockedDownUnits => true;
+
 	protected override void OnUnitStay(Unit unit) {
 		unit.UnitHealth.Heal(m_healAmount);
 		PlayHealingVFX(unit);

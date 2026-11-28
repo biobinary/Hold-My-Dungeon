@@ -21,6 +21,9 @@ public sealed class BattleArenaController : MonoBehaviour<
 	[SerializeField] private Vector2 m_enemySpawnTimeInterval = new Vector2(15.0f, 30.0f);
 	[SerializeField] private AnimationCurve m_spawnTimePenalty = new AnimationCurve();
 
+	[Header("Defeat")]
+	[SerializeField, Min(0f)] private float m_deathSceneDelay = 3f;
+
 	public event Action OnIntroCutsceneCompleted;
 
 	private readonly List<InputAction> m_suspendedGameplayActions = new();
@@ -31,6 +34,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 
 	private Coroutine m_sceneWaitRoutine;
 	private Coroutine m_enemySpawnCountdownRoutine;
+	private Coroutine m_deathSceneLoadRoutine;
 
 	private int m_currentWave = 1;
 	private bool m_waveSequenceEnded;
@@ -51,6 +55,24 @@ public sealed class BattleArenaController : MonoBehaviour<
 	}
 
 	private void OnEnable() {
+
+		if (m_globalState != null)
+			m_globalState.CurrentWave.Set(m_currentWave);
+
+		if (m_combatManager != null)
+			m_combatManager.CombatEnded += HandleCombatEnded;
+
+		if (m_playerParty != null) {
+			foreach (Unit unit in m_playerParty.Units) {
+				if (unit != null)
+					unit.OnLifeStateChanged += HandlePartyLifeStateChanged;
+			}
+		}
+
+		CheckPartyDefeat();
+		
+		if (m_waveSequenceEnded)
+			return;
 
 		if (!m_introCutsceneCompleted) {
 			
@@ -76,12 +98,24 @@ public sealed class BattleArenaController : MonoBehaviour<
 			m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
 			m_combatManager.CombatEnded -= HandleCombatEnded;
 		}
+
+		if (m_playerParty != null) {
+			foreach (Unit unit in m_playerParty.Units) {
+				if (!ReferenceEquals(unit, null))
+					unit.OnLifeStateChanged -= HandlePartyLifeStateChanged;
+			}
+		}
 		
 		StopEnemySpawnCountdown();
 		
 		if (m_sceneWaitRoutine != null) {
 			StopCoroutine(m_sceneWaitRoutine);
 			m_sceneWaitRoutine = null;
+		}
+
+		if (m_deathSceneLoadRoutine != null) {
+			StopCoroutine(m_deathSceneLoadRoutine);
+			m_deathSceneLoadRoutine = null;
 		}
 
 		RestoreGameplayInput();
@@ -245,9 +279,6 @@ public sealed class BattleArenaController : MonoBehaviour<
 		m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
 		m_combatManager.CombatStarted += StopEnemySpawnCountdown;
 
-		m_combatManager.CombatEnded -= HandleCombatEnded;
-		m_combatManager.CombatEnded += HandleCombatEnded;
-
 		StartEnemySpawnCountdown();
 
 	}
@@ -258,12 +289,83 @@ public sealed class BattleArenaController : MonoBehaviour<
 			return;
 
 		if (!m_combatManager.PlayerWonLastCombat) {
-			m_waveSequenceEnded = true;
+			HandleDefeat();
 			return;
 		}
 
+		if (!m_introCutsceneCompleted)
+			return;
+
 		m_currentWave++;
+		m_globalState.CurrentWave.Set(m_currentWave);
 		StartEnemySpawnCountdown();
+
+	}
+
+	private void HandlePartyLifeStateChanged(UnitLifeState state) {
+		
+		if (state != UnitLifeState.Normal)
+			CheckPartyDefeat();
+
+	}
+
+	private void CheckPartyDefeat() {
+
+		if (m_waveSequenceEnded || m_playerParty == null)
+			return;
+
+		bool hasPlayableUnit = false;
+		
+		foreach (Unit unit in m_playerParty.Units) {
+		
+			if (!IsPlayableUnit(unit))
+				continue;
+
+			if (unit.LifeState == UnitLifeState.Normal)
+				return;
+
+			hasPlayableUnit = true;
+
+		}
+
+		if (hasPlayableUnit)
+			HandleDefeat();
+
+	}
+
+	private static bool IsPlayableUnit(Unit unit) {
+		return (
+			unit != null && 
+			unit.isActiveAndEnabled && 
+			unit.UnitFaction == UnitFaction.Player
+		);
+	}
+
+	private void HandleDefeat() {
+
+		if (m_waveSequenceEnded)
+			return;
+
+		m_waveSequenceEnded = true;
+		StopEnemySpawnCountdown();
+
+		if (m_playerParty != null) {
+			foreach (Unit unit in m_playerParty.Units) {
+				if (IsPlayableUnit(unit) && unit.IsKnockdown)
+					unit.FinalizeDeath();
+			}
+		}
+
+		m_deathSceneLoadRoutine = StartCoroutine(LoadDeathSceneAfterDelay());
+
+	}
+
+	private IEnumerator LoadDeathSceneAfterDelay() {
+
+		yield return new WaitForSeconds(Mathf.Max(0f, m_deathSceneDelay));
+
+		m_deathSceneLoadRoutine = null;
+		m_sceneLoader.LoadScene("DeathScene");
 
 	}
 
