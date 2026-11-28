@@ -2,8 +2,12 @@ using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Sisus.Init;
 
-public sealed class DeathMenuPresenter : MonoBehaviour {
+public sealed class DeathMenuPresenter : MonoBehaviour<GlobalState> {
+
+	private const string DeathDescriptionFormat =
+		"For {0} waves, you defied death. In the end, fate could not be denied.";
 
 	[Header("References")]
 	[SerializeField] private PanelRenderer m_panelRenderer;
@@ -14,10 +18,18 @@ public sealed class DeathMenuPresenter : MonoBehaviour {
 	public event Action ResurrectRequested;
 
 	private VisualElement m_menuRoot;
+	private Label m_deathDescription;
 	private Button m_resurrectButton;
 	private Tween m_fadeTween;
+
 	private float m_opacity;
 	private bool m_shouldBeVisible;
+
+	private GlobalState m_globalState;
+
+	protected override void Init(GlobalState globalState) {
+		m_globalState = globalState;
+	}
 
 	private void OnEnable() {
 
@@ -46,8 +58,26 @@ public sealed class DeathMenuPresenter : MonoBehaviour {
 	}
 
 	public void FadeIn() {
+		SetVisibilityTarget(true);
+	}
 
-		m_shouldBeVisible = true;
+	public void FadeOut() {
+		SetVisibilityTarget(false);
+	}
+
+	private void SetVisibilityTarget(bool visible) {
+
+		if (m_shouldBeVisible != visible) {
+
+			m_shouldBeVisible = visible;
+			
+			m_fadeTween?.Kill();
+			m_fadeTween = null;
+		
+			SetOpacity(m_opacity);
+		
+		}
+
 		TryStartFade();
 
 	}
@@ -62,6 +92,7 @@ public sealed class DeathMenuPresenter : MonoBehaviour {
 		root.pickingMode = PickingMode.Ignore;
 
 		m_menuRoot = root.Q<VisualElement>("DeathMenuRoot");
+		m_deathDescription = root?.Q<Label>("DeathMenuDescription");
 		m_resurrectButton = m_menuRoot?
 			.Q<VisualElement>("ResurrectButton")?
 			.Q<Button>("RetroButtonFlat");
@@ -69,8 +100,21 @@ public sealed class DeathMenuPresenter : MonoBehaviour {
 		if (m_resurrectButton != null)
 			m_resurrectButton.clicked += HandleResurrectClicked;
 
+		SetDeathDescription(m_globalState.CurrentWave.Value);
 		SetOpacity(m_opacity);
 		TryStartFade();
+
+	}
+
+	public void SetDeathDescription(int waveCount) {
+		
+		if (m_deathDescription == null)
+			return;
+
+		m_deathDescription.text = string.Format(
+			DeathDescriptionFormat,
+			waveCount
+		);
 
 	}
 
@@ -86,28 +130,25 @@ public sealed class DeathMenuPresenter : MonoBehaviour {
 
 	private void TryStartFade() {
 
-		if (!m_shouldBeVisible || m_opacity >= 1f)
-			return;
-
 		if (m_menuRoot == null || m_fadeTween != null)
 			return;
 
+		float targetOpacity = m_shouldBeVisible ? 1f : 0f;
+		if (m_opacity == targetOpacity)
+			return;
+
 		if (m_fadeDuration <= 0f) {
-			SetOpacity(1f);
+			SetOpacity(targetOpacity);
 			return;
 		}
 
-		m_fadeTween = DOTween.To(() => m_opacity, SetOpacity, 1f, m_fadeDuration)
+		m_fadeTween = DOTween.To(() => m_opacity, SetOpacity, targetOpacity, m_fadeDuration)
 			.SetEase(Ease.OutSine)
 			.SetUpdate(true)
-			.OnComplete(CompleteFadeIn);
-
-	}
-
-	private void CompleteFadeIn() {
-
-		m_fadeTween = null;
-		SetOpacity(1f);
+			.OnComplete(() => {
+				m_fadeTween = null;
+				SetOpacity(targetOpacity);
+			});
 
 	}
 
@@ -120,13 +161,13 @@ public sealed class DeathMenuPresenter : MonoBehaviour {
 
 		m_menuRoot.style.opacity = opacity;
 		m_menuRoot.visible = opacity > 0f;
-		m_resurrectButton?.SetEnabled(opacity >= 1f);
+		m_resurrectButton?.SetEnabled(m_shouldBeVisible && opacity >= 1f);
 
 	}
 
 	private void HandleResurrectClicked() {
 
-		if (m_opacity >= 1f)
+		if (m_shouldBeVisible && m_opacity >= 1f)
 			ResurrectRequested?.Invoke();
 
 	}

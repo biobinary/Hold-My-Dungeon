@@ -9,7 +9,7 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 
 	[Header("References")]
 	[SerializeField] private MainMenuPresenter m_mainMenuPresenter;
-	[SerializeField] private TimelineIntroCutscene m_cutscene;
+	[SerializeField] private TimelineCutscene m_cutscene;
 	[SerializeField] private CutsceneDialogue m_storyIntroduction;
 
 	[Header("Scene Settings")]
@@ -156,7 +156,7 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 		m_sceneWaitRoutine = null;
 		
 		if (m_cutscene != null)
-			m_cutscene.PlayIntroduction(HandleIntroductionCompleted);
+			m_cutscene.PlayCutscene(HandleIntroductionCompleted);
 
 	}
 

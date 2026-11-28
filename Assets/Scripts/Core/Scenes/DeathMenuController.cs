@@ -6,13 +6,18 @@ using UnityEngine;
 public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 
 	[Header("References")]
+	[Header("Cutscene")]
 	[SerializeField] private CutsceneDialogue m_introCutscene;
+	[SerializeField] private TimelineCutscene m_resurectCutscene;
+
+	[Header("General")]
 	[SerializeField] private DeathMenuPresenter m_deathMenuPresenter;
 	[SerializeField] private CinemachineCamera m_mainCamera;
 
 	private SceneLoader m_sceneLoader;
 	private Coroutine m_sceneWaitRoutine;
 	private bool m_introCompleted;
+	private bool m_resurrectionStarted;
 
 	protected override void Init(SceneLoader sceneLoader) {
 		m_sceneLoader = sceneLoader;
@@ -31,6 +36,8 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 
 		}
 
+		m_deathMenuPresenter.ResurrectRequested += HandleResurectRequest;
+
 		if (m_mainCamera != null)
 			m_mainCamera.Priority = 0;
 
@@ -47,6 +54,15 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 
 		if (m_introCutscene != null)
 			m_introCutscene.Cancel();
+
+		if(m_deathMenuPresenter != null)
+			m_deathMenuPresenter.ResurrectRequested -= HandleResurectRequest;
+
+		if (m_resurrectionStarted) {
+			m_resurrectionStarted = false;
+			if (m_resurectCutscene != null)
+				m_resurectCutscene.CancelCutscene();
+		}
 
 	}
 
@@ -99,6 +115,47 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 
 		if (m_deathMenuPresenter != null)
 			m_deathMenuPresenter.FadeIn();
+
+	}
+
+	private void HandleResurectRequest() {
+
+		if (!isActiveAndEnabled || !m_introCompleted || m_resurrectionStarted)
+			return;
+
+		if (!IsSceneReady())
+			return;
+
+		if (m_resurectCutscene == null) {
+			
+			Debug.LogError(
+				"Assign the resurrect cutscene.", 
+				this
+			);
+
+			return;
+
+		}
+
+		m_resurrectionStarted = true;
+		if (!m_resurectCutscene.TryPlay(HandleResurrectCompleted)) {
+			m_resurrectionStarted = false;
+			return;
+		}
+
+		if (m_resurrectionStarted)
+			m_deathMenuPresenter.FadeOut();
+
+	}
+
+	private void HandleResurrectCompleted() {
+		
+		if (!isActiveAndEnabled || 
+			!m_resurrectionStarted || 
+			!IsSceneReady())
+			return;
+
+		m_sceneLoader.LoadScene("BattleArena");
 
 	}
 

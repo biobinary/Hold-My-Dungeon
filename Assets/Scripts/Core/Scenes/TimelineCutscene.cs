@@ -2,24 +2,28 @@
 using UnityEngine;
 using UnityEngine.Playables;
 
-public class TimelineIntroCutscene : MonoBehaviour {
+public class TimelineCutscene : MonoBehaviour {
 
 	[Header("References")]
 	[SerializeField] private PlayableDirector m_director;
 
 	private PlayableDirector m_playingDirector;
-	private Action m_onIntroductionCompleted;
-	private bool m_introductionCompleted;
+	private Action m_onCutsceneCompleted;
+	private bool m_cutsceneCompleted;
 
-	public void PlayIntroduction(Action onCompleted) {
+	public void PlayCutscene(Action onCompleted) {
+		TryPlay(onCompleted);
+	}
+
+	public bool TryPlay(Action onCompleted) {
 		
-		if (m_introductionCompleted) {
+		if (m_cutsceneCompleted) {
 			onCompleted?.Invoke();
-			return;
+			return true;
 		}
 
 		if (m_playingDirector != null || !isActiveAndEnabled)
-			return;
+			return false;
 
 		if (m_director == null || !m_director.isActiveAndEnabled) {
 			
@@ -28,7 +32,7 @@ public class TimelineIntroCutscene : MonoBehaviour {
 				this
 			);
 
-			return;
+			return false;
 
 		}
 
@@ -39,25 +43,26 @@ public class TimelineIntroCutscene : MonoBehaviour {
 				this
 			);
 			
-			return;
+			return false;
 
 		}
 
 		m_playingDirector = m_director;
 		
-		m_onIntroductionCompleted = onCompleted;
+		m_onCutsceneCompleted = onCompleted;
 		
 		m_playingDirector.stopped += HandleDirectorStopped;
 		m_playingDirector.time = 0d;
 		m_playingDirector.Play();
+		return true;
 
 	}
 
 	private void OnDisable() {
-		CancelIntroduction();
+		CancelCutscene();
 	}
 
-	public void CancelIntroduction() {
+	public void CancelCutscene() {
 		
 		PlayableDirector director = m_playingDirector;
 		ClearPlayback();
@@ -72,13 +77,13 @@ public class TimelineIntroCutscene : MonoBehaviour {
 		if (director != m_playingDirector)
 			return;
 
-		Action onCompleted = m_onIntroductionCompleted;
+		Action onCompleted = m_onCutsceneCompleted;
 		ClearPlayback();
 
 		if (!isActiveAndEnabled || !director.isActiveAndEnabled)
 			return;
 
-		m_introductionCompleted = true;
+		m_cutsceneCompleted = true;
 		onCompleted?.Invoke();
 
 	}
@@ -89,7 +94,7 @@ public class TimelineIntroCutscene : MonoBehaviour {
 			m_playingDirector.stopped -= HandleDirectorStopped;
 
 		m_playingDirector = null;
-		m_onIntroductionCompleted = null;
+		m_onCutsceneCompleted = null;
 
 	}
 
