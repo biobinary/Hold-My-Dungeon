@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.Playables;
 
-public class MainMenuCutscene : MonoBehaviour {
+public class TimelineIntroCutscene : MonoBehaviour {
 
 	[Header("References")]
 	[SerializeField] private PlayableDirector m_director;
@@ -24,7 +24,7 @@ public class MainMenuCutscene : MonoBehaviour {
 		if (m_director == null || !m_director.isActiveAndEnabled) {
 			
 			Debug.LogError(
-				"Assign an active PlayableDirector for the main menu introduction.", 
+				"Assign an active PlayableDirector for the introduction.", 
 				this
 			);
 
@@ -54,6 +54,10 @@ public class MainMenuCutscene : MonoBehaviour {
 	}
 
 	private void OnDisable() {
+		CancelIntroduction();
+	}
+
+	public void CancelIntroduction() {
 		
 		PlayableDirector director = m_playingDirector;
 		ClearPlayback();

@@ -5619,8 +5619,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 159815538}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.04022288, y: -0.5455731, z: 0.02616036, w: -0.8366886}
-  m_LocalPosition: {x: 54.227684, y: 1.5556827, z: 33.5249}
+  m_LocalRotation: {x: 0.022580832, y: 0.70674616, z: -0.022580832, w: 0.70674616}
+  m_LocalPosition: {x: 46.2, y: 46, z: 32}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10237,9 +10237,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1533830928}
-  - {fileID: 1015636220}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &564038979
@@ -10254,8 +10252,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b6916282b5609a488bc3e7d6c71f866, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
-  m_mainMenuPresenter: {fileID: 1533830927}
-  m_cutscene: {fileID: 1015636222}
+  m_mainMenuPresenter: {fileID: 1115704695}
+  m_cutscene: {fileID: 2038317207}
   m_storyIntroduction: {fileID: 1945304204}
   m_nextSceneName: BattleArena
 --- !u!1 &564418080
@@ -16414,51 +16412,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 17662e331d7f911408b3c03472b84b67, type: 3}
   m_PrefabInstance: {fileID: 1015113120}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1015636219
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1015636220}
-  - component: {fileID: 1015636222}
-  m_Layer: 0
-  m_Name: Main Menu Cutscene
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1015636220
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1015636219}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 564038978}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1015636222
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1015636219}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a162cbb3335e2974b886be1894ad6e6c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenuCutscene
-  m_director: {fileID: 2038317206}
 --- !u!1001 &1016534011
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18443,6 +18396,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1115704694}
   - component: {fileID: 1115704693}
+  - component: {fileID: 1115704695}
   m_Layer: 5
   m_Name: Main Menu UI
   m_TagString: Untagged
@@ -18523,6 +18477,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1115704695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1115704692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3fec66686b04ea89744d2fbd93486b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenuPresenter
+  m_panelRenderer: {fileID: 1115704693}
+  m_fadeDuration: 0.4
 --- !u!1001 &1179113261
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23826,52 +23794,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7755e85b36424234a97f25d62554ce62, type: 3}
   m_PrefabInstance: {fileID: 1526071579}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1533830926
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1533830928}
-  - component: {fileID: 1533830927}
-  m_Layer: 0
-  m_Name: Main Menu Presenter
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1533830927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1533830926}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3fec66686b04ea89744d2fbd93486b1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenuPresenter
-  m_panelRenderer: {fileID: 1115704693}
-  m_fadeDuration: 0.4
---- !u!4 &1533830928
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1533830926}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 564038978}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1545975417 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 519faf06952f5714ea08c27d1ac1ef54, type: 3}
@@ -27854,6 +27776,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2038317205}
   - component: {fileID: 2038317206}
+  - component: {fileID: 2038317207}
   m_Layer: 0
   m_Name: Opening Director
   m_TagString: Untagged
@@ -27902,6 +27825,19 @@ PlayableDirector:
     - 9a4e11ed2fb3a994093ca11dc740def3: {fileID: 1623599085}
     - f6e7f7f5ea26de047a1794ae532638d3: {fileID: 1623599085}
     - aacddf682246db345b6752baea90b2f1: {fileID: 0}
+--- !u!114 &2038317207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038317204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a162cbb3335e2974b886be1894ad6e6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimelineIntroCutscene
+  m_director: {fileID: 2038317206}
 --- !u!1001 &2052419705
 PrefabInstance:
   m_ObjectHideFlags: 0

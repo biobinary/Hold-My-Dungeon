@@ -1,0 +1,6 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Components/GraveyardTitleCard.uss?fileID=7433441132597879392&amp;guid=2582f05417dc4ea095647a47c57d4ee9&amp;type=3#GraveyardTitleCard"/>
+    <ui:VisualElement name="GraveyardTitleCard" class="graveyard-title-card">
+        <ui:Label name="GraveyardTitle" text="GRAVEYARD" class="graveyard-title-card__title"/>
+    </ui:VisualElement>
+</ui:UXML>

@@ -9,7 +9,7 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 
 	[Header("References")]
 	[SerializeField] private MainMenuPresenter m_mainMenuPresenter;
-	[SerializeField] private MainMenuCutscene m_cutscene;
+	[SerializeField] private TimelineIntroCutscene m_cutscene;
 	[SerializeField] private CutsceneDialogue m_storyIntroduction;
 
 	[Header("Scene Settings")]
