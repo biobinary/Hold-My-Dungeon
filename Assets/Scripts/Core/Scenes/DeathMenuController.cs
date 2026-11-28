@@ -6,12 +6,13 @@ using UnityEngine;
 public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 
 	[Header("References")]
-	[SerializeField] private TimelineIntroCutscene m_introCutscene;
+	[SerializeField] private CutsceneDialogue m_introCutscene;
 	[SerializeField] private DeathMenuPresenter m_deathMenuPresenter;
 	[SerializeField] private CinemachineCamera m_mainCamera;
 
 	private SceneLoader m_sceneLoader;
 	private Coroutine m_sceneWaitRoutine;
+	private bool m_introCompleted;
 
 	protected override void Init(SceneLoader sceneLoader) {
 		m_sceneLoader = sceneLoader;
@@ -45,7 +46,7 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 		}
 
 		if (m_introCutscene != null)
-			m_introCutscene.CancelIntroduction();
+			m_introCutscene.Cancel();
 
 	}
 
@@ -62,8 +63,18 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 
 		m_sceneWaitRoutine = null;
 
-		if (m_introCutscene != null)
-			m_introCutscene.PlayIntroduction(HandleIntroCompleted);
+		if (m_introCompleted) {
+			HandleIntroCompleted();
+		
+		} else if (m_introCutscene != null) {
+		
+			m_introCutscene.TryPlay(
+				HandleIntroCompleted,
+				onCancelled: null,
+				stopDirectorOnCompletion: true
+			);
+		
+		}
 
 		if (m_mainCamera != null)
 			m_mainCamera.Priority = 99;
@@ -80,6 +91,8 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 	}
 
 	private void HandleIntroCompleted() {
+
+		m_introCompleted = true;
 
 		if (!isActiveAndEnabled || !IsSceneReady())
 			return;

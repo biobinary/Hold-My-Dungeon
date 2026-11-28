@@ -24019,7 +24019,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1340121904}
   - component: {fileID: 1340121905}
-  - component: {fileID: 1340121906}
+  - component: {fileID: 1340121908}
+  - component: {fileID: 1340121907}
   m_Layer: 0
   m_Name: Intro Cutscene
   m_TagString: Untagged
@@ -24053,7 +24054,7 @@ PlayableDirector:
   serializedVersion: 3
   m_PlayableAsset: {fileID: 11400000, guid: d258962fcfe1f8f4f9883bba35a1c85b, type: 2}
   m_InitialState: 0
-  m_WrapMode: 2
+  m_WrapMode: 0
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
@@ -24063,6 +24064,8 @@ PlayableDirector:
     value: {fileID: 159815543}
   - key: {fileID: -7293581193339563549, guid: d258962fcfe1f8f4f9883bba35a1c85b, type: 2}
     value: {fileID: 2117125207}
+  - key: {fileID: 6016687103006832825, guid: d258962fcfe1f8f4f9883bba35a1c85b, type: 2}
+    value: {fileID: 1340121907}
   m_ExposedReferences:
     m_References:
     - 6c0c734a5c9105a44a790c44f02d4272: {fileID: 1337426031}
@@ -24074,7 +24077,7 @@ PlayableDirector:
     - 52897e03b997974419a247e3d2089dad: {fileID: 1205098555}
     - aab589ac485c821408bc1b8e138e9fb3: {fileID: 1205098555}
     - 9585eb4fd1211f4469fe502d3b47f209: {fileID: 1623599085}
---- !u!114 &1340121906
+--- !u!114 &1340121907
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -24083,10 +24086,101 @@ MonoBehaviour:
   m_GameObject: {fileID: 1340121903}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a162cbb3335e2974b886be1894ad6e6c, type: 3}
+  m_Script: {fileID: 11500000, guid: e52de21a22b6dd44c9cc19f810c65059, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TimelineIntroCutscene
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.SignalReceiver
+  m_Events:
+    m_Signals:
+    - {fileID: 11400000, guid: 12470ece3cea95b45a487b3364af4b81, type: 2}
+    - {fileID: 11400000, guid: 9a0fc312179b8e74b856cf792824f725, type: 2}
+    - {fileID: 11400000, guid: e5d76891d6a4b5a48b08721067255bf8, type: 2}
+    - {fileID: 11400000, guid: 060d5479e08de874da0c99b580000d31, type: 2}
+    - {fileID: 11400000, guid: 3433407e9bd46ba409e06af885a781f4, type: 2}
+    m_Events:
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1340121908}
+          m_TargetAssemblyTypeName: CutsceneDialogue, Assembly-CSharp
+          m_MethodName: PlayDialogue
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 11400000, guid: a5d1ebd763cb61a4fa3eaf2a4b79cb41, type: 2}
+            m_ObjectArgumentAssemblyTypeName: DialogueSequence, Assembly-CSharp
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1340121908}
+          m_TargetAssemblyTypeName: CutsceneDialogue, Assembly-CSharp
+          m_MethodName: PlayDialogue
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 11400000, guid: 78666f696cba2964fa066e2f7342e20f, type: 2}
+            m_ObjectArgumentAssemblyTypeName: DialogueSequence, Assembly-CSharp
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1340121908}
+          m_TargetAssemblyTypeName: CutsceneDialogue, Assembly-CSharp
+          m_MethodName: PlayDialogue
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 11400000, guid: b8e50d7550b4b3742baadbb71067666f, type: 2}
+            m_ObjectArgumentAssemblyTypeName: DialogueSequence, Assembly-CSharp
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1340121908}
+          m_TargetAssemblyTypeName: CutsceneDialogue, Assembly-CSharp
+          m_MethodName: PlayDialogue
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 11400000, guid: c406184eeefd16b4b8a78e0362ce8e16, type: 2}
+            m_ObjectArgumentAssemblyTypeName: DialogueSequence, Assembly-CSharp
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1340121908}
+          m_TargetAssemblyTypeName: CutsceneDialogue, Assembly-CSharp
+          m_MethodName: PlayDialogue
+          m_Mode: 2
+          m_Arguments:
+            m_ObjectArgument: {fileID: 11400000, guid: 7265af323fa97d54dad1c8ed81769afe, type: 2}
+            m_ObjectArgumentAssemblyTypeName: DialogueSequence, Assembly-CSharp
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+--- !u!114 &1340121908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1340121903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 669a599cf32940dc8643bf50bb1e6baf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneDialogue
   m_director: {fileID: 1340121905}
+  m_presenter: {fileID: 1945304203}
 --- !u!1 &1340429351
 GameObject:
   m_ObjectHideFlags: 0
@@ -29765,7 +29859,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c538fd5aedf48adae06ca5c11645e21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathMenuController
-  m_introCutscene: {fileID: 1340121906}
+  m_introCutscene: {fileID: 1340121908}
   m_deathMenuPresenter: {fileID: 896006082}
   m_mainCamera: {fileID: 1623599085}
 --- !u!1001 &2004859395
