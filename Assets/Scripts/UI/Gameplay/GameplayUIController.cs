@@ -3,7 +3,11 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 public class GameplayUIController : MonoBehaviour<
-	UnitSelectionController, PlayerInteractionController, ActionExecutor, CombatManager> {
+	UnitSelectionController, 
+	PlayerInteractionController, 
+	ActionExecutor, 
+	CombatManager,
+	GlobalState> {
 
 	[SerializeField] private PanelRenderer m_panelRenderer;
 	
@@ -11,6 +15,7 @@ public class GameplayUIController : MonoBehaviour<
 	private PlayerInteractionController m_interactionController;
 	private ActionExecutor m_actionExecutor;
 	private CombatManager m_combatManager;
+	private GlobalState m_globalState;
 
 	[SerializeField] private VisualTreeAsset m_actionPointIndicatorTemplate;
 	[SerializeField] private VisualTreeAsset m_statusEffectRowTemplate;
@@ -21,7 +26,6 @@ public class GameplayUIController : MonoBehaviour<
 	[SerializeField, Min(0f)] private float m_turnPanelSlideDuration = 0.45f;
 
 	private VisualElement m_root;
-	private EnemySpawnCountdown m_enemySpawnCountdown;
 
 	private AbilityHotbarPresenter m_abilityHotbarPresenter;
 	private TurnSystemPresenter m_turnSystemPresenter;
@@ -33,12 +37,14 @@ public class GameplayUIController : MonoBehaviour<
 		UnitSelectionController selectionController,
 		PlayerInteractionController interactionController, 
 		ActionExecutor actionExecutor,
-		CombatManager combatManager) {
+		CombatManager combatManager,
+		GlobalState globalState) {
 
 		m_selectionController = selectionController;
 		m_interactionController = interactionController;
 		m_actionExecutor = actionExecutor;
 		m_combatManager = combatManager;
+		m_globalState = globalState;
 
 	}
 
@@ -56,19 +62,6 @@ public class GameplayUIController : MonoBehaviour<
 
 		DisposePresenters();
 		m_root = null;
-
-	}
-
-	public void BindEnemySpawnCountdown(EnemySpawnCountdown countdown) {
-		
-		if (ReferenceEquals(m_enemySpawnCountdown, countdown))
-			return;
-
-		DisposeEnemySpawnCountdownPresenter();
-		m_enemySpawnCountdown = countdown;
-
-		if (isActiveAndEnabled)
-			InitializeEnemySpawnCountdown(m_root);
 
 	}
 
@@ -266,7 +259,7 @@ public class GameplayUIController : MonoBehaviour<
 
 	private void InitializeEnemySpawnCountdown(VisualElement root) {
 		
-		if (root == null || m_enemySpawnCountdown == null)
+		if (root == null)
 			return;
 
 		TemplateContainer panel = root.Q<TemplateContainer>("EnemySpawnCountdownSlot");
@@ -284,16 +277,11 @@ public class GameplayUIController : MonoBehaviour<
 		}
 
 		m_enemySpawnCountdownPresenter = new EnemySpawnCountdownPresenter(
-			m_enemySpawnCountdown,
+			m_globalState,
 			panel,
 			timeLabel
 		);
 
-	}
-
-	private void DisposeEnemySpawnCountdownPresenter() {
-		m_enemySpawnCountdownPresenter?.Dispose();
-		m_enemySpawnCountdownPresenter = null;
 	}
 
 	private void DisposePresenters() {
@@ -313,7 +301,8 @@ public class GameplayUIController : MonoBehaviour<
 		m_statusEffectPresenter?.Dispose();
 		m_statusEffectPresenter = null;
 
-		DisposeEnemySpawnCountdownPresenter();
+		m_enemySpawnCountdownPresenter?.Dispose();
+		m_enemySpawnCountdownPresenter = null;
 
 	}
 

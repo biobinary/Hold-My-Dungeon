@@ -3,21 +3,26 @@ using UnityEngine.UIElements;
 
 public sealed class EnemySpawnCountdownPresenter : IDisposable {
 
-	private readonly EnemySpawnCountdown m_countdown;
+	private readonly GlobalState m_globalState;
 	private readonly VisualElement m_panel;
 	private readonly Label m_timeLabel;
 
 	private bool m_isDisposed;
 
 	public EnemySpawnCountdownPresenter(
-		EnemySpawnCountdown countdown, VisualElement panel, Label timeLabel) {
+		GlobalState globalState, VisualElement panel, Label timeLabel) {
 
-		m_countdown = countdown ?? throw new ArgumentNullException(nameof(countdown));
-		m_panel = panel ?? throw new ArgumentNullException(nameof(panel));
-		m_timeLabel = timeLabel ?? throw new ArgumentNullException(nameof(timeLabel));
+		m_globalState = globalState ?? 
+			throw new ArgumentNullException(nameof(globalState));
+		
+		m_panel = panel ?? 
+			throw new ArgumentNullException(nameof(panel));
+		
+		m_timeLabel = timeLabel ?? 
+			throw new ArgumentNullException(nameof(timeLabel));
 
-		m_countdown.Changed += Refresh;
-		Refresh();
+		m_globalState.EnemySpawnCountdown.OnValueChanged += HandleChanged;
+		Refresh(m_globalState.EnemySpawnCountdown.Value);
 
 	}
 
@@ -27,18 +32,22 @@ public sealed class EnemySpawnCountdownPresenter : IDisposable {
 			return;
 
 		m_isDisposed = true;
-		
-		m_countdown.Changed -= Refresh;
+
+		m_globalState.EnemySpawnCountdown.OnValueChanged -= HandleChanged;
 		m_panel.style.display = DisplayStyle.None;
 
 	}
+	
+	private void HandleChanged(int? previous, int? current) {
+		Refresh(current);
+	}
 
-	private void Refresh() {
+	private void Refresh(int? current) {
 		
 		if (m_isDisposed)
 			return;
 
-		if (m_countdown.RemainingSeconds is not int seconds) {
+		if (current is not int seconds) {
 			m_panel.style.display = DisplayStyle.None;
 			return;
 		}

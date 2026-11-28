@@ -6,7 +6,8 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatManager> {
+public sealed class BattleArenaController : MonoBehaviour<
+	SceneLoader, CombatManager, GlobalState> {
 
 	[Header("References")]
 	[SerializeField] private CutsceneDialogue m_introCutscene;
@@ -23,10 +24,10 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 	public event Action OnIntroCutsceneCompleted;
 
 	private readonly List<InputAction> m_suspendedGameplayActions = new();
-	private readonly EnemySpawnCountdown m_enemySpawnCountdown = new();
 
 	private SceneLoader m_sceneLoader;
 	private CombatManager m_combatManager;
+	private GlobalState m_globalState;
 
 	private Coroutine m_sceneWaitRoutine;
 	private Coroutine m_enemySpawnCountdownRoutine;
@@ -39,17 +40,17 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 	private bool m_restoreGameplayCamera;
 
 	protected override void Init(
-		SceneLoader sceneLoader, CombatManager combatManager) {
+		SceneLoader sceneLoader, 
+		CombatManager combatManager, 
+		GlobalState globalState) {
 		
 		m_sceneLoader = sceneLoader;
 		m_combatManager = combatManager;
+		m_globalState = globalState;
 
 	}
 
 	private void OnEnable() {
-		
-		if (m_gameplayUI != null)
-			m_gameplayUI.BindEnemySpawnCountdown(m_enemySpawnCountdown);
 
 		if (!m_introCutsceneCompleted) {
 			
@@ -284,7 +285,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 			m_enemySpawnCountdownRoutine = null;
 		}
 
-		m_enemySpawnCountdown.Reset();
+		m_globalState.EnemySpawnCountdown.Reset();
 
 	}
 
@@ -298,7 +299,7 @@ public sealed class BattleArenaController : MonoBehaviour<SceneLoader, CombatMan
 		spawnTime -= m_spawnTimePenalty.Evaluate(m_currentWave);
 		spawnTime = Mathf.Max(1.0f, spawnTime);
 
-		yield return m_enemySpawnCountdown.Run(
+		yield return m_globalState.EnemySpawnCountdown.Run(
 			(int)Mathf.Round(spawnTime),
 			seconds => Debug.Log(
 				$"Enemy spawn countdown: {seconds}", 
