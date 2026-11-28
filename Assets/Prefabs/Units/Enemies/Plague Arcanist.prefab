@@ -667,7 +667,7 @@ MonoBehaviour:
   m_projectileOrigin: {fileID: 2062557396807098515}
   m_targetPoint: {fileID: 3355421230929418140}
   m_movementDistancePerAP: 1
-  m_enemyCombatPersonality: {fileID: 0}
+  m_enemyCombatPersonality: {fileID: 11400000, guid: 5dc0bd8c9a874778a4a438e058d4308c, type: 2}
 --- !u!114 &5805482197490138581
 MonoBehaviour:
   m_ObjectHideFlags: 0

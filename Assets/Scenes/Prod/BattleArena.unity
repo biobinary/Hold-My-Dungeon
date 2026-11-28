@@ -46315,55 +46315,46 @@ MonoBehaviour:
   m_playerParty: {fileID: 92271238}
   m_enemySpawner: {fileID: 1608339015}
   m_gameplayUI: {fileID: 324964634}
-  m_enemySpawnTimeInterval: {x: 15, y: 30}
+  m_enemySpawnTimeInterval: {x: 15, y: 22}
   m_spawnTimePenalty:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0
+      time: 1
       value: 0
       inSlope: 0
-      outSlope: 1
+      outSlope: 0.14285715
       tangentMode: 65
       weightedMode: 0
       inWeight: 0
-      outWeight: 0
+      outWeight: 0.33333334
     - serializedVersion: 3
-      time: 1
+      time: 8
       value: 1
-      inSlope: 1
-      outSlope: 0.33333334
+      inSlope: 0.14285715
+      outSlope: 0.125
       tangentMode: 69
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 16
+      value: 2
+      inSlope: 0.125
+      outSlope: 0.125
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 24
+      value: 3
+      inSlope: 0.125
+      outSlope: 0
+      tangentMode: 5
+      weightedMode: 0
+      inWeight: 0.33333334
       outWeight: 0
-    - serializedVersion: 3
-      time: 10
-      value: 4
-      inSlope: 0.33333334
-      outSlope: 0.3
-      tangentMode: 69
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 20
-      value: 7
-      inSlope: 0.3
-      outSlope: 0.2
-      tangentMode: 69
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 30
-      value: 9
-      inSlope: 0.2
-      outSlope: 0.30000004
-      tangentMode: 69
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
