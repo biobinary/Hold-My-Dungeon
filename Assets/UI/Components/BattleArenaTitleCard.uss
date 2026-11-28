@@ -1,0 +1,18 @@
+.battle-arena-title-card {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    padding-top: 86px;
+    padding-bottom: 0;
+}
+
+.battle-arena-title-card__title {
+    color: rgb(255, 243, 204);
+    -unity-text-align: middle-center;
+    font-size: 170px;
+    margin: 0;
+    padding: 0;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/Cinzel-Bold%20SDF.asset?fileID=11400000&guid=bd6c50122c3a26e4191ee5cc171aabd0&type=2#Cinzel-Bold SDF");
+}

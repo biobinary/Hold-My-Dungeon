@@ -1,0 +1,6 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Components/BattleArenaTitleCard.uss?fileID=7433441132597879392&amp;guid=97264f4d11964b839692dfd74b89c715&amp;type=3#BattleArenaTitleCard"/>
+    <ui:VisualElement name="BattleArenaTitleCard" class="battle-arena-title-card">
+        <ui:Label name="BattleArenaTitle" text="BATTLE ARENA" class="battle-arena-title-card__title"/>
+    </ui:VisualElement>
+</ui:UXML>
