@@ -291,6 +291,7 @@ MonoBehaviour:
   - {fileID: 1595214391}
   m_enemies:
   - {fileID: 588761462}
+  m_environmentActors: []
 --- !u!1 &431509576
 GameObject:
   m_ObjectHideFlags: 0
@@ -1143,6 +1144,9 @@ MonoBehaviour:
   m_panelRenderer: {fileID: 1048557813}
   m_actionPointIndicatorTemplate: {fileID: 9197481963319205126, guid: dd64dabeca184a988e8c04288f6921a7, type: 3}
   m_statusEffectRowTemplate: {fileID: 9197481963319205126, guid: ef13d3fb8c784d68b6e3c55330b64c15, type: 3}
+  m_turnPanelHoldDuration: 0.3
+  m_scaleInDurationRatio: 0.2
+  m_turnPanelSlideDuration: 0.45
 --- !u!1 &1284200114
 GameObject:
   m_ObjectHideFlags: 0
@@ -1377,7 +1381,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_startingAbilities.Array.size
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: 'm_startingAbilities.Array.data[0]'
@@ -1391,6 +1395,10 @@ PrefabInstance:
       propertyPath: 'm_startingAbilities.Array.data[2]'
       value: 
       objectReference: {fileID: 11400000, guid: 0223402a78996914c9a79c8ca15db98f, type: 2}
+    - target: {fileID: 1438116299739061168, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: 'm_startingAbilities.Array.data[3]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 575f8fe63b2f4e7c9bdc6dc47153a1a2, type: 2}
     - target: {fileID: 2544536019032365969, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 31.76161

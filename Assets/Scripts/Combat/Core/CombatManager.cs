@@ -10,6 +10,7 @@ public sealed class CombatManager {
 	public event Action CombatEnded;
 	public event Action<int> RoundStarted;
 	public event Action<int> PhaseStarted;
+	internal event Action<UnitFaction> FactionTurnEnded;
 	public event Action<long> EnvironmentTurnStarted;
 	public event Action TurnChanged;
 	public event Action<Unit> UnitTurnEnded;
@@ -168,6 +169,33 @@ public sealed class CombatManager {
 				return;
 			}
 
+			if (m_activeUnits.Count == 0 &&
+				(ActiveFaction is UnitFaction.Player or UnitFaction.Enemy) &&
+				FactionTurnEnded != null) {
+
+				m_isResolvingPassiveEffects = true;
+
+				try {
+					FactionTurnEnded.Invoke(ActiveFaction);
+
+				} catch (Exception exception) {
+					UnityEngine.Debug.LogException(exception);
+
+				} finally {
+					m_isResolvingPassiveEffects = false;
+					m_combatContinuationPending = false;
+
+				}
+
+				if (!IsInCombat)
+					return;
+
+				if (!m_turnRegistry.HasOpposingFactions()) {
+					EndCombat();
+					return;
+				}
+			}
+
 			if (ActiveFaction == UnitFaction.Enemy && m_activeUnits.Count == 0) {
 				StartEnvironmentTurn();
 				return;
@@ -186,7 +214,9 @@ public sealed class CombatManager {
 			Phase++;
 
 			m_isResolvingPassiveEffects = true;
+
 			try {
+
 				if (faction == UnitFaction.Player) {
 					Round++;
 					RoundStarted?.Invoke(Round);
@@ -208,6 +238,7 @@ public sealed class CombatManager {
 					UnitStatusEffects statusEffects = unit.UnitStatusEffects;
 					if (statusEffects != null)
 						statusEffects.ProcessTurnStart(Phase);
+
 				}
 
 				if (IsInCombat && m_activeUnits.Count > 0 && m_turnRegistry.HasOpposingFactions())

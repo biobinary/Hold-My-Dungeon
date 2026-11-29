@@ -122,7 +122,36 @@ public sealed class GridSystem {
 			!ReferenceEquals(reservation.Actor, unit))
 			return false;
 
-		return !cell.HasOtherUnit(unit);
+		return !cell.HasBlocker && !cell.HasOtherUnit(unit);
+
+	}
+
+	internal bool TryBlockCell(GridObject cell, Component owner) {
+
+		if (cell == null || !TryGetGridObject(cell.gridPosition, out GridObject activeCell))
+			return false;
+
+		if (!ReferenceEquals(cell, activeCell) || !IsCellAvailableTo(cell, null))
+			return false;
+
+		if (!m_query.IsMovementPathClearWithSpawnAt(cell.gridPosition))
+			return false;
+
+		if (!cell.TryBlock(owner))
+			return false;
+
+		OccupancyRevision++;
+		return true;
+
+	}
+
+	internal void ReleaseCellBlock(GridObject cell, Component owner) {
+
+		if (cell == null || !cell.TryUnblock(owner))
+			return;
+
+		if (ReferenceEquals(cell.gridSystem, m_activeGridMap))
+			OccupancyRevision++;
 
 	}
 

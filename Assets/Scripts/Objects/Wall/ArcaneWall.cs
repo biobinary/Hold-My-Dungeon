@@ -437,7 +437,7 @@ public class ArcaneWall : EnvironmentActor {
 			position, out GridObject gridObject))
 			return false;
 
-		if (gridObject.HasOtherUnit(null))
+		if (gridObject.HasBlocker || gridObject.HasOtherUnit(null))
 			return false;
 
 		GridMap gridMap = m_gridSystem.GridMap;

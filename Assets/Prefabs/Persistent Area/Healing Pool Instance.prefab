@@ -7665,7 +7665,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HealingPoolArea
   m_combatRounds: 3
   m_explorationSeconds: 8
-  m_stayInterval: 1
+  m_explorationTickInterval: 1
+  m_triggers: 4
   m_referenceRadius: 3
   m_expireScaleDuration: 0.25
   m_healAmount: 5

@@ -10,6 +10,9 @@ public class GridObject {
     private readonly GridMap m_gridSystem;
     private readonly Vector2Int m_gridPosition;
     private readonly HashSet<Unit> m_units;
+    private Component m_blocker;
+
+    internal bool HasBlocker => m_blocker != null;
 
     public GridMap gridSystem => m_gridSystem;
     public Vector2Int gridPosition => m_gridPosition;
@@ -97,6 +100,26 @@ public class GridObject {
     }
 
     internal void NotifyUnitsChanged() => OnUnitsChanged?.Invoke();
+
+    internal bool TryBlock(Component owner) {
+
+        if (owner == null || HasBlocker)
+            return false;
+
+        m_blocker = owner;
+        return true;
+
+    }
+
+    internal bool TryUnblock(Component owner) {
+
+        if (ReferenceEquals(owner, null) || !ReferenceEquals(m_blocker, owner))
+            return false;
+
+        m_blocker = null;
+        return true;
+
+    }
 
     public bool HasOtherUnit(Unit actor) {
 

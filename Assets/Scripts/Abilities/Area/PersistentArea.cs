@@ -1,9 +1,20 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 using UnityEngine.Serialization;
 using Sisus.Init;
 using DG.Tweening;
+
+[Flags]
+public enum PersistentAreaTrigger {
+	None = 0,
+	OnEnter = 1 << 0,
+	OnExit = 1 << 1,
+	OnTurnStart = 1 << 2,
+	OnTurnEnd = 1 << 3,
+	OnRoundStart = 1 << 4
+}
 
 public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> {
 
@@ -11,7 +22,8 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 	[FormerlySerializedAs("m_combatPhases")]
 	[SerializeField, Min(1)] private int m_combatRounds = 2;
 	[SerializeField, Min(0.01f)] private float m_explorationSeconds = 5f;
-	[SerializeField, Min(0.01f)] private float m_stayInterval = 1f;
+	[SerializeField, Min(0.01f)] private float m_explorationTickInterval = 1f;
+	[SerializeField] private PersistentAreaTrigger m_triggers = PersistentAreaTrigger.OnRoundStart;
 
 	[Header("Persistent Area Visual Settings")]
 	[SerializeField, Min(0f)] private float m_referenceRadius = 1f;
@@ -22,17 +34,19 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 
 	protected virtual bool AffectsKnockedDownUnits => false;
 
-	protected virtual void OnUnitEnter(Unit unit) { }
-	protected virtual void OnUnitStay(Unit unit) { }
-	protected virtual void OnUnitExit(Unit unit, bool areaEnded) { }
-	protected virtual void OnUnitPhaseStart(Unit unit, int phase) { }
+	protected abstract void ApplyEffect(PersistentAreaTrigger trigger, IReadOnlyList<Unit> units);
+
+	private const PersistentAreaTrigger MovementTriggers =
+		PersistentAreaTrigger.OnEnter | PersistentAreaTrigger.OnExit;
+	private const PersistentAreaTrigger ExplorationTickTriggers =
+		PersistentAreaTrigger.OnTurnStart | PersistentAreaTrigger.OnTurnEnd;
 
 	private readonly AreaUnitQuery m_query = new();
 	private readonly Vector3[] m_centers = new Vector3[1];
-	private readonly HashSet<Unit> m_inside = new();
-	private readonly HashSet<Unit> m_seen = new();
-	private readonly List<Unit> m_hits = new();
-	private readonly List<Unit> m_exits = new();
+	private HashSet<Unit> m_inside = new();
+	private HashSet<Unit> m_seen = new();
+
+	private bool TracksMovement => (m_triggers & MovementTriggers) != 0;
 
 	private AbilityDefinition m_ability;
 	private CombatManager m_combat;
@@ -43,11 +57,10 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 	private bool m_expiring;
 	private Tween m_expireTween;
 	private bool m_spawnedInCombat;
-	private int m_lastPhase;
 	private int m_lastRound;
 	private int m_roundsLeft;
 	private double m_expiresAt;
-	private double m_nextStayAt;
+	private double m_nextExplorationTickAt;
 
 	protected override void Init(CombatManager combatManager, VFXRuntime VFXRuntime) {
 		m_combat = combatManager;
@@ -55,23 +68,26 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 	}
 
 	public void Initialize(AbilityDefinition ability, Unit caster, float radiusWorld) {
+		TryInitialize(ability, caster, radiusWorld);
+	}
+
+	protected bool TryInitialize(AbilityDefinition ability, Unit caster, float radiusWorld) {
 
 		if (m_map != null || !isActiveAndEnabled)
-			return;
+			return false;
 
 		if (m_combat == null || ability == null || caster == null)
-			return;
+			return false;
 
 		GridSystem grid = caster.GridSystem;
 		if (grid == null || !grid.HasActiveGrid)
-			return;
+			return false;
 
 		float scaleFactor = AbilityVFXController.ResolveRadiusScale(
-			radiusWorld,
-			m_referenceRadius
+			radiusWorld, m_referenceRadius
 		);
 
-		transform.localScale *= scaleFactor;
+		ApplyScaleFactor(scaleFactor, radiusWorld);
 		
 		Caster = caster;
 		
@@ -82,20 +98,25 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 		m_centers[0] = transform.position;
 
 		m_spawnedInCombat = m_combat.IsInCombat;
-		m_lastPhase = m_combat.Phase;
 		m_lastRound = m_combat.Round;
 		m_roundsLeft = m_combatRounds;
-		m_expiresAt = Time.timeAsDouble + m_explorationSeconds;
-		m_nextStayAt = Time.timeAsDouble + m_stayInterval;
+		double now = Time.timeAsDouble;
+		m_expiresAt = now + m_explorationSeconds;
+		m_nextExplorationTickAt = now + m_explorationTickInterval;
 
 		m_active = true;
 		m_combat.CombatStarted += Expire;
 		m_combat.CombatEnded += Expire;
 		m_combat.RoundStarted += HandleRoundStarted;
 		m_combat.PhaseStarted += HandlePhaseStarted;
+		m_combat.FactionTurnEnded += HandleFactionTurnEnded;
 
 		try {
-			m_combat.ResolvePassive(RefreshOccupants);
+			if (TracksMovement) {
+				using var pooledTargets = ListPool<Unit>.Get(out List<Unit> targets);
+				CollectOccupants(targets);
+				m_inside.UnionWith(targets);
+			}
 		
 		} catch {
 			Expire();
@@ -103,37 +124,45 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 		
 		}
 
+		return true;
+
+	}
+
+	protected virtual void ApplyScaleFactor(float scaleFactor, float radiusWorld) {
+		transform.localScale *= scaleFactor;
 	}
 
 	private void LateUpdate() {
-		
-		if (!CheckMap()) return;
 
-		double now = Time.timeAsDouble;
-		if (!m_spawnedInCombat && now >= m_expiresAt) {
-			Expire();
+		if (!CheckMap())
 			return;
+
+		if (!m_spawnedInCombat) {
+			double now = Time.timeAsDouble;
+			if (now >= m_expiresAt) {
+				Expire();
+				return;
+			}
+
+			PersistentAreaTrigger tickTriggers = m_triggers & ExplorationTickTriggers;
+			if (tickTriggers != PersistentAreaTrigger.None && now >= m_nextExplorationTickAt) {
+				m_nextExplorationTickAt = now + m_explorationTickInterval;
+				ApplyOccupantTrigger(tickTriggers);
+				return;
+			}
 		}
 
-		m_combat.ResolvePassive(RefreshOccupants);
-
-		if (!m_active || m_spawnedInCombat || now < m_nextStayAt)
-			return;
-
-		m_nextStayAt = now + m_stayInterval;
-		ForEachOccupant(OnUnitStay);
+		if (TracksMovement)
+			m_combat.ResolvePassive(RefreshOccupants);
 
 	}
 
 	private void HandlePhaseStarted(int phase) {
-		
-		if (!m_spawnedInCombat || phase <= m_lastPhase || !CheckMap())
-			return;
+		ApplyOccupantTrigger(PersistentAreaTrigger.OnTurnStart, m_combat.ActiveFaction);
+	}
 
-		m_lastPhase = phase;
-		RefreshOccupants();
-		ForEachOccupant(unit => OnUnitPhaseStart(unit, phase));
-
+	private void HandleFactionTurnEnded(UnitFaction faction) {
+		ApplyOccupantTrigger(PersistentAreaTrigger.OnTurnEnd, faction);
 	}
 
 	private void HandleRoundStarted(int round) {
@@ -142,79 +171,93 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 			return;
 
 		m_lastRound = round;
+		m_roundsLeft--;
 
-		if (--m_roundsLeft <= 0)
-			Expire();
+		try {
+			ApplyOccupantTrigger(PersistentAreaTrigger.OnRoundStart);
+		} finally {
+			if (m_roundsLeft <= 0)
+				Expire();
+		}
+
+	}
+
+	private void ApplyOccupantTrigger(PersistentAreaTrigger trigger, UnitFaction? faction = null) {
+
+		if (!HasTrigger(trigger) || !CheckMap())
+			return;
+
+		using var pooledTargets = ListPool<Unit>.Get(out List<Unit> targets);
+		CollectOccupants(targets);
+
+		if (TracksMovement)
+			UpdateOccupants(targets);
+
+		if (!m_active)
+			return;
+
+		targets.RemoveAll(unit => !CanAffectTarget(unit) ||
+			(faction.HasValue && unit.UnitFaction != faction.Value));
+
+		if (targets.Count > 0)
+			ApplyEffect(trigger, targets);
 
 	}
 
 	private void RefreshOccupants() {
-		
-		m_query.CollectAffectedUnits(
-			m_ability, 
-			m_grid, 
-			m_casterFaction, 
-			m_centers, 
-			m_hits
-		);
+
+		using var pooledTargets = ListPool<Unit>.Get(out List<Unit> targets);
+		CollectOccupants(targets);
+		UpdateOccupants(targets);
+
+	}
+
+	private void CollectOccupants(List<Unit> targets) {
+		m_query.CollectAffectedUnits(m_ability, m_grid, m_casterFaction, m_centers, targets);
+	}
+
+	private void UpdateOccupants(IReadOnlyList<Unit> occupants) {
 
 		m_seen.Clear();
-		m_seen.UnionWith(m_hits);
+		m_seen.UnionWith(occupants);
 
-		m_exits.Clear();
-		
-		foreach (Unit unit in m_inside) {
-			
-			if (!m_seen.Contains(unit) || !CanAffect(unit))
-				m_exits.Add(unit);
-		
+		using var pooledExits = ListPool<Unit>.Get(out List<Unit> exitingUnits);
+		using var pooledEntries = ListPool<Unit>.Get(out List<Unit> enteringUnits);
+
+		if (HasTrigger(PersistentAreaTrigger.OnExit)) {
+			foreach (Unit unit in m_inside) {
+				if (!m_seen.Contains(unit) && CanAffectTarget(unit))
+					exitingUnits.Add(unit);
+			}
 		}
 
-		foreach (Unit unit in m_exits) {
-			
-			m_inside.Remove(unit);
-			
-			OnUnitExit(unit, areaEnded: false);
-			
-			if (!m_active) 
-				return;
-
+		if (HasTrigger(PersistentAreaTrigger.OnEnter)) {
+			foreach (Unit unit in occupants) {
+				if (!m_inside.Contains(unit) && CanAffectTarget(unit))
+					enteringUnits.Add(unit);
+			}
 		}
 
-		foreach (Unit unit in m_hits) {
-			
-			if (!CanAffect(unit) || !m_inside.Add(unit))
-				continue;
+		(m_inside, m_seen) = (m_seen, m_inside);
 
-			OnUnitEnter(unit);
-			
-			if (!m_active) 
-				return;
-		
-		}
+		if (exitingUnits.Count > 0)
+			ApplyEffect(PersistentAreaTrigger.OnExit, exitingUnits);
+
+		if (m_active && enteringUnits.Count > 0)
+			ApplyEffect(PersistentAreaTrigger.OnEnter, enteringUnits);
 
 	}
 
-	private void ForEachOccupant(Action<Unit> callback) {
-		
-		foreach (Unit unit in m_inside) {
-			
-			if (CanAffect(unit)) 
-				callback(unit);
-
-			if (!m_active) 
-				break;
-
-		}
-
+	private bool HasTrigger(PersistentAreaTrigger trigger) {
+		return (m_triggers & trigger) != 0;
 	}
 
-	private bool CanAffect(Unit unit) {
-		
-		if (unit == null || !unit.isActiveAndEnabled) 
+	protected bool CanAffectTarget(Unit unit) {
+
+		if (!m_active || unit == null || !unit.isActiveAndEnabled)
 			return false;
-		
-		if (!unit.IsAlive)
+
+		if (!unit.IsAlive || !unit.IsOnGrid)
 			return false;
 
 		if (unit.IsKnockdown)
@@ -246,30 +289,32 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 		m_combat.CombatEnded -= Expire;
 		m_combat.RoundStarted -= HandleRoundStarted;
 		m_combat.PhaseStarted -= HandlePhaseStarted;
+		m_combat.FactionTurnEnded -= HandleFactionTurnEnded;
 
-		foreach (Unit unit in m_inside) {
+		m_inside.Clear();
+		m_seen.Clear();
+		m_expiring = true;
+
+		if (isActiveAndEnabled) {
 			
-			try { 
+			try {
+				m_expireTween = CreateExpireTween(m_expireScaleDuration);
 			
-				OnUnitExit(unit, areaEnded: true); 
-			
-			} catch (Exception error) { 
-			
-				Debug.LogException(error, this); 
+			} catch (Exception error) {
+				Debug.LogException(error, this);
 			
 			}
 
 		}
 
-		m_inside.Clear();
-		m_expiring = true;
+		if (m_expireTween.IsActive() && !m_expireTween.IsComplete()) {
 
-		if (isActiveAndEnabled && m_expireScaleDuration > 0f) {
+			TweenCallback destroyArea = () => {
+				Destroy(gameObject);
+			};
 			
-			m_expireTween = transform
-				.DOScale(Vector3.zero, m_expireScaleDuration)
-				.SetEase(Ease.Linear)
-				.OnComplete(() => Destroy(gameObject));
+			m_expireTween.onComplete = destroyArea + m_expireTween.onComplete;
+			m_expireTween.Play();
 			
 			return;
 
@@ -279,7 +324,16 @@ public abstract class PersistentArea : MonoBehaviour<CombatManager, VFXRuntime> 
 
 	}
 
-	private void OnDisable() {
+	protected virtual Tween CreateExpireTween(float duration) {
+		
+		if (duration > 0f)
+			return transform.DOScale(Vector3.zero, duration).SetEase(Ease.Linear);
+
+		return null;
+
+	}
+
+	protected virtual void OnDisable() {
 
 		m_expireTween?.Kill();
 		m_expireTween = null;
