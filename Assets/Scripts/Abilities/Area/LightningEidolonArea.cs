@@ -12,6 +12,7 @@ public class LightningEidolonArea : PersistentArea {
 
 	[Header("Settings")]
 	[SerializeField, Min(0f)] private float m_attackDamageDelay = 0.25f;
+	[SerializeField] private Dictionary<UnitFaction, Color> m_areaIndicatorColor = new();
 
 	[Header("VFX")]
 	[SerializeField] private GameObject m_electricAttackEffect;
@@ -46,8 +47,13 @@ public class LightningEidolonArea : PersistentArea {
 		bool initialized = false;
 		
 		try {
-			initialized = TryInitialize(ability, caster, radiusWorld);
-			return initialized;
+			if (!TryInitialize(ability, caster, radiusWorld))
+				return false;
+
+			ApplyAreaRingColor(caster.UnitFaction);
+
+			initialized = true;
+			return true;
 
 		} finally {
 			if (!initialized)
@@ -76,6 +82,18 @@ public class LightningEidolonArea : PersistentArea {
 	protected override void ApplyScaleFactor(float scaleFactor, float radiusWorld) {
 		if (m_areaRingIndicator != null)
 			m_areaRingIndicator.SetRadius(radiusWorld);
+	}
+
+	private void ApplyAreaRingColor(UnitFaction faction) {
+
+		if (m_areaRingIndicator == null || m_areaRingIndicator.Radius <= 0f)
+			return;
+
+		if (m_areaIndicatorColor == null || !m_areaIndicatorColor.TryGetValue(faction, out Color color))
+			return;
+
+		m_areaRingIndicator.SetTargetColor(color);
+
 	}
 
 	protected override void ApplyEffect(PersistentAreaTrigger trigger, IReadOnlyList<Unit> units) {
