@@ -74,4 +74,6 @@
     height: 86%;
     color: rgb(212, 206, 192);
     background-color: rgba(0, 0, 0, 0);
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/Cinzel-SemiBold%20SDF.asset?fileID=11400000&guid=7cb5d40011af9b94f831c87a4b2695a4&type=2#Cinzel-SemiBold SDF");
+    font-size: 26px;
 }

@@ -1,5 +1,5 @@
 .retro-button {
-    --retro-button-text: #8A857C;
+    --retro-button-text: rgb(138, 133, 124);
     height: auto;
     min-height: 32px;
     flex-grow: 0;
@@ -62,13 +62,14 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/MarcellusSC-Regular%20SDF.asset?fileID=11400000&guid=a821926c629633b48a478de615252b6a&type=2#MarcellusSC-Regular SDF");
 }
 
 .retro-button:enabled:hover > Label,
 .retro-button:enabled:active > Label {
-    color: #E3DFD6;
+    color: rgb(227, 223, 214);
 }
 
 .retro-button:disabled > Label {
-    color: #929298;
+    color: rgb(146, 146, 152);
 }

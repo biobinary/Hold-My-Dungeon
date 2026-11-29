@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: cbde0e672c7b9a042a31644851fbc2dc
+guid: 0ce53bb87e7b8b240b3e10ff555b0dd9
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Marcellus
+  - Marcellus SC
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

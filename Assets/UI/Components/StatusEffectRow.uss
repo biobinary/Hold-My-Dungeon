@@ -17,16 +17,27 @@
 }
 
 .status-effect-label {
-    font-size: 21.78px;
     color: rgb(212, 206, 192);
 }
 
 #EffectName {
-    font-size: 24px;
+    font-size: 32px;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/MarcellusSC-Regular%20SDF.asset?fileID=11400000&guid=a821926c629633b48a478de615252b6a&type=2#MarcellusSC-Regular SDF");
+    -unity-font-style: normal;
 }
 
 .status-effect-row-description {
     white-space: normal;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/AlegreyaSans-Regular%20SDF.asset?fileID=11400000&guid=9b94a19fc61b1d74caca6976df272d6c&type=2#AlegreyaSans-Regular SDF");
+    font-size: 26px;
 }
 
+.status-effect-stats-label {
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/MarcellusSC-Regular%20SDF.asset?fileID=11400000&guid=a821926c629633b48a478de615252b6a&type=2#MarcellusSC-Regular SDF");
+    font-size: 24px;
+}
 
+.status-effect-stats-value {
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/Cinzel-SemiBold%20SDF.asset?fileID=11400000&guid=7cb5d40011af9b94f831c87a4b2695a4&type=2#Cinzel-SemiBold SDF");
+    font-size: 32px;
+}

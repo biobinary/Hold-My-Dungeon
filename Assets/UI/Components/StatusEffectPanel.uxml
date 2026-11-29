@@ -5,7 +5,7 @@
         <ui:VisualElement name="Contents" class="status-effect-content">
             <ui:ScrollView name="StatusEffectScroll" class="status-effect-scroll"/>
             <ui:VisualElement name="NoStatusPanel" class="status-effect-empty-state">
-                <ui:Label text="No active status effects." class="status-effect-empty-state-label"/>
+                <ui:Label text="No active status effects" class="status-effect-empty-state-label"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="ButtonContainer" class="status-effect-button-container">

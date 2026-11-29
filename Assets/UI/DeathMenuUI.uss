@@ -19,7 +19,8 @@
     color: rgb(255, 255, 255);
     white-space: pre-wrap;
     -unity-text-align: middle-center;
-    font-size: 32px;
+    font-size: 34px;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/AlegreyaSans-Regular%20SDF.asset?fileID=11400000&guid=9b94a19fc61b1d74caca6976df272d6c&type=2#AlegreyaSans-Regular SDF");
 }
 
 .death-menu__actions {

@@ -6,12 +6,12 @@
             <ui:Label text="Engulfed in flames, the target takes fire damage at the start of each turn." name="EffectDescription" class="status-effect-label status-effect-row-description"/>
         </ui:VisualElement>
         <ui:VisualElement name="Stacks" class="status-effect-row-stat">
-            <ui:Label text="-" name="StackValue" class="status-effect-label"/>
-            <ui:Label text="Stacks" name="StackLabel" class="status-effect-label"/>
+            <ui:Label text="-" name="StackValue" class="status-effect-label status-effect-stats-value"/>
+            <ui:Label text="Stacks" name="StackLabel" class="status-effect-label status-effect-stats-label"/>
         </ui:VisualElement>
         <ui:VisualElement name="Duration" class="status-effect-row-stat">
-            <ui:Label text="-" name="TurnValue" class="status-effect-label"/>
-            <ui:Label text="Turn" name="TurnLabel" enable-rich-text="true" class="status-effect-label"/>
+            <ui:Label text="-" name="TurnValue" class="status-effect-label status-effect-stats-value"/>
+            <ui:Label text="Turn" name="TurnLabel" enable-rich-text="true" class="status-effect-label status-effect-stats-label"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

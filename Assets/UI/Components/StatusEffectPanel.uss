@@ -49,11 +49,13 @@
 
 .status-effect-empty-state-label {
     color: rgb(255, 255, 255);
-    font-size: 21.78px;
+    font-size: 24px;
     -unity-text-align: middle-center;
     align-self: center;
     justify-content: center;
     align-items: center;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/MarcellusSC-Regular%20SDF.asset?fileID=11400000&guid=a821926c629633b48a478de615252b6a&type=2#MarcellusSC-Regular SDF");
+    -unity-font-style: bold;
 }
 
 .status-effect-button-container {
@@ -87,9 +89,9 @@
     justify-content: flex-start;
     align-items: auto;
     -unity-text-align: middle-center;
-    font-size: 26.62px;
+    font-size: 28px;
     color: rgb(227, 223, 214);
     margin-top: 9.68px;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/Cinzel-SemiBold%20SDF.asset?fileID=11400000&guid=7cb5d40011af9b94f831c87a4b2695a4&type=2#Cinzel-SemiBold SDF");
+    -unity-font-style: bold;
 }
-
-

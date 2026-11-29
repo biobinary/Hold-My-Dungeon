@@ -50,5 +50,5 @@
     color: rgb(255, 243, 204);
     font-size: 30px;
     letter-spacing: 1px;
-    -unity-font-definition: url("project://database/Assets/Art/Fonts/Marcellus-Regular%20SDF.asset?fileID=11400000&guid=5ca8dbc6fcff39a4691b00da38c3bc1d&type=2#Marcellus-Regular SDF");
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/MarcellusSC-Regular%20SDF.asset?fileID=11400000&guid=a821926c629633b48a478de615252b6a&type=2#MarcellusSC-Regular SDF");
 }

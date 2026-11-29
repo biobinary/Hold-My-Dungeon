@@ -12,6 +12,6 @@
                 <ui:Label name="CooldownLabel" picking-mode="Ignore" text="Cooldowns" class="ability-tooltip-stat-label"/>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:Label name="AbilityTooltipDescription" picking-mode="Ignore" text="" class="ability-tooltip-description"/>
+        <ui:Label name="AbilityTooltipDescription" picking-mode="Ignore" text="Bind your soul to an allied unit for 3 turns. Redirect 35% of the damage they receive to yourself. If either unit falls, the bond is immediately broken" class="ability-tooltip-description"/>
     </ui:VisualElement>
 </ui:UXML>
