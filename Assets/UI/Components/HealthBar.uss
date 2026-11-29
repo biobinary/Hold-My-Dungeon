@@ -74,10 +74,13 @@
     font-size: 12px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    -unity-font-definition: url("project://database/Assets/Art/Fonts/Cinzel-Bold%20SDF.asset?fileID=11400000&guid=bd6c50122c3a26e4191ee5cc171aabd0&type=2#Cinzel-Bold SDF");
+}
+
+.health-bar.health-bar--world .unity-progress-bar__title {
+    display: none;
 }
 
 .health-bar--hidden {
     display: none;
 }
-
-

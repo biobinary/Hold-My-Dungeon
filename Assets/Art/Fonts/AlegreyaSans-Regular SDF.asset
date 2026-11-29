@@ -87,7 +87,7 @@ Texture2D:
   m_TextureDimension: 2
   m_TextureSettings:
     serializedVersion: 2
-    m_FilterMode: 0
+    m_FilterMode: 1
     m_Aniso: 1
     m_MipBias: 0
     m_WrapU: 0
@@ -975,6 +975,21 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 1
     m_ClassDefinitionType: 0
+  - m_Index: 499
+    m_Metrics:
+      m_Width: 34.1875
+      m_Height: 59.71875
+      m_HorizontalBearingX: 3.03125
+      m_HorizontalBearingY: 59.71875
+      m_HorizontalAdvance: 27.046875
+    m_GlyphRect:
+      m_X: 6
+      m_Y: 215
+      m_Width: 35
+      m_Height: 60
+    m_Scale: 1
+    m_AtlasIndex: 1
+    m_ClassDefinitionType: 0
   - m_Index: 507
     m_Metrics:
       m_Width: 33.34375
@@ -1695,21 +1710,6 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
-  - m_Index: 499
-    m_Metrics:
-      m_Width: 34.1875
-      m_Height: 59.71875
-      m_HorizontalBearingX: 3.03125
-      m_HorizontalBearingY: 59.71875
-      m_HorizontalAdvance: 27.046875
-    m_GlyphRect:
-      m_X: 6
-      m_Y: 215
-      m_Width: 35
-      m_Height: 60
-    m_Scale: 1
-    m_AtlasIndex: 1
-    m_ClassDefinitionType: 0
   m_CharacterTable:
   - m_ElementType: 1
     m_Unicode: 32
@@ -2217,7 +2217,7 @@ Texture2D:
   m_TextureDimension: 2
   m_TextureSettings:
     serializedVersion: 2
-    m_FilterMode: 0
+    m_FilterMode: 1
     m_Aniso: 1
     m_MipBias: 0
     m_WrapU: 0
