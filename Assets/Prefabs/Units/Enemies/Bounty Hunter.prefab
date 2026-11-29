@@ -356,6 +356,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7785265190351573013}
   - component: {fileID: 8906259180002277478}
+  - component: {fileID: 6608986023471182974}
   m_Layer: 7
   m_Name: Unit Health
   m_TagString: Untagged
@@ -391,6 +392,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
   m_maxHealth: 30
+--- !u!114 &6608986023471182974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4633728412518411151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cce94b5d6d4237a879a6716f550ed0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitImpactFeedback
+  m_health: {fileID: 8906259180002277478}
 --- !u!1 &5608716213837195548
 GameObject:
   m_ObjectHideFlags: 0

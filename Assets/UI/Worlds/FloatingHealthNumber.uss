@@ -1,0 +1,16 @@
+.floating-health-number {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 82px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.floating-health-number--healing {
+    color: rgb(20, 255, 51);
+}
+
+.floating-health-number--damage {
+    color: rgb(255, 243, 204);
+}

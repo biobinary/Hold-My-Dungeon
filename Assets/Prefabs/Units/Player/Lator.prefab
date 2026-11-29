@@ -623,6 +623,7 @@ MonoBehaviour:
   m_projectileOrigin: {fileID: 8647740911488756087}
   m_targetPoint: {fileID: 7566677809086946057}
   m_movementDistancePerAP: 1
+  m_enemyCombatPersonality: {fileID: 0}
 --- !u!114 &8897306881640166860
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -718,6 +719,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5560762360792156709}
   - component: {fileID: 2868996187707452616}
+  - component: {fileID: 7171252578949932385}
   m_Layer: 7
   m_Name: Unit Health
   m_TagString: Untagged
@@ -753,6 +755,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
   m_maxHealth: 30
+--- !u!114 &7171252578949932385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7020454341135536454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cce94b5d6d4237a879a6716f550ed0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitImpactFeedback
+  m_health: {fileID: 2868996187707452616}
 --- !u!1 &7473244493524360492
 GameObject:
   m_ObjectHideFlags: 0

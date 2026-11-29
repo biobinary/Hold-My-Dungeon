@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Worlds/FloatingHealthNumber.uss?fileID=7433441132597879392&amp;guid=9f7ce26c17584c2a937e98df292a2926&amp;type=3#FloatingHealthNumber"/>
+    <ui:Label name="HealthNumber" picking-mode="Ignore" text="12" class="floating-health-number"/>
+</ui:UXML>

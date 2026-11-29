@@ -6,6 +6,7 @@ public class UnitHealth : MonoBehaviour {
 	public event Action<int, int> OnChanged;
 	public event Action OnHealthDepleted;
 	public event Action OnHealthRestored;
+	internal event Action<Unit, int> OnHealthDeltaApplied;
 
 	[SerializeField, Min(1)] private int m_maxHealth = 30;
 
@@ -28,7 +29,8 @@ public class UnitHealth : MonoBehaviour {
 		if (amount <= 0 || !HasHealth)
 			return;
 
-		Current -= Mathf.Min(amount, Current);
+		int appliedDamage = Mathf.Min(amount, Current);
+		Current -= appliedDamage;
 
 		try {
 			if (!HasHealth)
@@ -38,6 +40,8 @@ public class UnitHealth : MonoBehaviour {
 			OnChanged?.Invoke(Current, Max);
 		
 		}
+
+		OnHealthDeltaApplied?.Invoke(m_unit, -appliedDamage);
 	
 	}
 
@@ -49,7 +53,8 @@ public class UnitHealth : MonoBehaviour {
 		if (!HasHealth && (m_unit == null || !m_unit.IsKnockdown))
 			return;
 
-		Current += Mathf.Min(amount, Max - Current);
+		int appliedHealing = Mathf.Min(amount, Max - Current);
+		Current += appliedHealing;
 
 		try {
 			OnChanged?.Invoke(Current, Max);
@@ -58,6 +63,8 @@ public class UnitHealth : MonoBehaviour {
 			OnHealthRestored?.Invoke();
 		
 		}
+
+		OnHealthDeltaApplied?.Invoke(m_unit, appliedHealing);
 
 	}
 
