@@ -193,7 +193,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e440d6d26b3e78441bf4ce09c45f9352, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitAbilitySet
-  m_startingAbilities: []
+  m_startingAbilities:
+  - {fileID: 11400000, guid: 8963895d8c8cca74186e36799c1464e6, type: 2}
+  - {fileID: 11400000, guid: a8ddb19eb32a32f4fb91a3d520971982, type: 2}
+  - {fileID: 11400000, guid: 38eaa3c317624dcea733239beb443b53, type: 2}
 --- !u!1 &3983303560266112683
 GameObject:
   m_ObjectHideFlags: 0
@@ -738,7 +741,7 @@ GameObject:
   - component: {fileID: 5670865430757418713}
   m_Layer: 7
   m_Name: Calcu
-  m_TagString: Untagged
+  m_TagString: Calcu
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

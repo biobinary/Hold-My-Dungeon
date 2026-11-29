@@ -33039,6 +33039,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.17078446
       objectReference: {fileID: 0}
+    - target: {fileID: 2868996187707452616, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
+      propertyPath: m_maxHealth
+      value: 1000
+      objectReference: {fileID: 0}
     - target: {fileID: 3093813000573773092, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.3343782
@@ -46265,6 +46269,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7755e85b36424234a97f25d62554ce62, type: 3}
   m_PrefabInstance: {fileID: 1367640211}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1368340700
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1368340701}
+  - component: {fileID: 1368340702}
+  m_Layer: 0
+  m_Name: Magic Shift Status Effect Provider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1368340701
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368340700}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1368340702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368340700}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 611ca8282a5e4d80a75b5d7e9c620571, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MagicShiftStatusEffectProvider
+  m_phaseShift: {fileID: 11400000, guid: 296a5bad445c4a6b8275ad93b033e446, type: 2}
+  m_phaseShiftRoundInterval: {x: 1, y: 2}
+  m_defaultSpellShift: {fileID: 11400000, guid: b0cc3eda3ae1e0842ac24301af857531, type: 2}
+  m_spellShiftByUnitTag:
+  - key: Calcu
+    value: {fileID: 11400000, guid: d8d7a96d8bdfba94bb22a393ada4f79e, type: 2}
+  - key: Lator
+    value: {fileID: 11400000, guid: f11c9c7dc77398840bbae1d5dc088a7a, type: 2}
+  m_spellShiftRoundInterval: {x: 1, y: 2}
+  m_magicShiftImpact: {fileID: 2844828543778162847, guid: d2cfb4748d467434ea7f7b8098a3b953, type: 3}
 --- !u!1 &1374630401
 GameObject:
   m_ObjectHideFlags: 0
@@ -76376,6 +76434,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.08518866
       objectReference: {fileID: 0}
+    - target: {fileID: 1671946837617859696, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
+      propertyPath: m_maxHealth
+      value: 1000
+      objectReference: {fileID: 0}
     - target: {fileID: 1970467137662660847, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.00000006426124
@@ -78311,6 +78373,7 @@ SceneRoots:
   - {fileID: 1142915241}
   - {fileID: 545862754}
   - {fileID: 1374630402}
+  - {fileID: 1368340701}
   - {fileID: 1608339014}
   - {fileID: 281728684}
   - {fileID: 255522732}

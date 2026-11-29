@@ -44,6 +44,23 @@ public sealed class UnitStatusEffectVFX : MonoBehaviour<VFXRuntime> {
 
 	}
 
+	internal void PlayOneShot(GameObject prefab) {
+
+		if (!isActiveAndEnabled || m_runtime == null || prefab == null)
+			return;
+
+		Transform anchor = m_anchor != null ? m_anchor : transform;
+		VFXSpawnRequest request = new(
+			prefab,
+			anchor.position,
+			anchor.rotation,
+			Vector3.one
+		);
+		
+		m_runtime.Play(request);
+
+	}
+
 	private void SyncVFX() {
 
 		if (!isActiveAndEnabled || m_statusEffects == null)
@@ -70,6 +87,7 @@ public sealed class UnitStatusEffectVFX : MonoBehaviour<VFXRuntime> {
 		Transform anchor = m_anchor != null ? m_anchor : transform;
 
 		foreach (StatusEffectInstance effect in activeEffects) {
+			
 			if (m_handles.ContainsKey(effect))
 				continue;
 

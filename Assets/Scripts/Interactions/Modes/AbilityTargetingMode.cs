@@ -197,6 +197,10 @@ public class AbilityTargetingMode : IInteractionMode {
 			m_abilityInstance.Definition?.TargetingStrategy == null)
 			return false;
 
+		UnitAbilitySet abilitySet = m_caster.UnitAbilitySet;
+		if (abilitySet == null || !abilitySet.Contains(m_abilityInstance))
+			return false;
+
 		if (m_actionExecutor == null ||
 			!m_actionExecutor.isActiveAndEnabled ||
 			m_actionExecutor.IsExecuting)

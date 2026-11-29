@@ -213,9 +213,50 @@ public sealed class GridSystem {
 
 	}
 
+	internal bool TryRelocateUnit(Unit unit, Vector2Int destination) {
+
+		if (!CanDisplaceUnit(unit))
+			return false;
+
+		Vector2Int source = unit.GridPosition;
+		if (source == destination || !IsCellAvailableTo(destination, unit))
+			return false;
+
+		if (!TryGetGridObject(source, out GridObject sourceCell) || !sourceCell.ContainsUnit(unit))
+			return false;
+
+		Vector3 originalPosition = unit.transform.position;
+		if (m_activeGridMap.WorldToGrid(originalPosition) != source)
+			return false;
+
+		Vector3 destinationPosition = m_activeGridMap.GridToWorld(destination.x, destination.y);
+		destinationPosition.y = originalPosition.y;
+		if (m_activeGridMap.WorldToGrid(destinationPosition) != destination)
+			return false;
+
+		UnitMotor motor = unit.UnitMotor;
+		Physics.SyncTransforms();
+		if (!m_query.CanOccupyCell(unit, motor.Controller, destination))
+			return false;
+
+		if (!m_query.IsMovementPathClearWithSpawnAt(destination))
+			return false;
+
+		motor.Teleport(destinationPosition);
+		Physics.SyncTransforms();
+
+		if (TryUnitMovedGridPosition(unit, source, destination))
+			return true;
+
+		motor.Teleport(originalPosition);
+		Physics.SyncTransforms();
+		return false;
+
+	}
+
 	internal bool TrySwapUnitPositions(Unit first, Unit second) {
 
-		if (first == second || !CanSwapUnit(first) || !CanSwapUnit(second))
+		if (first == second || !CanDisplaceUnit(first) || !CanDisplaceUnit(second))
 			return false;
 
 		if (!TryGetGridObject(first.GridPosition, out GridObject firstCell) ||
@@ -254,7 +295,7 @@ public sealed class GridSystem {
 
 	}
 
-	private bool CanSwapUnit(Unit unit) {
+	private bool CanDisplaceUnit(Unit unit) {
 
 		if (unit == null || !unit.isActiveAndEnabled || !unit.IsAlive || unit.IsKnockdown)
 			return false;

@@ -170,7 +170,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e440d6d26b3e78441bf4ce09c45f9352, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitAbilitySet
-  m_startingAbilities: []
+  m_startingAbilities:
+  - {fileID: 11400000, guid: a1304311fa8fb844585640a64422f879, type: 2}
+  - {fileID: 11400000, guid: d245c39dd917ad64ba3b83d89d2e8471, type: 2}
+  - {fileID: 11400000, guid: 38eaa3c317624dcea733239beb443b53, type: 2}
 --- !u!1 &2545965014926428299
 GameObject:
   m_ObjectHideFlags: 0
@@ -553,7 +556,7 @@ GameObject:
   - component: {fileID: 5123118821650956232}
   m_Layer: 7
   m_Name: Lator
-  m_TagString: Untagged
+  m_TagString: Lator
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

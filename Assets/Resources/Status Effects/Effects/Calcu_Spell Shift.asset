@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 430532d116fe4bf382866d90716f28d9, type: 3}
+  m_Name: Calcu_Spell Shift
+  m_EditorClassIdentifier: Assembly-CSharp::SpellShiftStatusEffect
+  m_displayName: Spell Shift
+  m_descriptions: Randomizes the unit's ability loadout when the duration expires
+  m_durationTurns: 2
+  m_explorationTickIntervalSeconds: 5
+  m_maxStacks: 1
+  m_reapplyMode: 2
+  m_slotCount: 5
+  m_pool:
+  - {fileID: 11400000, guid: 31777c5f3fb5fae469df41c1065ead64, type: 2}
+  - {fileID: 11400000, guid: 6cb8d9bb0ca7b474991636d6a6fd782c, type: 2}
+  - {fileID: 11400000, guid: 0223402a78996914c9a79c8ca15db98f, type: 2}
+  - {fileID: 11400000, guid: 575f8fe63b2f4e7c9bdc6dc47153a1a2, type: 2}
+  - {fileID: 11400000, guid: cbf6d352c10fd1d43a7b98ff65cce460, type: 2}
+  - {fileID: 11400000, guid: 113fcb4164f93944e907bc51d559b6ab, type: 2}
+  - {fileID: 11400000, guid: 8963895d8c8cca74186e36799c1464e6, type: 2}
+  - {fileID: 11400000, guid: 01c225d61970480982b2bf2fd4b5a4bf, type: 2}
+  - {fileID: 11400000, guid: e2eb06ca63178b84fbe780d96fd76bbc, type: 2}
+  - {fileID: 11400000, guid: a8ddb19eb32a32f4fb91a3d520971982, type: 2}
+  - {fileID: 11400000, guid: 38eaa3c317624dcea733239beb443b53, type: 2}
+  - {fileID: 11400000, guid: 7e17362028114a08a1b2a432cf8a5d82, type: 2}
+  m_required:
+  - {fileID: 11400000, guid: 38eaa3c317624dcea733239beb443b53, type: 2}
+  - {fileID: 11400000, guid: 8963895d8c8cca74186e36799c1464e6, type: 2}
+  m_excluded: []

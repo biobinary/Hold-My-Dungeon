@@ -442,7 +442,7 @@ MonoBehaviour:
   m_outputCamera: {fileID: 2992702202701222303}
   m_moveSpeed: 12
   m_positionDamping: 0.01
-  m_followSmoothTime: 0.2
+  m_followSmoothTime: 0.3
   m_initialYaw: 0
   m_initialPitch: 55
   m_pitchRange: {x: 25, y: 75}

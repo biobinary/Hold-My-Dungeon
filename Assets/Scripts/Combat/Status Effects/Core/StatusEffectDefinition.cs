@@ -41,12 +41,17 @@ public abstract class StatusEffectDefinition : ScriptableObject {
 	
 	public int MaxStacks => Mathf.Max(1, m_maxStacks);
 	public StatusEffectReapplyMode ReapplyMode => m_reapplyMode;
+	public virtual bool IsCombatOnly => false;
+
+	public virtual bool CanApplyTo(Unit target) => true;
 
 	public virtual void OnApplied(StatusEffectInstance effect) { }
 
 	public virtual void OnReapplied(StatusEffectInstance effect) { }
 
 	public virtual void OnTurnStart(StatusEffectInstance effect) { }
+
+	public virtual void OnExpired(StatusEffectInstance effect) { }
 
 	public virtual bool BlocksApplication(
 		StatusEffectInstance effect,

@@ -106,6 +106,12 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		if (incoming == null)
 			return false;
 
+		if (incoming.IsCombatOnly && (m_combatManager == null || !m_combatManager.IsInCombat))
+			return false;
+
+		if (!incoming.CanApplyTo(m_unit))
+			return false;
+
 		foreach (StatusEffectInstance effect in m_activeEffects) {
 
 			if (effect.Definition == null)
@@ -124,6 +130,9 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		return true;
 
 	}
+
+	internal bool HasEffect(StatusEffectDefinition definition) =>
+		definition != null && FindEffectIndex(definition) >= 0;
 
 	private void Update() {
 		
@@ -211,7 +220,7 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 				bool expired = isInCombat ? effect.AdvanceTurn(phase) : effect.AdvanceDuration();
 
 				if (expired)
-					Remove(effect);
+					Remove(effect, expired: true);
 
 				if (effect.RemainingTurns != previousRemainingTurns)
 					effectsChanged = true;
@@ -232,15 +241,27 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 	private static bool IsTickDue(
 		StatusEffectInstance effect, bool isInCombat, int phase, double currentTime) {
 
-		return isInCombat ? 
-			effect.LastAppliedPhase < phase : effect.IsExplorationTickDue(currentTime);
+		if (isInCombat)
+			return effect.LastAppliedPhase < phase;
+
+		return !effect.Definition.IsCombatOnly && effect.IsExplorationTickDue(currentTime);
 	
 	}
 
-	public bool Remove(StatusEffectInstance effect) {
+	public bool Remove(StatusEffectInstance effect) => Remove(effect, expired: false);
+
+	private bool Remove(StatusEffectInstance effect, bool expired) {
 	
 		if (effect == null || !m_activeEffects.Remove(effect))
 			return false;
+
+		if (expired && effect.Definition != null) {
+			try {
+				effect.Definition.OnExpired(effect);
+			} catch (Exception exception) {
+				Debug.LogException(exception, this);
+			}
+		}
 
 		OnEffectRemoved?.Invoke(effect);
 		OnEffectsChanged?.Invoke();
@@ -328,9 +349,17 @@ public sealed class UnitStatusEffects : MonoBehaviour<CombatManager> {
 		m_lastProcessedPhase = 0;
 
 		double currentTime = Time.timeAsDouble;
-		foreach (StatusEffectInstance effect in m_activeEffects) {
-			if (effect.Definition != null)
-				effect.ResumeExploration(currentTime);
+		foreach (StatusEffectInstance effect in m_activeEffects.ToArray()) {
+			StatusEffectDefinition definition = effect.Definition;
+			if (definition == null || !m_activeEffects.Contains(effect))
+				continue;
+
+			if (definition.IsCombatOnly) {
+				Remove(effect);
+				continue;
+			}
+
+			effect.ResumeExploration(currentTime);
 		}
 
 	}
