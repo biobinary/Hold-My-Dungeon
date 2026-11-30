@@ -35,3 +35,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a1304311fa8fb844585640a64422f879, type: 2}
   - {fileID: 11400000, guid: 38eaa3c317624dcea733239beb443b53, type: 2}
   m_excluded: []
+  m_spellShiftVFXPrefab: {fileID: 6004004577691060356, guid: 59e8eeab6bb6ac443b8ed8892da94d19, type: 3}

@@ -10,6 +10,9 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 	[SerializeField] private List<AbilityDefinition> m_required = new();
 	[SerializeField] private List<AbilityDefinition> m_excluded = new();
 
+	[Header("VFX")]
+	[SerializeField] private GameObject m_spellShiftVFXPrefab;
+
 	private static readonly System.Random s_random = new();
 
 	public override bool IsCombatOnly => true;
@@ -52,7 +55,8 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 			(loadout[lastIndex], loadout[index]) = (loadout[index], loadout[lastIndex]);
 		}
 
-		owner.UnitAbilitySet.TryReplaceLoadout(loadout);
+		if (owner.UnitAbilitySet.TryReplaceLoadout(loadout))
+			PlayReplaceVFX(owner);
 
 	}
 
@@ -163,6 +167,17 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 
 		problem = null;
 		return true;
+
+	}
+
+	private void PlayReplaceVFX(Unit owner) {
+
+		if (m_spellShiftVFXPrefab == null || owner == null)
+			return;
+
+		UnitStatusEffects statusEffects = owner.UnitStatusEffects;
+		if (statusEffects != null && statusEffects.TryGetComponent(out UnitStatusEffectVFX visual))
+			visual.PlayOneShot(m_spellShiftVFXPrefab);
 
 	}
 
