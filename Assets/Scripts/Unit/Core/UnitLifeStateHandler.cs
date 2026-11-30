@@ -11,6 +11,9 @@ public class UnitLifeStateHandler : MonoBehaviour<CombatManager> {
 	[SerializeField] private UnitHurtbox m_unitHurtbox;
 	[SerializeField] private UnitLifeStateAnimator m_deathAnimator;
 
+	[Header("Death Settings")]
+	[SerializeField, Min(0f)] private float m_destroyDelay = 60f;
+
 	[Header("Gameplay Components To Suspend")]
 	[SerializeField] private List<Collider> m_gameplayColliders = new();
 	[SerializeField] private List<Behaviour> m_gameplayBehaviours = new();
@@ -78,6 +81,9 @@ public class UnitLifeStateHandler : MonoBehaviour<CombatManager> {
 			return;
 
 		m_lastHandledState = state;
+
+		if (state == UnitLifeState.Dead)
+			Destroy(m_unit.gameObject, m_destroyDelay);
 
 		if (state == UnitLifeState.Normal) {
 			RecoverFromKnockdown();
