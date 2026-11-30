@@ -7,7 +7,6 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 	[Header("Spell Shift Settings")]
 	[SerializeField, Min(1)] private int m_slotCount = 3;
 	[SerializeField] private List<AbilityDefinition> m_pool = new();
-	[SerializeField] private List<AbilityDefinition> m_required = new();
 	[SerializeField] private List<AbilityDefinition> m_excluded = new();
 
 	[Header("VFX")]
@@ -18,7 +17,7 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 	public override bool IsCombatOnly => true;
 
 	public override bool CanApplyTo(Unit target) =>
-		HasPlayerLoadout(target) && TryBuildOptionalPool(out _, out _);
+		HasPlayerLoadout(target) && TryBuildEligiblePool(out _, out _);
 
 	public override void OnExpired(StatusEffectInstance effect) {
 
@@ -26,33 +25,27 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 		if (!HasPlayerLoadout(owner))
 			return;
 
-		if (!TryBuildOptionalPool(out List<AbilityDefinition> optional, out string problem)) {
+		if (!TryBuildEligiblePool(out List<AbilityDefinition> eligible, out string problem)) {
 			LogInvalidConfiguration(problem);
 			return;
 		}
 
 		PlayerStats playerStats = owner.PlayerStats;
 		int bonusSlots = playerStats != null ? playerStats.SpellShiftSlotBonus : 0;
-		int availableSlots = m_required.Count + optional.Count;
-		int slotCount = m_slotCount + Mathf.Min(bonusSlots, availableSlots - m_slotCount);
+		int slotCount = m_slotCount + Mathf.Min(bonusSlots, eligible.Count - m_slotCount);
 
-		List<AbilityDefinition> loadout = new(m_required);
+		List<AbilityDefinition> loadout = new(slotCount);
 		
 		while (loadout.Count < slotCount) {
 		
-			int lastIndex = optional.Count - 1;
-			int index = s_random.Next(optional.Count);
+			int lastIndex = eligible.Count - 1;
+			int index = s_random.Next(eligible.Count);
 			
-			loadout.Add(optional[index]);
+			loadout.Add(eligible[index]);
 			
-			optional[index] = optional[lastIndex];
-			optional.RemoveAt(lastIndex);
+			eligible[index] = eligible[lastIndex];
+			eligible.RemoveAt(lastIndex);
 		
-		}
-
-		for (int lastIndex = loadout.Count - 1; lastIndex > 0; lastIndex--) {
-			int index = s_random.Next(lastIndex + 1);
-			(loadout[lastIndex], loadout[index]) = (loadout[index], loadout[lastIndex]);
 		}
 
 		if (owner.UnitAbilitySet.TryReplaceLoadout(loadout))
@@ -71,7 +64,7 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 
 	private void OnValidate() {
 
-		if (!TryBuildOptionalPool(out _, out string problem))
+		if (!TryBuildEligiblePool(out _, out string problem))
 			LogInvalidConfiguration(problem);
 
 	}
@@ -79,9 +72,9 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 	private void LogInvalidConfiguration(string problem) =>
 		Debug.LogWarning($"Spell Shift configuration is invalid. {problem}", this);
 
-	private bool TryBuildOptionalPool(out List<AbilityDefinition> optional, out string problem) {
+	private bool TryBuildEligiblePool(out List<AbilityDefinition> eligible, out string problem) {
 
-		optional = null;
+		eligible = null;
 		if (m_slotCount < 1) {
 			problem = "Slot Count must be positive.";
 			return false;
@@ -90,24 +83,11 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 		if (!TryReadUniqueAbilities(m_pool, "Pool", out HashSet<AbilityDefinition> pool, out problem))
 			return false;
 
-		if (!TryReadUniqueAbilities(m_required, "Required", out HashSet<AbilityDefinition> required, out problem))
-			return false;
-
 		if (!TryReadUniqueAbilities(m_excluded, "Excluded", out HashSet<AbilityDefinition> excluded, out problem))
 			return false;
 
-		if (!required.IsSubsetOf(pool) || !excluded.IsSubsetOf(pool)) {
-			problem = "Every Required or Excluded ability must be present in Pool.";
-			return false;
-		}
-
-		if (required.Overlaps(excluded)) {
-			problem = "An ability cannot be both Required and Excluded.";
-			return false;
-		}
-
-		if (required.Count > m_slotCount) {
-			problem = "Required abilities exceed Slot Count.";
+		if (!excluded.IsSubsetOf(pool)) {
+			problem = "Every Excluded ability must be present in Pool.";
 			return false;
 		}
 
@@ -127,12 +107,11 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 				return false;
 			}
 
-			if (!required.Contains(ability))
-				choices.Add(ability);
+			choices.Add(ability);
 		
 		}
 
-		optional = choices;
+		eligible = choices;
 		problem = null;
 		
 		return true;

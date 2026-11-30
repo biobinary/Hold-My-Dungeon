@@ -171,8 +171,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitAbilitySet
   m_startingAbilities:
-  - {fileID: 11400000, guid: a1304311fa8fb844585640a64422f879, type: 2}
   - {fileID: 11400000, guid: d245c39dd917ad64ba3b83d89d2e8471, type: 2}
+  m_fixedAbilities:
+  - {fileID: 11400000, guid: 0081e02a7f194425b9f343b32bbf341d, type: 2}
+  - {fileID: 11400000, guid: a1304311fa8fb844585640a64422f879, type: 2}
   - {fileID: 11400000, guid: 38eaa3c317624dcea733239beb443b53, type: 2}
 --- !u!1 &2545965014926428299
 GameObject:

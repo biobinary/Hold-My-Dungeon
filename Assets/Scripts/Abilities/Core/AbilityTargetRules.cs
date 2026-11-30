@@ -30,6 +30,7 @@ public sealed class AbilityTargetRules {
 
 	[SerializeField] private AbilityTargetSelection m_selection = AbilityTargetSelection.Legacy;
 	[SerializeField] private AbilityTargetRelation m_relation = AbilityTargetRelation.Enemy;
+	[SerializeField] private bool m_requireKnockdown;
 	[SerializeField] private AbilityTargetRangeMode m_rangeMode = AbilityTargetRangeMode.Adjacent;
 	[SerializeField, Min(1)] private int m_targetCount = 1;
 	[SerializeField] private bool m_requireLineOfSight = true;
@@ -41,6 +42,7 @@ public sealed class AbilityTargetRules {
 	public bool IsConfigured => m_selection != AbilityTargetSelection.Legacy;
 	public AbilityTargetSelection Selection => m_selection;
 	public AbilityTargetRelation Relation => m_relation;
+	public bool RequireKnockdown => m_requireKnockdown;
 	public AbilityTargetRangeMode RangeMode => m_rangeMode;
 	public int TargetCount => m_targetCount;
 	public bool RequireLineOfSight => m_requireLineOfSight;

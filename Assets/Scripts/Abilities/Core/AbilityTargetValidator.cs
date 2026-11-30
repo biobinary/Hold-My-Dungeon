@@ -213,7 +213,7 @@ public static class AbilityTargetValidator {
 		if (!IsUnitValid(caster) || caster.UnitFaction == UnitFaction.None)
 			return false;
 
-		if (!IsUnitValid(target) || target == caster)
+		if (!IsUnitValid(target, rules.RequireKnockdown) || target == caster)
 			return false;
 
 		if (!IsRelationValid(rules.Relation, caster, target))
@@ -607,9 +607,13 @@ public static class AbilityTargetValidator {
 
 	}
 
-	private static bool IsUnitValid(Unit unit) {
-		return unit != null && unit.isActiveAndEnabled && unit.IsAlive &&
-			!unit.IsKnockdown && unit.IsOnGrid;
+	private static bool IsUnitValid(Unit unit, bool requireKnockdown = false) {
+		
+		if (unit == null || !unit.isActiveAndEnabled || !unit.IsAlive)
+			return false;
+
+		return unit.IsKnockdown == requireKnockdown && unit.IsOnGrid;
+
 	}
 
 	internal static bool IsRelationValid(AbilityTargetRelation relation, Unit caster, Unit target) =>
