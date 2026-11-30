@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: p_Frost Slash
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAbilityDefinition
   m_abilityID: Frost Slash
-  m_abilityDescription: 
+  m_abilityDescription: Strikes an adjacent enemy for 8 ice damage and applies Chilled.
   m_abilityIcon: {fileID: 21300000, guid: bcdd469129b945543925f3bc8b589e58, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 7f541161f898d1b4cacc04a214d61efa, type: 2}
   m_targetRules:

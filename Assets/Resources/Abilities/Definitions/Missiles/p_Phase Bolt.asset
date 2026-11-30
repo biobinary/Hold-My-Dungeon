@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: p_Phase Bolt
   m_EditorClassIdentifier: Assembly-CSharp::PhaseBoltAbilityDefinition
   m_abilityID: Phase Bolt
-  m_abilityDescription: Deals minor damage to the unit hit, then swaps positions if both units can stand at their destinations.
+  m_abilityDescription: Deals 2 damage on hit. If the target loses HP and both units can occupy each other's cells, they swap positions.
   m_abilityIcon: {fileID: 21300000, guid: cbd2cb7ea16b3c84f831bf5e81bdae19, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 79fbfc7561914c7fa8ecc91d62769444, type: 2}
   m_targetRules:

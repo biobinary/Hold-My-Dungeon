@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Magic Missile
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAbilityDefinition
   m_abilityID: Magic Missile
+  m_abilityDescription: Fires three projectiles. Each deals 3 damage to the unit it hits.
   m_abilityIcon: {fileID: 21300000, guid: dfc90ae8117e20942a0182b6b0332716, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 79fbfc7561914c7fa8ecc91d62769444, type: 2}
   m_targetRules:

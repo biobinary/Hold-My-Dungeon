@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Healing Pool
   m_EditorClassIdentifier: Assembly-CSharp::GroundAreaAbilityDefinition
   m_abilityID: Healing Pool
+  m_abilityDescription: Restores up to 10 HP to allies and enemies in the area. In combat, units still in the pool recover up to 5 HP at the start of their side's turn.
   m_abilityIcon: {fileID: 21300000, guid: 5e7cb0a3c663dd144a271c1460cc88f6, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 68a747deb14311b419fcf42458791b48, type: 2}
   m_targetRules:

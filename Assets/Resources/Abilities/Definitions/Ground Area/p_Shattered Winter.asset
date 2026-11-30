@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Shattered Winter
   m_EditorClassIdentifier: Assembly-CSharp::GroundAreaAbilityDefinition
   m_abilityID: Shattered Winter
+  m_abilityDescription: Strikes two areas for 7 ice damage each and applies Chilled. Allies can be hit. Units in the overlap are hit twice.
   m_abilityIcon: {fileID: 21300000, guid: bf981c7d874053e4eb33cbfe32cb0169, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 68a747deb14311b419fcf42458791b48, type: 2}
   m_targetRules:
@@ -32,7 +33,7 @@ MonoBehaviour:
   m_APCost: 3
   m_range: 16
   m_impactRadius: 4
-  m_cooldown: 0
+  m_cooldown: 1
   m_animationData:
     prepareState: Magic_Prepare
     castState: Magic_Attack_03

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Ice Missile
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAbilityDefinition
   m_abilityID: Ice Missile
+  m_abilityDescription: Fires a projectile that deals 8 ice damage and applies Chilled on hit.
   m_abilityIcon: {fileID: 21300000, guid: 8ee847ba22647904f9f33633c9f7687f, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 79fbfc7561914c7fa8ecc91d62769444, type: 2}
   m_targetRules:

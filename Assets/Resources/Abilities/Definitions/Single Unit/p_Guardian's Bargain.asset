@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: p_Guardian's Bargain
   m_EditorClassIdentifier: Assembly-CSharp::ApplyStatusToUnitAbilityDefinition
   m_abilityID: Guardian's Bargain
-  m_abilityDescription: 
+  m_abilityDescription: Links one ally to the caster for three of that ally's turns. The caster takes 30% of the ally's incoming hit damage, rounded down.
   m_abilityIcon: {fileID: 21300000, guid: 9a2a4d7205398e94bb80d9c2703977e7, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 7f541161f898d1b4cacc04a214d61efa, type: 2}
   m_targetRules:

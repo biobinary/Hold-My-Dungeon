@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Emberfall
   m_EditorClassIdentifier: Assembly-CSharp::GroundAreaAbilityDefinition
   m_abilityID: Emberfall
+  m_abilityDescription: Deals 12 fire damage and applies Burning to units in the area, including allies.
   m_abilityIcon: {fileID: 21300000, guid: fd261bd7da4cbcc43a6ce109cd7c1dbe, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 68a747deb14311b419fcf42458791b48, type: 2}
   m_targetRules:
@@ -32,13 +33,13 @@ MonoBehaviour:
   m_APCost: 3
   m_range: 14
   m_impactRadius: 8
-  m_cooldown: 0
+  m_cooldown: 1
   m_animationData:
     prepareState: Magic_Prepare
     castState: Magic_Attack_03
   m_vfxProfile: {fileID: 11400000, guid: 921e6a6faf38f1c4b9edfb2648bb040b, type: 2}
   m_impactDelay: 1.25
-  m_baseDamage: 15
+  m_baseDamage: 12
   m_damageType: 2
   m_statusEffects:
   - {fileID: 11400000, guid: 4590c0dd010d29b4490eaf33870bb725, type: 2}

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Fire Missile
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAbilityDefinition
   m_abilityID: Fire Missile
+  m_abilityDescription: Fires a projectile that deals 10 fire damage and applies Burning on hit.
   m_abilityIcon: {fileID: 21300000, guid: d2d8fdd6836105145bd09b73fbedc4dc, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 79fbfc7561914c7fa8ecc91d62769444, type: 2}
   m_targetRules:

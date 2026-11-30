@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: p_Teleportation
   m_EditorClassIdentifier: Assembly-CSharp::TeleportAbilityDefinition
   m_abilityID: Teleportation
+  m_abilityDescription: Teleports the caster to an empty, walkable cell within 6 cells and in line of sight.
   m_abilityIcon: {fileID: 21300000, guid: 16bfff0cd2ec8bc49bdfd4dbff284973, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: 124566a9705ac254eb1472316cfd84d5, type: 2}
   m_targetRules:
@@ -30,7 +31,7 @@ MonoBehaviour:
     m_requireEmptyCell: 1
     m_requireWalkableCell: 1
   m_APCost: 2
-  m_range: 32
+  m_range: 6
   m_impactRadius: 0
   m_cooldown: 3
   m_animationData:

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: p_Restorative Ward
   m_EditorClassIdentifier: Assembly-CSharp::SelfAreaAbilityDefinition
   m_abilityID: Restorative Ward
-  m_abilityDescription: 
+  m_abilityDescription: Restores up to 5 HP to the caster and nearby allies and grants them Warded.
   m_abilityIcon: {fileID: 21300000, guid: dc247730e10eccd4a81369e1510f3f76, type: 3}
   m_abilityStrategy: {fileID: 11400000, guid: fef3e1d54bc442399a87182583ace7d6, type: 2}
   m_targetRules:
