@@ -53,6 +53,7 @@ public class ArcaneWall : EnvironmentActor {
 	private IEnumerator BuryStones() {
 		
 		List<Vector2Int> stonePositions = new(m_shiftingStones.Keys);
+		bool hasFocusedStone = false;
 
 		foreach (Vector2Int position in stonePositions) {
 		
@@ -64,7 +65,11 @@ public class ArcaneWall : EnvironmentActor {
 				continue;
 			}
 
-			m_cameraFocusController.SetFollowTarget(stone.transform);
+			if (!hasFocusedStone) {
+				m_cameraFocusController.SetFollowTarget(stone.transform);
+				hasFocusedStone = true;
+			}
+
 			yield return stone.PlayBury();
 
 			if (stone != null && !stone.HasCompletedBury)
@@ -229,7 +234,6 @@ public class ArcaneWall : EnvironmentActor {
 
 				if (stone != null) {
 
-					m_cameraFocusController.SetFollowTarget(stone.transform);
 					yield return stone.PlayBury();
 
 					if (!IsCurrentGrid(gridMap)) {
@@ -266,7 +270,6 @@ public class ArcaneWall : EnvironmentActor {
 				createdBranches++;
 				currentShiftedStone++;
 
-				m_cameraFocusController.SetFollowTarget(stone.transform);
 				yield return stone.PlayRise();
 
 			}
