@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Warded
   m_EditorClassIdentifier: Assembly-CSharp::WardedStatusEffect
   m_displayName: Warded
-  m_descriptions: Reduces all incoming damage by 25%
+  m_descriptions: Reduces incoming hit damage by 25%. Burning deals its full damage each tick.
   m_durationTurns: 2
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 1

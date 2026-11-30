@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Calcu_Spell Shift
   m_EditorClassIdentifier: Assembly-CSharp::SpellShiftStatusEffect
   m_displayName: Spell Shift
-  m_descriptions: Randomizes the unit's ability loadout when the duration expires
+  m_descriptions: When Spell Shift expires, the random ability slots are filled from Calcu's spell pool. Fixed abilities stay equipped.
   m_durationTurns: 2
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 1

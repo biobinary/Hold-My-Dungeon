@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Vitality
   m_EditorClassIdentifier: Assembly-CSharp::MaxHealthUpgradeDefinition
   m_minimumWave: 2
-  m_maxPickedAmount: 8
-  m_amount: 5
+  m_maxPickedAmount: 12
+  m_amount: 3

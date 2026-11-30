@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Soul Link
   m_EditorClassIdentifier: Assembly-CSharp::SoulLinkStatusEffect
   m_displayName: Soul Link
-  m_descriptions: 
+  m_descriptions: Your protector takes 30% of each incoming hit after your defenses apply, rounded down. Their defenses apply to the transferred damage.
   m_durationTurns: 3
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 1

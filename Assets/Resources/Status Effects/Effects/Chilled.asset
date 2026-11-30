@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Chilled
   m_EditorClassIdentifier: Assembly-CSharp::ChilledStatusEffect
   m_displayName: Chilled
-  m_descriptions: Increases movement AP cost by 10% per stack
+  m_descriptions: Reduces the distance you can move per AP by 10% per stack, up to 3 stacks.
   m_durationTurns: 2
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 3

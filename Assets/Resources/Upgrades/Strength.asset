@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Strength
   m_EditorClassIdentifier: Assembly-CSharp::StrengthUpgradeDefinition
   m_minimumWave: 3
-  m_maxPickedAmount: 3
-  m_percent: 5
+  m_maxPickedAmount: 6
+  m_percent: 10

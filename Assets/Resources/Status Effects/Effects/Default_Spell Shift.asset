@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Default_Spell Shift
   m_EditorClassIdentifier: Assembly-CSharp::SpellShiftStatusEffect
   m_displayName: Spell Shift
-  m_descriptions: Randomizes the unit's ability loadout when the duration expires
+  m_descriptions: When Spell Shift expires, the unit draws random abilities and keeps its fixed abilities.
   m_durationTurns: 2
   m_explorationTickIntervalSeconds: 5
   m_maxStacks: 1
