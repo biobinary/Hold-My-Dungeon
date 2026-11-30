@@ -749,18 +749,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2390371821451667151
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9101795745064744748}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7159db2c094246f1af819947508ea39a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
 --- !u!4 &2544536019032365969
 Transform:
   m_ObjectHideFlags: 0
@@ -827,6 +815,7 @@ MonoBehaviour:
   m_targetPoint: {fileID: 4868826490223366697}
   m_movementDistancePerAP: 1
   m_enemyCombatPersonality: {fileID: 0}
+  m_playerStats: {fileID: 2390371821451667151}
 --- !u!114 &7725866355294041608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -856,6 +845,7 @@ MonoBehaviour:
   m_unit: {fileID: 865650142890294005}
   m_unitHurtbox: {fileID: 5734320124229556519}
   m_deathAnimator: {fileID: 6369962338003568245}
+  m_destroyDelay: 60
   m_gameplayColliders:
   - {fileID: 7073619100729087974}
   m_gameplayBehaviours: []
@@ -876,6 +866,18 @@ MonoBehaviour:
   m_casterLeftHand: {fileID: 85495069461224104}
   m_casterSword: {fileID: 0}
   m_casterBody: {fileID: 4868826490223366697}
+--- !u!114 &2390371821451667151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9101795745064744748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7159db2c094246f1af819947508ea39a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
 --- !u!1001 &1065594776510029702
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -15,3 +15,5 @@ MonoBehaviour:
   m_upgrades:
   - {fileID: 11400000, guid: c1d8e9329e6e4f2ba67ca82a72fb9c1b, type: 2}
   - {fileID: 11400000, guid: 5d21ff6fe8624d1a9b322fbd96f49a4b, type: 2}
+  - {fileID: 11400000, guid: 1512d76184474dae8e6fc708a6166747, type: 2}
+  - {fileID: 11400000, guid: 28753af115164273ac5e65cda63c35b0, type: 2}

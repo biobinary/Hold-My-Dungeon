@@ -5,6 +5,8 @@ public sealed class PlayerStats : MonoBehaviour {
 
 	public int MaxHealthBonus { get; private set; }
 	public int MaxActionPointsBonus { get; private set; }
+	public int MovementAPCostReductionPercent { get; private set; }
+	public int AttackDamageBonusPercent { get; private set; }
 
 	internal void AddMaxHealthBonus(int amount) {
 		MaxHealthBonus += amount;
@@ -12,6 +14,24 @@ public sealed class PlayerStats : MonoBehaviour {
 
 	internal void AddMaxActionPointsBonus(int amount) {
 		MaxActionPointsBonus += amount;
+	}
+
+	internal bool CanAddMovementAPCostReduction(int percent) {
+		return percent > 0 && percent < 100 - MovementAPCostReductionPercent;
+	}
+
+	internal void AddMovementAPCostReduction(int percent) {
+		if (CanAddMovementAPCostReduction(percent))
+			MovementAPCostReductionPercent += percent;
+	}
+
+	internal bool CanAddAttackDamageBonus(int percent) {
+		return percent > 0 && AttackDamageBonusPercent <= int.MaxValue - percent;
+	}
+
+	internal void AddAttackDamageBonus(int percent) {
+		if (CanAddAttackDamageBonus(percent))
+			AttackDamageBonusPercent += percent;
 	}
 
 }

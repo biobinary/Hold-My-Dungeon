@@ -11,6 +11,11 @@ public static class DamageResolver {
 			return 0;
 
 		if (!context.IsTransferred && context.Source != null) {
+
+			PlayerStats playerStats = context.Source.PlayerStats;
+			if (playerStats != null && playerStats.AttackDamageBonusPercent > 0)
+				context.Damage = (float)(context.Damage * (100d + playerStats.AttackDamageBonusPercent) / 100d);
+
 			context.Source.UnitStatusEffects
 				.ModifyOutgoingDamage(context);
 		}

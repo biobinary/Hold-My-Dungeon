@@ -31,11 +31,15 @@ public class Unit : MonoBehaviour<GridSystem> {
 	[Header("Enemy AI")]
 	[SerializeField] private EnemyCombatPersonality m_enemyCombatPersonality;
 
+	[Header("Player Stats")]
+	[SerializeField] private PlayerStats m_playerStats;
+	
 	public UnitMotor UnitMotor => m_unitMotor;
 	public UnitAbilitySet UnitAbilitySet => m_unitAbilitySet;
 	public ActionPoints ActionPoints => m_actionPoints;
 	public UnitAbilityAnimator UnitAbilityAnimator => m_unitAbilityAnimator;
 	public UnitHealth UnitHealth => m_unitHealth;
+	public PlayerStats PlayerStats => m_playerStats;
 	public UnitStatusEffects UnitStatusEffects => m_unitStatusEffects;
 	internal EnemyCombatPersonality EnemyPersonality => m_enemyCombatPersonality;
 
@@ -52,6 +56,8 @@ public class Unit : MonoBehaviour<GridSystem> {
 		get {
 
 			float result = Mathf.Max(0.01f, m_movementDistancePerAP);
+			if (PlayerStats != null && PlayerStats.MovementAPCostReductionPercent > 0)
+				result = (float)(result * 100d / (100 - PlayerStats.MovementAPCostReductionPercent));
 
 			if (m_unitStatusEffects == null)
 				return result;
