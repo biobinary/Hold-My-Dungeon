@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89a7526ce2234325b609306cdb045591, type: 3}
   m_Name: Stamina
   m_EditorClassIdentifier: Assembly-CSharp::MaxActionPointsUpgradeDefinition
+  m_minimumWave: 8
+  m_maxPickedAmount: 3
   m_amount: 1

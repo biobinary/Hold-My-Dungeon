@@ -4,6 +4,9 @@ using UnityEngine;
 
 public sealed class WaveProgression : MonoBehaviour {
 
+	private const int UpgradeWaveInterval = 3;
+	private const int MaxChoices = 3;
+
 	private enum State {
 		Idle,
 		AwaitingSelection,
@@ -20,7 +23,7 @@ public sealed class WaveProgression : MonoBehaviour {
 	[SerializeField] private PlayerParty m_playerParty;
 
 	[Header("Progression")]
-	[SerializeField] private List<WaveUpgradeMilestone> m_upgradeMilestones = new();
+	[SerializeField] private UpgradePool m_upgradePool;
 
 	public int CurrentWave => m_currentWave;
 
@@ -29,6 +32,8 @@ public sealed class WaveProgression : MonoBehaviour {
 
 	public IReadOnlyList<UpgradeDefinition> PendingOptions =>
 		m_pendingOptions;
+
+	private readonly Dictionary<UpgradeDefinition, int> m_pickedAmounts = new();
 
 	private int m_currentWave = -1;
 	private State m_state = State.Idle;
@@ -57,7 +62,6 @@ public sealed class WaveProgression : MonoBehaviour {
 		List<UpgradeDefinition> options = DrawOptions(wave);
 
 		if (options == null || options.Count == 0) {
-
 			Complete();
 			return;
 		}
@@ -84,6 +88,7 @@ public sealed class WaveProgression : MonoBehaviour {
 		try {
 
 			upgrade.Apply(m_playerParty.Units);
+			m_pickedAmounts[upgrade] = GetPickedAmount(upgrade) + 1;
 
 		} finally {
 
@@ -163,20 +168,42 @@ public sealed class WaveProgression : MonoBehaviour {
 
 	private List<UpgradeDefinition> DrawOptions(int wave) {
 
-		if (m_playerParty == null)
+		if (wave < UpgradeWaveInterval || wave % UpgradeWaveInterval != 0)
 			return null;
 
-		foreach (WaveUpgradeMilestone milestone in m_upgradeMilestones) {
+		if (m_upgradePool == null || m_playerParty == null)
+			return null;
 
-			if (milestone == null || milestone.Wave != wave)
+		List<UpgradeDefinition> candidates = new();
+		
+		foreach (UpgradeDefinition upgrade in m_upgradePool.Upgrades) {
+
+			if (upgrade == null || candidates.Contains(upgrade))
 				continue;
 
-			return milestone.DrawOptions(m_playerParty.Units);
-	
+			if (wave < upgrade.MinimumWave || GetPickedAmount(upgrade) >= upgrade.MaxPickedAmount)
+				continue;
+
+			if (upgrade.CanOffer(m_playerParty.Units))
+				candidates.Add(upgrade);
+
 		}
 
-		return null;
+		int choiceCount = Mathf.Min(MaxChoices, candidates.Count);
+		List<UpgradeDefinition> options = new(choiceCount);
+		
+		while (options.Count < choiceCount) {
+			int index = UnityEngine.Random.Range(0, candidates.Count);
+			options.Add(candidates[index]);
+			candidates.RemoveAt(index);
+		}
 
+		return options;
+
+	}
+
+	private int GetPickedAmount(UpgradeDefinition upgrade) {
+		return m_pickedAmounts.TryGetValue(upgrade, out int amount) ? amount : 0;
 	}
 
 }

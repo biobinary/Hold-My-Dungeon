@@ -62233,17 +62233,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveProgression
   m_playerParty: {fileID: 92271238}
-  m_upgradeMilestones:
-  - m_wave: 2
-    m_upgrades:
-    - {fileID: 11400000, guid: c1d8e9329e6e4f2ba67ca82a72fb9c1b, type: 2}
-  - m_wave: 5
-    m_upgrades:
-    - {fileID: 11400000, guid: c1d8e9329e6e4f2ba67ca82a72fb9c1b, type: 2}
-  - m_wave: 8
-    m_upgrades:
-    - {fileID: 11400000, guid: c1d8e9329e6e4f2ba67ca82a72fb9c1b, type: 2}
-    - {fileID: 11400000, guid: 5d21ff6fe8624d1a9b322fbd96f49a4b, type: 2}
+  m_upgradePool: {fileID: 11400000, guid: 17ecea5d5fba41c0acf75c770db60723, type: 2}
 --- !u!1001 &1773628335
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 078c4b42c3bf4a31afcaddc248ecafa1, type: 3}
   m_Name: Vitality
   m_EditorClassIdentifier: Assembly-CSharp::MaxHealthUpgradeDefinition
+  m_minimumWave: 2
+  m_maxPickedAmount: 8
   m_amount: 5

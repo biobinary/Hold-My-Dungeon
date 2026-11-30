@@ -3,6 +3,12 @@ using UnityEngine;
 
 public abstract class UpgradeDefinition : ScriptableObject {
 
+	[Header("Progression")]
+	[SerializeField, Min(1)] private int m_minimumWave = 1;
+	[SerializeField, Min(0)] private int m_maxPickedAmount = 1;
+
+	public int MinimumWave => m_minimumWave;
+	public int MaxPickedAmount => m_maxPickedAmount;
 	public abstract string Description { get; }
 
 	internal bool CanOffer(IReadOnlyList<Unit> party) {
