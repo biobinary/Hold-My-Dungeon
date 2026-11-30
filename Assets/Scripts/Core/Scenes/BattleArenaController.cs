@@ -15,7 +15,8 @@ public sealed class BattleArenaController : MonoBehaviour<
 	[SerializeField] private CinemachineBrain m_cinemachineBrain;
 	[SerializeField] private PlayerParty m_playerParty;
 	[SerializeField] private EnemySpawner m_enemySpawner;
-	[SerializeField] private GameplayUIController m_gameplayUI;
+	[SerializeField] private WaveProgression m_waveProgression;
+	[SerializeField] private GameObject m_gameplayUI;
 
 	[Header("Enemy Spawn")]
 	[SerializeField] private Vector2 m_enemySpawnTimeInterval = new Vector2(15.0f, 30.0f);
@@ -62,6 +63,11 @@ public sealed class BattleArenaController : MonoBehaviour<
 		if (m_combatManager != null)
 			m_combatManager.CombatEnded += HandleCombatEnded;
 
+		if (m_waveProgression != null) {
+			m_waveProgression.OnCompleted += HandleProgressionCompleted;
+			m_waveProgression.OnCancelled += HandleProgressionCancelled;
+		}
+
 		if (m_playerParty != null) {
 			foreach (Unit unit in m_playerParty.Units) {
 				if (unit != null)
@@ -79,7 +85,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 			SuspendGameplayCamera();
 
 			if (m_gameplayUI != null)
-				m_gameplayUI.gameObject.SetActive(false);
+				m_gameplayUI.SetActive(false);
 
 			m_sceneWaitRoutine = StartCoroutine(PlayIntroWhenSceneOpens());
 
@@ -87,7 +93,9 @@ public sealed class BattleArenaController : MonoBehaviour<
 
 		}
 
-		m_gameplayUI.gameObject.SetActive(true);
+		if (m_gameplayUI != null)
+			m_gameplayUI.SetActive(true);
+
 		StartEnemySpawnLoop();
 
 	}
@@ -97,6 +105,12 @@ public sealed class BattleArenaController : MonoBehaviour<
 		if (m_combatManager != null) {
 			m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
 			m_combatManager.CombatEnded -= HandleCombatEnded;
+		}
+
+		if (m_waveProgression != null) {
+			m_waveProgression.OnCompleted -= HandleProgressionCompleted;
+			m_waveProgression.OnCancelled -= HandleProgressionCancelled;
+			m_waveProgression.Cancel();
 		}
 
 		if (m_playerParty != null) {
@@ -121,7 +135,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		RestoreGameplayInput();
 
 		if (m_gameplayUI != null)
-			m_gameplayUI.gameObject.SetActive(true);
+			m_gameplayUI.SetActive(true);
 
 		SetPartyHealthbarsHiddenForCutscene(hidden: false);
 
@@ -279,7 +293,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
 		m_combatManager.CombatStarted += StopEnemySpawnCountdown;
 
-		StartEnemySpawnCountdown();
+		PrepareCurrentWave();
 
 	}
 
@@ -298,7 +312,40 @@ public sealed class BattleArenaController : MonoBehaviour<
 
 		m_currentWave++;
 		m_globalState.CurrentWave.Set(m_currentWave);
+		PrepareCurrentWave();
+
+	}
+
+	private void PrepareCurrentWave() {
+
+		if (!CanPrepareWave())
+			return;
+
+		if (m_waveProgression == null) {
+			StartEnemySpawnCountdown();
+			return;
+		}
+
+		m_waveProgression.PrepareWave(m_currentWave);
+		if (m_waveProgression.HasPendingUpgrade)
+			SuspendGameplayInput();
+
+	}
+
+	private void HandleProgressionCompleted(int wave) {
+
+		if (wave != m_currentWave)
+			return;
+
+		RestoreGameplayInput();
 		StartEnemySpawnCountdown();
+
+	}
+
+	private void HandleProgressionCancelled(int wave) {
+
+		if (wave == m_currentWave)
+			RestoreGameplayInput();
 
 	}
 
@@ -347,6 +394,9 @@ public sealed class BattleArenaController : MonoBehaviour<
 			return;
 
 		m_waveSequenceEnded = true;
+		if (m_waveProgression != null)
+			m_waveProgression.Cancel();
+
 		StopEnemySpawnCountdown();
 
 		if (m_playerParty != null) {
@@ -417,6 +467,18 @@ public sealed class BattleArenaController : MonoBehaviour<
 	}
 
 	private bool CanSpawnEnemies() {
+		
+		if (!CanPrepareWave())
+			return false;
+
+		return (
+			m_waveProgression == null || 
+			m_waveProgression.IsWaveCompleted(m_currentWave)
+		);
+	
+	}
+
+	private bool CanPrepareWave() {
 
 		if (m_waveSequenceEnded)
 			return false;
@@ -444,7 +506,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		SetPartyHealthbarsHiddenForCutscene(hidden: false);
 
 		if (m_gameplayUI != null)
-			m_gameplayUI.gameObject.SetActive(true);
+			m_gameplayUI.SetActive(true);
 		
 		StartEnemySpawnLoop();
 
@@ -461,7 +523,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		RestoreGameplayInput();
 		
 		if (m_gameplayUI != null)
-			m_gameplayUI.gameObject.SetActive(true);
+			m_gameplayUI.SetActive(true);
 
 	}
 

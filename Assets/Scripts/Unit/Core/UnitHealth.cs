@@ -9,10 +9,12 @@ public class UnitHealth : MonoBehaviour {
 	internal event Action<Unit, int> OnHealthDeltaApplied;
 
 	[SerializeField, Min(1)] private int m_maxHealth = 30;
+	[SerializeField] private PlayerStats m_playerStats;
 
 	public int Current { get; private set; }
-	public int Max => Mathf.Max(1, m_maxHealth);
 	public bool HasHealth => Current > 0;
+	public int Max => Mathf.Max(1, m_maxHealth) +
+		(m_playerStats != null ? m_playerStats.MaxHealthBonus : 0);
 
 	private Unit m_unit;
 
@@ -22,6 +24,35 @@ public class UnitHealth : MonoBehaviour {
 
 	private void Awake() {
 		Current = Max;
+	}
+
+	internal bool CanIncreaseMax(int amount) {
+		
+		if (m_playerStats == null || amount <= 0)
+			return false;
+
+		if (!HasHealth && !CanHeal(amount))
+			return false;
+
+		return Max <= int.MaxValue - amount;
+
+	}
+
+	internal void IncreaseMax(int amount) {
+		
+		if (!CanIncreaseMax(amount))
+			return;
+
+		m_playerStats.AddMaxHealthBonus(amount);
+		
+		if (!HasHealth) {
+			Heal(amount);
+			return;
+		}
+
+		Current += amount;
+		OnChanged?.Invoke(Current, Max);
+
 	}
 
 	public void TakeDamage(int amount) {
@@ -45,12 +76,21 @@ public class UnitHealth : MonoBehaviour {
 	
 	}
 
-	public void Heal(int amount) {
+	internal bool CanHeal(int amount) {
 		
 		if (amount <= 0 || Current >= Max)
-			return;
+			return false;
 
-		if (!HasHealth && (m_unit == null || !m_unit.IsKnockdown))
+		return (
+			HasHealth || 
+			(m_unit != null && m_unit.IsKnockdown)
+		);
+	
+	}
+
+	public void Heal(int amount) {
+		
+		if (!CanHeal(amount))
 			return;
 
 		int appliedHealing = Mathf.Min(amount, Max - Current);

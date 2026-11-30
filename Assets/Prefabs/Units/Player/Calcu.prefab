@@ -136,6 +136,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
   m_maxHealth: 30
+  m_playerStats: {fileID: 2390371821451667151}
 --- !u!114 &2681774977344922123
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -635,6 +636,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ActionPoints
   m_maxAP: 6
+  m_playerStats: {fileID: 2390371821451667151}
 --- !u!1 &8512294916156202137
 GameObject:
   m_ObjectHideFlags: 0
@@ -739,6 +741,7 @@ GameObject:
   - component: {fileID: 7725866355294041608}
   - component: {fileID: 5855353707618465869}
   - component: {fileID: 5670865430757418713}
+  - component: {fileID: 2390371821451667151}
   m_Layer: 7
   m_Name: Calcu
   m_TagString: Calcu
@@ -746,6 +749,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2390371821451667151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9101795745064744748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7159db2c094246f1af819947508ea39a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
 --- !u!4 &2544536019032365969
 Transform:
   m_ObjectHideFlags: 0

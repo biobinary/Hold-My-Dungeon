@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="RetroButton" src="project://database/Assets/UI/Components/RetroButton.uxml?fileID=9197481963319205126&amp;guid=27625c5581893e34bba259bc1dda2119&amp;type=3#RetroButton"/>
+    <Style src="project://database/Assets/UI/Components/UpgradePanel.uss?fileID=7433441132597879392&amp;guid=eae07152dd614ec49e271a94689f9d6b&amp;type=3#UpgradePanel"/>
+    <ui:VisualElement name="UpgradePanelContent" class="upgrade-panel">
+        <ui:Label name="Title" text="Choose an Upgrade" class="upgrade-panel__title"/>
+        <ui:VisualElement name="Options" class="upgrade-panel__options">
+            <ui:VisualElement name="UpgradeOption1" class="upgrade-panel__option">
+                <ui:Label name="UpgradeDescription1" text="Increases base damage by 5%" class="upgrade-panel__description"/>
+                <ui:Instance template="RetroButton" name="ChooseButton1" class="upgrade-panel__choose-button">
+                    <AttributeOverrides element-name="ButtonLabel" text="Choose"/>
+                </ui:Instance>
+            </ui:VisualElement>
+            <ui:VisualElement name="UpgradeOption2" class="upgrade-panel__option">
+                <ui:Label name="UpgradeDescription2" text="Increases base damage by 5%" class="upgrade-panel__description"/>
+                <ui:Instance template="RetroButton" name="ChooseButton2" class="upgrade-panel__choose-button">
+                    <AttributeOverrides element-name="ButtonLabel" text="Choose"/>
+                </ui:Instance>
+            </ui:VisualElement>
+            <ui:VisualElement name="UpgradeOption3" class="upgrade-panel__option">
+                <ui:Label name="UpgradeDescription3" text="Increases base damage by 5%" class="upgrade-panel__description"/>
+                <ui:Instance template="RetroButton" name="ChooseButton3" class="upgrade-panel__choose-button">
+                    <AttributeOverrides element-name="ButtonLabel" text="Choose"/>
+                </ui:Instance>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -9,14 +9,17 @@ public class GameplayUIController : MonoBehaviour<
 	CombatManager,
 	GlobalState> {
 
+	[Header("References")]
 	[SerializeField] private PanelRenderer m_panelRenderer;
-	
+	[SerializeField] private WaveProgression m_waveProgression;
+
 	private UnitSelectionController m_selectionController;
 	private PlayerInteractionController m_interactionController;
 	private ActionExecutor m_actionExecutor;
 	private CombatManager m_combatManager;
 	private GlobalState m_globalState;
 
+	[Header("Visual Templates")]
 	[SerializeField] private VisualTreeAsset m_actionPointIndicatorTemplate;
 	[SerializeField] private VisualTreeAsset m_statusEffectRowTemplate;
 
@@ -25,13 +28,12 @@ public class GameplayUIController : MonoBehaviour<
 	[SerializeField, Range(0.01f, 1.0f)] private float m_scaleInDurationRatio = 0.2f;
 	[SerializeField, Min(0f)] private float m_turnPanelSlideDuration = 0.45f;
 
-	private VisualElement m_root;
-
 	private AbilityHotbarPresenter m_abilityHotbarPresenter;
 	private TurnSystemPresenter m_turnSystemPresenter;
 	private PlayerInfoPresenter m_playerInfoPresenter;
 	private UnitStatusEffectPresenter m_statusEffectPresenter;
 	private EnemySpawnCountdownPresenter m_enemySpawnCountdownPresenter;
+	private UpgradePanelPresenter m_upgradePanelPresenter;
 
 	protected override void Init(
 		UnitSelectionController selectionController,
@@ -61,7 +63,21 @@ public class GameplayUIController : MonoBehaviour<
 			m_panelRenderer.UnregisterUIReloadCallback(OnUIReaload);
 
 		DisposePresenters();
-		m_root = null;
+
+	}
+
+	private void InitializeUpgradePanel(VisualElement root) {
+
+		if (root == null || m_waveProgression == null)
+			return;
+
+		if (!UpgradePanelView.TryCreate(root, out UpgradePanelView view))
+			return;
+
+		m_upgradePanelPresenter = new UpgradePanelPresenter(
+			m_waveProgression,
+			view
+		);
 
 	}
 
@@ -304,6 +320,9 @@ public class GameplayUIController : MonoBehaviour<
 		m_enemySpawnCountdownPresenter?.Dispose();
 		m_enemySpawnCountdownPresenter = null;
 
+		m_upgradePanelPresenter?.Dispose();
+		m_upgradePanelPresenter = null;
+
 	}
 
 	private void OnAbilitySelected(AbilityInstance abilityInstance) {
@@ -319,19 +338,21 @@ public class GameplayUIController : MonoBehaviour<
 		int version) {
 
 		DisposePresenters();
-		m_root = root;
-
-		if (root == null)
+		
+		if (!isActiveAndEnabled)
 			return;
 
-		root.pickingMode = PickingMode.Ignore;
-		
-		if (isActiveAndEnabled) {
+		if (root != null) {
+			
+			root.pickingMode = PickingMode.Ignore;
+			
 			InitializeAbilityHotbar(root);
 			InitializeTurnSystem(root);
 			InitializePlayerInfo(root);
 			InitializeUnitStatusEffect(root);
 			InitializeEnemySpawnCountdown(root);
+			InitializeUpgradePanel(root);
+
 		}
 
 	}

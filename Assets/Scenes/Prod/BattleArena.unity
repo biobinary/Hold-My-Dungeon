@@ -7023,6 +7023,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameplayUIController
   m_panelRenderer: {fileID: 324964635}
+  m_waveProgression: {fileID: 1770493798}
   m_actionPointIndicatorTemplate: {fileID: 9197481963319205126, guid: dd64dabeca184a988e8c04288f6921a7, type: 3}
   m_statusEffectRowTemplate: {fileID: 9197481963319205126, guid: ef13d3fb8c784d68b6e3c55330b64c15, type: 3}
   m_turnPanelHoldDuration: 0.6
@@ -46372,7 +46373,8 @@ MonoBehaviour:
   m_cinemachineBrain: {fileID: 1271559087}
   m_playerParty: {fileID: 92271238}
   m_enemySpawner: {fileID: 1608339015}
-  m_gameplayUI: {fileID: 324964634}
+  m_waveProgression: {fileID: 1770493798}
+  m_gameplayUI: {fileID: 324964633}
   m_enemySpawnTimeInterval: {x: 15, y: 22}
   m_spawnTimePenalty:
     serializedVersion: 2
@@ -62186,6 +62188,62 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7755e85b36424234a97f25d62554ce62, type: 3}
   m_PrefabInstance: {fileID: 1766319835}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1770493796
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1770493797}
+  - component: {fileID: 1770493798}
+  m_Layer: 0
+  m_Name: Wave Progression
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1770493797
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770493796}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1770493798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770493796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c077e2aab61247a45a668432460beb8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveProgression
+  m_playerParty: {fileID: 92271238}
+  m_upgradeMilestones:
+  - m_wave: 2
+    m_upgrades:
+    - {fileID: 11400000, guid: c1d8e9329e6e4f2ba67ca82a72fb9c1b, type: 2}
+  - m_wave: 5
+    m_upgrades:
+    - {fileID: 11400000, guid: c1d8e9329e6e4f2ba67ca82a72fb9c1b, type: 2}
+  - m_wave: 8
+    m_upgrades:
+    - {fileID: 11400000, guid: c1d8e9329e6e4f2ba67ca82a72fb9c1b, type: 2}
+    - {fileID: 11400000, guid: 5d21ff6fe8624d1a9b322fbd96f49a4b, type: 2}
 --- !u!1001 &1773628335
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -78375,6 +78433,7 @@ SceneRoots:
   - {fileID: 1374630402}
   - {fileID: 1368340701}
   - {fileID: 1608339014}
+  - {fileID: 1770493797}
   - {fileID: 281728684}
   - {fileID: 255522732}
   - {fileID: 1291390254}
