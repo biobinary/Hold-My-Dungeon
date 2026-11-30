@@ -28,9 +28,14 @@ public sealed class SpellShiftStatusEffect : StatusEffectDefinition {
 			return;
 		}
 
+		PlayerStats playerStats = owner.PlayerStats;
+		int bonusSlots = playerStats != null ? playerStats.SpellShiftSlotBonus : 0;
+		int availableSlots = m_required.Count + optional.Count;
+		int slotCount = m_slotCount + Mathf.Min(bonusSlots, availableSlots - m_slotCount);
+
 		List<AbilityDefinition> loadout = new(m_required);
 		
-		while (loadout.Count < m_slotCount) {
+		while (loadout.Count < slotCount) {
 		
 			int lastIndex = optional.Count - 1;
 			int index = s_random.Next(optional.Count);
