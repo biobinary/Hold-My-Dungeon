@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90f6d808cfa3eb14fb4ccee35e998ec7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ActionPoints
-  m_maxAP: 6
+  m_maxAP: 5
 --- !u!1 &2621417261652232661
 GameObject:
   m_ObjectHideFlags: 0
@@ -286,7 +286,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 150712f504f8e0f418b87a8a58d03a40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
-  m_maxHealth: 30
+  m_maxHealth: 26
 --- !u!114 &2947380189980070313
 MonoBehaviour:
   m_ObjectHideFlags: 0
