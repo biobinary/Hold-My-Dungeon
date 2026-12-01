@@ -53,8 +53,8 @@ Material:
     m_Floats:
     - _Feather: 0.04
     - _Fill_Feather: 0.96
-    - _Fill_Opacity: 1
-    - _Fill_Power: 12
+    - _Fill_Opacity: 0.8
+    - _Fill_Power: 24
     - _Glow_Intensity: 0.1
     - _Glow_Width: 0.03
     - _QueueControl: 0
