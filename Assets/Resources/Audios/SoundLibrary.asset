@@ -12,4 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dac655c7e286f004287b2e2c43967454, type: 3}
   m_Name: SoundLibrary
   m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
-  sounds: []
+  sounds:
+  - id: Cinematic.Boom.1
+    clips:
+    - {fileID: 8300000, guid: 12108a36e77edb644a3b599b173cb9bb, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1
+    spatial: 0
+    maxDistance: 0
+  - id: Cinematic.Boom.2
+    clips:
+    - {fileID: 8300000, guid: c5d11ea6b36357b4fb0e469ace846fea, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1
+    spatial: 0
+    maxDistance: 0

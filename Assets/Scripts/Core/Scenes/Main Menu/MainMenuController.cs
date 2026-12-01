@@ -18,6 +18,9 @@ public class MainMenuController : MonoBehaviour<SceneLoader, AudioManager> {
 	[Header("Music")]
 	[SerializeField] private string m_menuMusicId;
 
+	[Header("SFX")]
+	[SerializeField] private string m_startSFX;
+
 	public event Action OnStoryIntroductionCompleted;
 
 	private SceneLoader m_sceneLoader;
@@ -106,6 +109,7 @@ public class MainMenuController : MonoBehaviour<SceneLoader, AudioManager> {
 		if (m_storyStarted) {
 			StopListeningForStartInput();
 			m_mainMenuPresenter.Hide();
+			m_audioManager.Play(m_startSFX);
 		}
 
 	}
