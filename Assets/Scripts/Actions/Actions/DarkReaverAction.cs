@@ -55,17 +55,19 @@ public sealed class DarkReaverAction : IUnitAction {
 			);
 
 		Unit primaryTarget = m_target.TargetUnit;
-		Vector3 origin = primaryTarget.TargetPoint != null
+		Vector3 primaryOrigin = primaryTarget.TargetPoint != null
 			? primaryTarget.TargetPoint.position
 			: primaryTarget.transform.position;
 
-		PlayImpact(primaryTarget, origin, Vector3.up);
+		PlayImpact(primaryTarget, primaryOrigin, Vector3.up);
 		ResolveDamage(primaryTarget, isProjectile: false);
 
 		if (m_definition.MaxJumps == 0)
 			yield break;
 
 		HashSet<Unit> hitUnits = new() { primaryTarget };
+		Stack<Vector3> jumpOrigins = new();
+		jumpOrigins.Push(primaryOrigin);
 		AbilityTargetRules rules = m_definition.TargetRules;
 		LayerMask collisionLayers = rules.ObstacleLayers | rules.TargetLayers;
 
@@ -74,12 +76,13 @@ public sealed class DarkReaverAction : IUnitAction {
 			if (!CanContinueChain())
 				yield break;
 
-			if (!TryFindNextTarget(origin, hitUnits, collisionLayers, out Unit target, out Vector3 targetPosition))
+			if (!TryFindNextJump(jumpOrigins, hitUnits, collisionLayers,
+				out Vector3 origin, out Unit target, out Vector3 targetPosition))
 				yield break;
 
 			Projectile projectile = Object.Instantiate(m_projectilePrefab, origin, Quaternion.identity);
 			bool hitTarget = false;
-			Vector3 nextOrigin = origin;
+			Vector3 nextOrigin = default;
 
 			try {
 
@@ -112,7 +115,7 @@ public sealed class DarkReaverAction : IUnitAction {
 			if (!hitTarget)
 				yield break;
 
-			origin = nextOrigin;
+			jumpOrigins.Push(nextOrigin);
 
 			void HandleHit(Unit _, RaycastHit hit) {
 				
@@ -137,6 +140,32 @@ public sealed class DarkReaverAction : IUnitAction {
 			}
 
 		}
+
+	}
+
+	private bool TryFindNextJump(
+		Stack<Vector3> jumpOrigins,
+		HashSet<Unit> hitUnits,
+		LayerMask collisionLayers,
+		out Vector3 origin,
+		out Unit target,
+		out Vector3 targetPosition) {
+
+		while (jumpOrigins.Count > 0) {
+
+			origin = jumpOrigins.Peek();
+			if (TryFindNextTarget(origin, hitUnits, collisionLayers, out target, out targetPosition))
+				return true;
+
+			jumpOrigins.Pop();
+
+		}
+
+		origin = default;
+		target = null;
+		targetPosition = default;
+		
+		return false;
 
 	}
 
