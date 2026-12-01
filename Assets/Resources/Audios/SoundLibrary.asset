@@ -71,3 +71,87 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
+  - id: Ability.Missile.Prepare.1
+    clips:
+    - {fileID: 8300000, guid: 1d97ebc635136984285b68fcdc0d007a, type: 3}
+    - {fileID: 8300000, guid: 48eae124ece05734da4d12487faedb67, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Prepare.2
+    clips:
+    - {fileID: 8300000, guid: 2a88a28dc4ca75f4e9aa502d47af30c6, type: 3}
+    - {fileID: 8300000, guid: 849ea8a6113f72747b9534a8eca33403, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Impact.1
+    clips:
+    - {fileID: 8300000, guid: 924898fda8c56a849a537a8c04110098, type: 3}
+    - {fileID: 8300000, guid: 1f05edd445e71ec4f898cdf0ca6ff46e, type: 3}
+    - {fileID: 8300000, guid: 4b85721b501702e4aa48c6518682a7f0, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Impact.2
+    clips:
+    - {fileID: 8300000, guid: 2c91266b9fd98684a982069c9aa0c6fd, type: 3}
+    - {fileID: 8300000, guid: bd1602e2b6cd7154e85c185ed0f381bb, type: 3}
+    - {fileID: 8300000, guid: e59c5e826c1363747bca70f53410b366, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Impact.3
+    clips:
+    - {fileID: 8300000, guid: 6b95de493dca8ca4d8281f884980e744, type: 3}
+    - {fileID: 8300000, guid: e1881a1320698b341a0de6c3a9515327, type: 3}
+    volume: 0.9
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Cast
+    clips:
+    - {fileID: 8300000, guid: a70eee78612a22048b6f19620e8d8c2f, type: 3}
+    - {fileID: 8300000, guid: dfce5664d314b91408c50f4d30e530a2, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Cast.2
+    clips:
+    - {fileID: 8300000, guid: d4e569bb19aea7e4d869ecb0861adb09, type: 3}
+    - {fileID: 8300000, guid: 1ed049a76fdaabf439f1e39e1faf3164, type: 3}
+    - {fileID: 8300000, guid: a3797c6784b1eb349a814bae442c051a, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Release
+    clips:
+    - {fileID: 8300000, guid: 3938e594714d0694c85ceb72d9ef8bec, type: 3}
+    - {fileID: 8300000, guid: f45b3f422e5da464188c5498cde84491, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Missile.Release.2
+    clips:
+    - {fileID: 8300000, guid: 5d40e5fb84708d547988652efeff8805, type: 3}
+    - {fileID: 8300000, guid: e9f61fff272087544b9b8feede4423a5, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60

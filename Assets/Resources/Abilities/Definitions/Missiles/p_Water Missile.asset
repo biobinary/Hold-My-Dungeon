@@ -19,6 +19,7 @@ MonoBehaviour:
   m_targetRules:
     m_selection: 3
     m_relation: 2
+    m_requireKnockdown: 0
     m_rangeMode: 2
     m_targetCount: 1
     m_requireLineOfSight: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
     prepareState: Magic_Prepare
     castState: Magic_Attack_01
   m_vfxProfile: {fileID: 11400000, guid: 4a3c43ad9127b5544baa44ee32bc5de9, type: 2}
+  m_sfxProfile: {fileID: 11400000, guid: 928f8f97ed2bb0040b98dc466834b7b7, type: 2}
   m_projectilePrefab: {fileID: 9091252301487843713, guid: 9c642be5ba3c2224aa035fe69431df26, type: 3}
   m_projectileConfiguration:
     Speed: 24
