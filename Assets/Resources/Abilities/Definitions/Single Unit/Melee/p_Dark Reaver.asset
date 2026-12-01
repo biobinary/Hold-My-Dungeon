@@ -19,6 +19,7 @@ MonoBehaviour:
   m_targetRules:
     m_selection: 1
     m_relation: 0
+    m_requireKnockdown: 0
     m_rangeMode: 0
     m_targetCount: 1
     m_requireLineOfSight: 1
@@ -38,6 +39,7 @@ MonoBehaviour:
     prepareState: Physic_Melee_Prepare
     castState: Physic_Melee_Attack_Heavy
   m_vfxProfile: {fileID: 11400000, guid: 9500644889883934cb25a093df415911, type: 2}
+  m_sfxProfile: {fileID: 11400000, guid: 530e7c6dd6a3cf048a376d0bad3f04ec, type: 2}
   m_baseDamage: 8
   m_projectilePrefab: {fileID: 3975732867834783699, guid: e7eb2d98ed2bbdc44a5487a869181c4b, type: 3}
   m_projectileConfiguration:

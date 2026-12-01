@@ -155,3 +155,30 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
+  - id: Ability.Melee.Prepare
+    clips:
+    - {fileID: 8300000, guid: df040fd91c0a5d84c8f824c89456d377, type: 3}
+    - {fileID: 8300000, guid: e75acaa3335df0d4e91cca62dc73605c, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Melee.Cast
+    clips:
+    - {fileID: 8300000, guid: 167e980eb1f449c43b93609a30e0fd79, type: 3}
+    - {fileID: 8300000, guid: b8a0841feb4ad924cab67fa9a4532be6, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Melee.Release
+    clips:
+    - {fileID: 8300000, guid: 44db55437ea134943b184f4299547db1, type: 3}
+    - {fileID: 8300000, guid: ecbcd1374e6cc194f96e435bcb8b63c2, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60

@@ -22,5 +22,5 @@ MonoBehaviour:
     m_soundID: Ability.Missile.Release.Generic
     m_playbackMode: 0
   m_impact:
-    m_soundID: Ability.Missile.Impact.Fire
+    m_soundID: Ability.Missile.Impact.Magic
     m_playbackMode: 0
