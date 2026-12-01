@@ -37,3 +37,37 @@ MonoBehaviour:
     pitchMax: 0.9
     spatial: 0
     maxDistance: 0
+  - id: Ability.Teleport.Impact
+    clips:
+    - {fileID: 8300000, guid: f67ec846f901da04c898c6ec16321a8e, type: 3}
+    volume: 0.95
+    pitchMin: 0.95
+    pitchMax: 1.05
+    spatial: 1
+    maxDistance: 40
+  - id: Ability.Magic.Prepare
+    clips:
+    - {fileID: 8300000, guid: 408f47b2bb729094eae6fad2e6f86b80, type: 3}
+    volume: 0.95
+    pitchMin: 1.1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Magic.Cast
+    clips:
+    - {fileID: 8300000, guid: 20000a258da92ab45a706fef9983edbd, type: 3}
+    - {fileID: 8300000, guid: 8edc2f7fd93cdf6469442b64245866ee, type: 3}
+    volume: 0.28
+    pitchMin: 1.1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
+  - id: Ability.Magic.Release
+    clips:
+    - {fileID: 8300000, guid: 59ba6d6a87fd4494ab5b05969f32340f, type: 3}
+    - {fileID: 8300000, guid: 94ca03214bd9c09488572bdae5c0992f, type: 3}
+    volume: 0.7
+    pitchMin: 1.1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60

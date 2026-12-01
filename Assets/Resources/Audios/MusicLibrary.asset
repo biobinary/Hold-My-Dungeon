@@ -19,11 +19,11 @@ MonoBehaviour:
     loop: 1
   - id: Arena
     clip: {fileID: 8300000, guid: d2f432d2a4f92b5499e336a406da3730, type: 3}
-    volume: 1
+    volume: 0.75
     loop: 1
   - id: Combat
     clip: {fileID: 8300000, guid: ba8e1c6ac0b81ed4585ecc38b7587b5f, type: 3}
-    volume: 1
+    volume: 0.75
     loop: 1
   - id: Death
     clip: {fileID: 8300000, guid: ff9e593153760e9429268ed6da3fd200, type: 3}

@@ -4,7 +4,7 @@ using Sisus.Init;
 using UnityEngine;
 
 public sealed class EnemySpawner : MonoBehaviour<
-	CombatManager, GridSystem, VFXRuntime> {
+	CombatManager, GridSystem, VFXRuntime, AudioManager> {
 
 	[Header("References")]
 	[SerializeField] private PlayerParty m_playerParty;
@@ -15,9 +15,13 @@ public sealed class EnemySpawner : MonoBehaviour<
 	[Header("VFX")]
 	[SerializeField] private GameObject m_spawnVFXPrefab;
 
+	[Header("SFX")]
+	[SerializeField] private string m_spawnSFXID = "Ability.Teleport.Impact";
+
 	private CombatManager m_combatManager;
 	private GridSystem m_gridSystem;
 	private VFXRuntime m_vfxRuntime;
+	private AudioManager m_audioManager;
 
 	private Coroutine m_spawnRoutine;
 	
@@ -26,11 +30,13 @@ public sealed class EnemySpawner : MonoBehaviour<
 	protected override void Init(
 		CombatManager combatManager, 
 		GridSystem gridSystem, 
-		VFXRuntime VFXRuntime) {
+		VFXRuntime VFXRuntime,
+		AudioManager audioManager) {
 		
 		m_combatManager = combatManager;
 		m_gridSystem = gridSystem;
 		m_vfxRuntime = VFXRuntime;
+		m_audioManager = audioManager;
 
 	}
 
@@ -397,6 +403,11 @@ public sealed class EnemySpawner : MonoBehaviour<
 
 			m_vfxRuntime.Play(
 				request
+			);
+
+			m_audioManager.PlayAt(
+				m_spawnSFXID,
+				enemy.transform.position
 			);
 
 		}
