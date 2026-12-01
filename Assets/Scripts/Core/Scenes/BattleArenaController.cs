@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public sealed class BattleArenaController : MonoBehaviour<
-	SceneLoader, CombatManager, GlobalState> {
+	SceneLoader, CombatManager, GlobalState, AudioManager> {
 
 	[Header("References")]
 	[SerializeField] private CutsceneDialogue m_introCutscene;
@@ -17,6 +17,10 @@ public sealed class BattleArenaController : MonoBehaviour<
 	[SerializeField] private EnemySpawner m_enemySpawner;
 	[SerializeField] private WaveProgression m_waveProgression;
 	[SerializeField] private GameObject m_gameplayUI;
+
+	[Header("Music")]
+	[SerializeField] private string m_arenaMusicId;
+	[SerializeField] private string m_combatMusicId;
 
 	[Header("Enemy Spawn")]
 	[SerializeField] private Vector2 m_enemySpawnTimeInterval = new Vector2(15.0f, 30.0f);
@@ -32,6 +36,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 	private SceneLoader m_sceneLoader;
 	private CombatManager m_combatManager;
 	private GlobalState m_globalState;
+	private AudioManager m_audioManager;
 
 	private Coroutine m_sceneWaitRoutine;
 	private Coroutine m_enemySpawnCountdownRoutine;
@@ -47,11 +52,13 @@ public sealed class BattleArenaController : MonoBehaviour<
 	protected override void Init(
 		SceneLoader sceneLoader, 
 		CombatManager combatManager, 
-		GlobalState globalState) {
+		GlobalState globalState,
+		AudioManager audioManager) {
 		
 		m_sceneLoader = sceneLoader;
 		m_combatManager = combatManager;
 		m_globalState = globalState;
+		m_audioManager = audioManager;
 
 	}
 
@@ -60,8 +67,10 @@ public sealed class BattleArenaController : MonoBehaviour<
 		if (m_globalState != null)
 			m_globalState.CurrentWave.Set(m_currentWave);
 
-		if (m_combatManager != null)
+		if (m_combatManager != null) {
+			m_combatManager.CombatStarted += HandleCombatMusicStarted;
 			m_combatManager.CombatEnded += HandleCombatEnded;
+		}
 
 		if (m_waveProgression != null) {
 			m_waveProgression.OnCompleted += HandleProgressionCompleted;
@@ -104,6 +113,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		
 		if (m_combatManager != null) {
 			m_combatManager.CombatStarted -= StopEnemySpawnCountdown;
+			m_combatManager.CombatStarted -= HandleCombatMusicStarted;
 			m_combatManager.CombatEnded -= HandleCombatEnded;
 		}
 
@@ -175,6 +185,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		}
 
 		m_introCutscenePlaying = true;
+		PlayMusic(m_arenaMusicId);
 		bool introStarted = false;
 		
 		try {
@@ -297,6 +308,16 @@ public sealed class BattleArenaController : MonoBehaviour<
 
 	}
 
+	private void PlayMusic(string id) {
+		if (m_audioManager != null)
+			m_audioManager.PlayMusic(id);
+	}
+
+	private void HandleCombatMusicStarted() {
+		if (!m_waveSequenceEnded)
+			PlayMusic(m_combatMusicId);
+	}
+
 	private void HandleCombatEnded() {
 
 		if (m_waveSequenceEnded)
@@ -310,6 +331,7 @@ public sealed class BattleArenaController : MonoBehaviour<
 		if (!m_introCutsceneCompleted)
 			return;
 
+		PlayMusic(m_arenaMusicId);
 		m_currentWave++;
 		m_globalState.CurrentWave.Set(m_currentWave);
 		PrepareCurrentWave();
@@ -394,6 +416,9 @@ public sealed class BattleArenaController : MonoBehaviour<
 			return;
 
 		m_waveSequenceEnded = true;
+		if (m_audioManager != null)
+			m_audioManager.StopMusic();
+
 		if (m_waveProgression != null)
 			m_waveProgression.Cancel();
 

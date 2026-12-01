@@ -3,7 +3,7 @@ using Sisus.Init;
 using Unity.Cinemachine;
 using UnityEngine;
 
-public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
+public sealed class DeathMenuController : MonoBehaviour<SceneLoader, AudioManager> {
 
 	[Header("References")]
 	[Header("Cutscene")]
@@ -14,13 +14,18 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 	[SerializeField] private DeathMenuPresenter m_deathMenuPresenter;
 	[SerializeField] private CinemachineCamera m_mainCamera;
 
+	[Header("Music")]
+	[SerializeField] private string m_deathMusicId;
+
 	private SceneLoader m_sceneLoader;
+	private AudioManager m_audioManager;
 	private Coroutine m_sceneWaitRoutine;
 	private bool m_introCompleted;
 	private bool m_resurrectionStarted;
 
-	protected override void Init(SceneLoader sceneLoader) {
+	protected override void Init(SceneLoader sceneLoader, AudioManager audioManager) {
 		m_sceneLoader = sceneLoader;
+		m_audioManager = audioManager;
 	}
 
 	private void OnEnable() {
@@ -78,6 +83,8 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 		} while (!IsSceneReady());
 
 		m_sceneWaitRoutine = null;
+		if (m_audioManager != null)
+			m_audioManager.PlayMusic(m_deathMusicId);
 
 		if (m_introCompleted) {
 			HandleIntroCompleted();
@@ -154,6 +161,9 @@ public sealed class DeathMenuController : MonoBehaviour<SceneLoader> {
 			!m_resurrectionStarted || 
 			!IsSceneReady())
 			return;
+
+		if (m_audioManager != null)
+			m_audioManager.StopMusic();
 
 		m_sceneLoader.LoadScene("BattleArena");
 

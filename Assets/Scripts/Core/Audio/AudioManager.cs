@@ -7,6 +7,7 @@ public class AudioManager : MonoBehaviour {
 
 	[Header("Config")]
 	[SerializeField] private SoundLibrary m_library;
+	[SerializeField] private MusicLibrary m_musicLibrary;
 	[SerializeField] private int m_poolSize = 10;
 	[SerializeField] private float m_musicFadeDuration = 1.5f;
 
@@ -16,6 +17,13 @@ public class AudioManager : MonoBehaviour {
 	private AudioSource m_musicA, m_musicB;
 	private bool m_usingA = true;
 	private AudioClip m_currentMusicClip;
+	private float m_trackVolume = 1f;
+	private float m_currentGain;
+	private float m_outgoingGain;
+	private Coroutine m_musicFade;
+
+	private AudioSource CurrentMusic => m_usingA ? m_musicA : m_musicB;
+	private AudioSource OutgoingMusic => m_usingA ? m_musicB : m_musicA;
 
 	private bool m_musicEnabled = true;
 	private bool m_sfxEnabled = true;
@@ -176,41 +184,58 @@ public class AudioManager : MonoBehaviour {
 
 	}
 
-	public void PlayMusic(AudioClip clip, bool fade = true, float volume = 0.3f) {
+	public void PlayMusic(string id, bool fade = true) {
+		
+		if (m_musicLibrary == null)
+			return;
 
+		MusicLibrary.Track track = m_musicLibrary.Get(id);
+		if (track == null || track.clip == null)
+			return;
+
+		if (track.clip == m_currentMusicClip) {
+			bool sameSettings = CurrentMusic.loop == track.loop && Mathf.Approximately(m_trackVolume, track.volume);
+			if (sameSettings && (track.loop || !m_musicEnabled || CurrentMusic.isPlaying))
+				return;
+		}
+
+		StartMusicTrack(track.clip, fade, track.volume, track.loop);
+
+	}
+
+	public void PlayMusic(AudioClip clip, bool fade = true, float volume = 0.3f) {
+		
 		if (clip == m_currentMusicClip)
 			return;
+
+		if (clip == null) {
+			StopMusic(fade);
+			return;
+		}
 
 		if (volume >= 0f)
 			m_musicVolume = Mathf.Clamp01(volume);
 
+		StartMusicTrack(clip, fade, 1f, true);
+
+	}
+
+	private void StartMusicTrack(AudioClip clip, bool fade, float trackVolume, bool loop) {
+		
 		m_currentMusicClip = clip;
-
-		var next = m_usingA ? m_musicB : m_musicA;
-		var current = m_usingA ? m_musicA : m_musicB;
-
-		next.clip = clip;
-		next.Play();
-
-		StopAllCoroutines();
-
-		if (!m_musicEnabled) {
-			current.Stop();
-			current.volume = 0f;
-			next.volume = 0f;
-			next.Pause();
-
-		} else if (fade)
-			StartCoroutine(CrossFade(current, next, m_musicFadeDuration));
-
-		else {
-			current.Stop();
-			current.volume = 0f;
-			next.volume = m_musicVolume;
-
-		}
-
+		m_trackVolume = Mathf.Clamp01(trackVolume);
 		m_usingA = !m_usingA;
+		m_outgoingGain = m_currentGain;
+		m_currentGain = 0f;
+
+		AudioSource source = CurrentMusic;
+		source.Stop();
+		source.clip = clip;
+		source.loop = loop;
+		source.volume = 0f;
+		source.Play();
+
+		SetMusicFade(m_musicEnabled && fade);
 
 	}
 
@@ -226,30 +251,16 @@ public class AudioManager : MonoBehaviour {
 
 		m_musicEnabled = enabled;
 
-		var current = m_usingA ? m_musicA : m_musicB;
+		if (m_currentMusicClip == null)
+			return;
 
-		if (m_musicEnabled) {
-
-			if (current.clip == null)
-				return;
-
-			current.UnPause();
-			if (!current.isPlaying)
-				current.Play();
-
-			if (fade)
-				StartCoroutine(FadeIn(current, m_musicFadeDuration));
-			else
-				current.volume = m_musicVolume;
-
-		} else {
-			if (fade)
-				StartCoroutine(FadeOutAndPause(current, m_musicFadeDuration));
-			else {
-				current.volume = 0f;
-				current.Pause();
-			}
+		if (enabled) {
+			CurrentMusic.UnPause();
+			if (!CurrentMusic.isPlaying && CurrentMusic.loop)
+				CurrentMusic.Play();
 		}
+
+		SetMusicFade(fade);
 
 	}
 
@@ -278,14 +289,7 @@ public class AudioManager : MonoBehaviour {
 	public void SetMusicVolume(float volume) {
 
 		m_musicVolume = Mathf.Clamp01(volume);
-
-		if (!m_musicEnabled)
-			return;
-
-		var current = m_usingA ? m_musicA : m_musicB;
-		if (current.isPlaying)
-			current.volume = m_musicVolume;
-
+		ApplyMusicVolumes();
 	}
 
 	public void SetSFXVolume(float volume) {
@@ -299,107 +303,73 @@ public class AudioManager : MonoBehaviour {
 	}
 
 	public void ResetMusic(bool fade = true) {
-
-		if (m_currentMusicClip == null) return;
-
-		var clip = m_currentMusicClip;
-		m_currentMusicClip = null;
-
-		PlayMusic(clip, fade);
-
+		if (m_currentMusicClip != null)
+			StartMusicTrack(m_currentMusicClip, fade, m_trackVolume, CurrentMusic.loop);
 	}
 
 	public void StopMusic(bool fade = true) {
-
-		var current = m_usingA ? m_musicA : m_musicB;
 		m_currentMusicClip = null;
+		SetMusicFade(fade);
+	}
 
-		if (fade)
-			StartCoroutine(FadeOut(current, m_musicFadeDuration));
+	private void ApplyMusicVolumes() {
+		CurrentMusic.volume = m_musicVolume * m_currentGain;
+		OutgoingMusic.volume = m_musicVolume * m_outgoingGain;
+	}
 
-		else {
-			current.Stop();
-			current.volume = 0f;
+	private void SetMusicFade(bool fade) {
+		
+		if (m_musicFade != null) {
+			StopCoroutine(m_musicFade);
+			m_musicFade = null;
 		}
+
+		float target = m_musicEnabled && m_currentMusicClip != null ? m_trackVolume : 0f;
+		if (fade && m_musicFadeDuration > 0f)
+			m_musicFade = StartCoroutine(FadeMusic(target, m_musicFadeDuration));
+		else
+			FinishMusicFade(target);
 
 	}
 
-	IEnumerator CrossFade(AudioSource from, AudioSource to, float duration) {
+	private IEnumerator FadeMusic(float target, float duration) {
+		
+		float startCurrent = m_currentGain;
+		float startOutgoing = m_outgoingGain;
+		float elapsed = 0f;
 
-		float startVol = from.volume;
-		float t = 0f;
-
-		while (t < duration) {
-
-			t += Time.unscaledDeltaTime;
-
-			float pct = t / duration;
-			from.volume = Mathf.Lerp(startVol, 0f, pct);
-			to.volume = Mathf.Lerp(0f, m_musicVolume, pct);
-
+		while (elapsed < duration) {
+			
+			elapsed += Time.unscaledDeltaTime;
+			float progress = elapsed / duration;
+		
+			m_currentGain = Mathf.Lerp(startCurrent, target, progress);
+			m_outgoingGain = Mathf.Lerp(startOutgoing, 0f, progress);
+			
+			ApplyMusicVolumes();
+			
 			yield return null;
 
 		}
 
-		from.Stop();
-		from.volume = 0f;
-		to.volume = m_musicVolume;
+		FinishMusicFade(target);
+		m_musicFade = null;
 
 	}
 
-	IEnumerator FadeIn(AudioSource src, float duration) {
+	private void FinishMusicFade(float target) {
+		
+		m_currentGain = target;
+		m_outgoingGain = 0f;
+		
+		ApplyMusicVolumes();
+		
+		OutgoingMusic.Stop();
 
-		float t = 0f;
-		src.volume = 0f;
-
-		while (t < duration) {
-
-			t += Time.unscaledDeltaTime;
-			src.volume = Mathf.Lerp(0f, m_musicVolume, t / duration);
-
-			yield return null;
-
-		}
-
-		src.volume = m_musicVolume;
-
-	}
-
-	IEnumerator FadeOutAndPause(AudioSource src, float duration) {
-
-		float startVol = src.volume;
-		float t = 0f;
-
-		while (t < duration) {
-
-			t += Time.unscaledDeltaTime;
-			src.volume = Mathf.Lerp(startVol, 0f, t / duration);
-
-			yield return null;
-
-		}
-
-		src.volume = 0f;
-		src.Pause();
-
-	}
-
-	IEnumerator FadeOut(AudioSource src, float duration) {
-
-		float startVol = src.volume;
-		float t = 0f;
-
-		while (t < duration) {
-
-			t += Time.unscaledDeltaTime;
-			src.volume = Mathf.Lerp(startVol, 0f, t / duration);
-
-			yield return null;
-
-		}
-
-		src.Stop();
-		src.volume = 0f;
+		if (m_currentMusicClip == null)
+			CurrentMusic.Stop();
+		else if (!m_musicEnabled)
+			CurrentMusic.Pause();
 
 	}
 

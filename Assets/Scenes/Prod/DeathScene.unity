@@ -21234,6 +21234,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c538fd5aedf48adae06ca5c11645e21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathMenuController
+  m_deathMusicId: Death
   m_introCutscene: {fileID: 1340121908}
   m_resurectCutscene: {fileID: 2027759381}
   m_deathMenuPresenter: {fileID: 896006082}

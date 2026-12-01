@@ -214,6 +214,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   m_library: {fileID: 11400000, guid: 880d5573174b28046a7eb341f16d5b16, type: 2}
+  m_musicLibrary: {fileID: 11400000, guid: 6b2abe23917244b7b101ed162d941123, type: 2}
   m_poolSize: 15
   m_musicFadeDuration: 1.5
 --- !u!1 &403870220

@@ -46368,6 +46368,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35c6a8d35cd549dbb1d165d876e3b2a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleArenaController
+  m_arenaMusicId: Arena
+  m_combatMusicId: Combat
   m_introCutscene: {fileID: 183258439}
   m_gameplayCamera: {fileID: 17060660}
   m_cinemachineBrain: {fileID: 1271559087}

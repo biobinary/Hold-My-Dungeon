@@ -10252,6 +10252,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b6916282b5609a488bc3e7d6c71f866, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
+  m_menuMusicId: Menu
   m_mainMenuPresenter: {fileID: 1115704695}
   m_cutscene: {fileID: 2038317207}
   m_storyIntroduction: {fileID: 1945304204}

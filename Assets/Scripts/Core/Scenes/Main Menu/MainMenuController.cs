@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Utilities;
 
-public class MainMenuController : MonoBehaviour<SceneLoader> {
+public class MainMenuController : MonoBehaviour<SceneLoader, AudioManager> {
 
 	[Header("References")]
 	[SerializeField] private MainMenuPresenter m_mainMenuPresenter;
@@ -15,9 +15,13 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 	[Header("Scene Settings")]
 	[SerializeField] private string m_nextSceneName;
 
+	[Header("Music")]
+	[SerializeField] private string m_menuMusicId;
+
 	public event Action OnStoryIntroductionCompleted;
 
 	private SceneLoader m_sceneLoader;
+	private AudioManager m_audioManager;
 	private Coroutine m_sceneWaitRoutine;
 	
 	private IDisposable m_startInputSubscription;
@@ -25,8 +29,9 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 	private bool m_openingCompleted;
 	private bool m_storyStarted;
 
-	protected override void Init(SceneLoader sceneLoader) {
+	protected override void Init(SceneLoader sceneLoader, AudioManager audioManager) {
 		m_sceneLoader = sceneLoader;
+		m_audioManager = audioManager;
 	}
 
 	private void OnEnable() {
@@ -154,6 +159,8 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 		} while (!IsSceneReady());
 
 		m_sceneWaitRoutine = null;
+		if (m_audioManager != null)
+			m_audioManager.PlayMusic(m_menuMusicId);
 		
 		if (m_cutscene != null)
 			m_cutscene.PlayCutscene(HandleIntroductionCompleted);
@@ -186,6 +193,10 @@ public class MainMenuController : MonoBehaviour<SceneLoader> {
 			return;
 
 		OnStoryIntroductionCompleted?.Invoke();
+		
+		if (m_audioManager != null)
+			m_audioManager.StopMusic();
+		
 		m_sceneLoader.LoadScene(m_nextSceneName);
 
 	}
