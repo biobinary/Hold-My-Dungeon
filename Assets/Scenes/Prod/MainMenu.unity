@@ -10386,7 +10386,7 @@ MonoBehaviour:
   m_storyIntroduction: {fileID: 1945304204}
   m_nextSceneName: BattleArena
   m_menuMusicId: Menu
-  m_startSFX: Cinematic.Boom.1
+  m_startSFX: Cinematic.Boom.01
 --- !u!1 &564418080
 GameObject:
   m_ObjectHideFlags: 0

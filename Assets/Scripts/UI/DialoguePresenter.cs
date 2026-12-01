@@ -14,7 +14,7 @@ public sealed class DialoguePresenter : MonoBehaviour<AudioManager> {
 	private Action m_onCompleted;
 	private int m_lineIndex;
 
-	private const string m_dialogueContinueSFX = "Dialogue.Continue";
+	private const string m_dialogueContinueSFX = "UI.Dialogue.Continue";
 
 	public bool IsReady => (
 		isActiveAndEnabled && 

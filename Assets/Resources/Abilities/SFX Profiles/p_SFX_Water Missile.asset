@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: p_SFX_Water Missile
   m_EditorClassIdentifier: Assembly-CSharp::AbilitySFXProfile
   m_prepare:
-    m_soundID: Ability.Missile.Prepare.2
+    m_soundID: Ability.Missile.Prepare.Magic
     m_playbackMode: 0
   m_cast:
-    m_soundID: Ability.Missile.Cast.2
+    m_soundID: Ability.Missile.Cast.Water
     m_playbackMode: 0
   m_release:
-    m_soundID: Ability.Missile.Release.2
+    m_soundID: Ability.Missile.Release.Water
     m_playbackMode: 0
   m_impact:
-    m_soundID: Ability.Missile.Impact.3
+    m_soundID: Ability.Missile.Impact.Water
     m_playbackMode: 0

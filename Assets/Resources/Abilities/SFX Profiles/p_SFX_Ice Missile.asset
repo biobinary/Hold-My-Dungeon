@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: p_SFX_Ice Missile
   m_EditorClassIdentifier: Assembly-CSharp::AbilitySFXProfile
   m_prepare:
-    m_soundID: Ability.Missile.Prepare.1
+    m_soundID: Ability.Missile.Prepare.Fire
     m_playbackMode: 0
   m_cast:
-    m_soundID: Ability.Missile.Cast
+    m_soundID: Ability.Missile.Cast.Generic
     m_playbackMode: 0
   m_release:
-    m_soundID: Ability.Missile.Release
+    m_soundID: Ability.Missile.Release.Generic
     m_playbackMode: 0
   m_impact:
-    m_soundID: Ability.Missile.Impact.1
+    m_soundID: Ability.Missile.Impact.Fire
     m_playbackMode: 0

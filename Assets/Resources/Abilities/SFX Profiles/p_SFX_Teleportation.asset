@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: p_SFX_Teleportation
   m_EditorClassIdentifier: Assembly-CSharp::AbilitySFXProfile
   m_prepare:
-    m_soundID: Ability.Magic.Prepare
+    m_soundID: Ability.Spell.Prepare
     m_playbackMode: 0
   m_cast:
-    m_soundID: Ability.Magic.Cast
+    m_soundID: Ability.Spell.Cast
     m_playbackMode: 0
   m_release:
-    m_soundID: Ability.Magic.Release
+    m_soundID: Ability.Spell.Release
     m_playbackMode: 0
   m_impact:
-    m_soundID: Ability.Teleport.Impact
+    m_soundID: Ability.Teleportation.Impact
     m_playbackMode: 0

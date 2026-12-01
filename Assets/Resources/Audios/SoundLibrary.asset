@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SoundLibrary
   m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
   sounds:
-  - id: Cinematic.Boom.1
+  - id: Cinematic.Boom.01
     clips:
     - {fileID: 8300000, guid: 12108a36e77edb644a3b599b173cb9bb, type: 3}
     volume: 0.8
@@ -21,7 +21,7 @@ MonoBehaviour:
     pitchMax: 1
     spatial: 0
     maxDistance: 0
-  - id: Cinematic.Boom.2
+  - id: Cinematic.Boom.02
     clips:
     - {fileID: 8300000, guid: c5d11ea6b36357b4fb0e469ace846fea, type: 3}
     volume: 0.8
@@ -29,7 +29,7 @@ MonoBehaviour:
     pitchMax: 1
     spatial: 0
     maxDistance: 0
-  - id: Dialogue.Continue
+  - id: UI.Dialogue.Continue
     clips:
     - {fileID: 8300000, guid: 6e0bb473d71ec6d4aba3ba408eb9600f, type: 3}
     volume: 0.8
@@ -37,7 +37,7 @@ MonoBehaviour:
     pitchMax: 0.9
     spatial: 0
     maxDistance: 0
-  - id: Ability.Teleport.Impact
+  - id: Ability.Teleportation.Impact
     clips:
     - {fileID: 8300000, guid: f67ec846f901da04c898c6ec16321a8e, type: 3}
     volume: 0.95
@@ -45,7 +45,7 @@ MonoBehaviour:
     pitchMax: 1.05
     spatial: 1
     maxDistance: 40
-  - id: Ability.Magic.Prepare
+  - id: Ability.Spell.Prepare
     clips:
     - {fileID: 8300000, guid: 408f47b2bb729094eae6fad2e6f86b80, type: 3}
     volume: 0.95
@@ -53,7 +53,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Magic.Cast
+  - id: Ability.Spell.Cast
     clips:
     - {fileID: 8300000, guid: 20000a258da92ab45a706fef9983edbd, type: 3}
     - {fileID: 8300000, guid: 8edc2f7fd93cdf6469442b64245866ee, type: 3}
@@ -62,7 +62,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Magic.Release
+  - id: Ability.Spell.Release
     clips:
     - {fileID: 8300000, guid: 59ba6d6a87fd4494ab5b05969f32340f, type: 3}
     - {fileID: 8300000, guid: 94ca03214bd9c09488572bdae5c0992f, type: 3}
@@ -71,7 +71,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Prepare.1
+  - id: Ability.Missile.Prepare.Fire
     clips:
     - {fileID: 8300000, guid: 1d97ebc635136984285b68fcdc0d007a, type: 3}
     - {fileID: 8300000, guid: 48eae124ece05734da4d12487faedb67, type: 3}
@@ -80,7 +80,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Prepare.2
+  - id: Ability.Missile.Prepare.Magic
     clips:
     - {fileID: 8300000, guid: 2a88a28dc4ca75f4e9aa502d47af30c6, type: 3}
     - {fileID: 8300000, guid: 849ea8a6113f72747b9534a8eca33403, type: 3}
@@ -89,7 +89,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Impact.1
+  - id: Ability.Missile.Impact.Fire
     clips:
     - {fileID: 8300000, guid: 924898fda8c56a849a537a8c04110098, type: 3}
     - {fileID: 8300000, guid: 1f05edd445e71ec4f898cdf0ca6ff46e, type: 3}
@@ -99,7 +99,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Impact.2
+  - id: Ability.Missile.Impact.Magic
     clips:
     - {fileID: 8300000, guid: 2c91266b9fd98684a982069c9aa0c6fd, type: 3}
     - {fileID: 8300000, guid: bd1602e2b6cd7154e85c185ed0f381bb, type: 3}
@@ -109,7 +109,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Impact.3
+  - id: Ability.Missile.Impact.Water
     clips:
     - {fileID: 8300000, guid: 6b95de493dca8ca4d8281f884980e744, type: 3}
     - {fileID: 8300000, guid: e1881a1320698b341a0de6c3a9515327, type: 3}
@@ -118,7 +118,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Cast
+  - id: Ability.Missile.Cast.Generic
     clips:
     - {fileID: 8300000, guid: a70eee78612a22048b6f19620e8d8c2f, type: 3}
     - {fileID: 8300000, guid: dfce5664d314b91408c50f4d30e530a2, type: 3}
@@ -127,7 +127,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Cast.2
+  - id: Ability.Missile.Cast.Water
     clips:
     - {fileID: 8300000, guid: d4e569bb19aea7e4d869ecb0861adb09, type: 3}
     - {fileID: 8300000, guid: 1ed049a76fdaabf439f1e39e1faf3164, type: 3}
@@ -137,7 +137,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Release
+  - id: Ability.Missile.Release.Generic
     clips:
     - {fileID: 8300000, guid: 3938e594714d0694c85ceb72d9ef8bec, type: 3}
     - {fileID: 8300000, guid: f45b3f422e5da464188c5498cde84491, type: 3}
@@ -146,7 +146,7 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
-  - id: Ability.Missile.Release.2
+  - id: Ability.Missile.Release.Water
     clips:
     - {fileID: 8300000, guid: 5d40e5fb84708d547988652efeff8805, type: 3}
     - {fileID: 8300000, guid: e9f61fff272087544b9b8feede4423a5, type: 3}

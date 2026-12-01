@@ -16,7 +16,7 @@ public sealed class EnemySpawner : MonoBehaviour<
 	[SerializeField] private GameObject m_spawnVFXPrefab;
 
 	[Header("SFX")]
-	[SerializeField] private string m_spawnSFXID = "Ability.Teleport.Impact";
+	[SerializeField] private string m_spawnSFXID = "Ability.Teleportation.Impact";
 
 	private CombatManager m_combatManager;
 	private GridSystem m_gridSystem;
