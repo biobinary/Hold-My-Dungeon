@@ -307,6 +307,8 @@ internal sealed class EnemyCandidateGenerator {
 				CollectWorldTargets(actor, definition, projectedMove);
 
 				foreach (WorldTarget[] targets in BuildTargetSets(m_worldTargets, projectileCount)) {
+					if (!AbilityTargetValidator.AreProjectilePathsClearAfterFacing(actor, rules, targets, projectedMove))
+						continue;
 					
 					AbilityTarget worldTarget = new AbilityTarget { 
 						Caster = actor, 

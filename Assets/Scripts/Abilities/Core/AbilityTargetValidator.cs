@@ -480,70 +480,133 @@ public static class AbilityTargetValidator {
 		AbilityTargetRules rules, 
 		Unit caster, 
 		WorldTarget candidate,
-		MovementPlan projectedMove) {
+		MovementPlan projectedMove) =>
+		GetWorldTargetRejection(definition, rules, caster, candidate, projectedMove, out _) == null;
 
+	private static string GetWorldTargetRejection(
+		AbilityDefinition definition, AbilityTargetRules rules, Unit caster,
+		WorldTarget candidate, MovementPlan projectedMove, out Collider blocker) {
+
+		blocker = null;
 		if (!IsUnitValid(caster))
-			return false;
+			return "Caster unavailable (inactive, dead, knocked down, or off grid)";
 
 		if (!TryGetProjectileOrigin(caster, projectedMove, out Vector3 origin))
-			return false;
+			return "Projectile origin missing or inactive";
 
 		GridSystem grid = caster.GridSystem;
 		if (!grid.TryGetGridObject(caster.GridPosition, out GridObject casterCell) ||
 			casterCell == null || !casterCell.ContainsUnit(caster))
-			return false;
+			return "Caster missing from its grid cell";
 
 		Collider collider = candidate.Collider;
-		if (!candidate.HasHit || collider == null || !collider.enabled || collider.isTrigger)
-			return false;
+		if (!candidate.HasHit || collider == null)
+			return "Target hit or collider missing";
 
-		if (!collider.gameObject.activeInHierarchy || collider.transform.IsChildOf(caster.transform))
-			return false;
+		if (!collider.enabled || !collider.gameObject.activeInHierarchy)
+			return "Target collider disabled or inactive";
+
+		if (collider.isTrigger)
+			return "Target collider is a trigger";
+
+		if (collider.transform.IsChildOf(caster.transform))
+			return "Target collider belongs to caster";
 
 		if ((rules.TargetLayers.value & (1 << collider.gameObject.layer)) == 0)
-			return false;
+			return "Target layer excluded";
 
 		if (candidate.Object == null || !candidate.Object.gameObject.activeInHierarchy)
-			return false;
+			return "Target object missing or inactive";
 
 		Vector2Int targetPosition;
 		Unit target = collider.GetComponentInParent<Unit>();
 		if (target != null) {
 			
-			if (!IsUnitValid(target) || target == caster)
-				return false;
+			if (!IsUnitValid(target))
+				return "Target unit unavailable (inactive, dead, knocked down, or off grid)";
+
+			if (target == caster)
+				return "Target unit is caster";
 
 			if (!ReferenceEquals(target.GridSystem, grid))
-				return false;
+				return "Target belongs to a different grid";
 
 			if (rules.Relation != AbilityTargetRelation.Any &&
 				!IsRelationValid(rules.Relation, caster, target))
-				return false;
+				return "Target faction relation rejected";
 
 			targetPosition = target.GridPosition;
 		
 		} else if (!grid.TryGetGridPosition(candidate.Position, out targetPosition)) {
-			return false;
+			return "Target point has no grid position";
 		
 		}
 
 		if (!grid.IsValidGridPosition(targetPosition))
-			return false;
+			return "Target cell outside grid";
 
 		if (!IsWorldTargetInRange(definition, rules, caster, targetPosition, candidate.Position, projectedMove))
+			return "Range check failed";
+
+		return GetProjectilePathRejection(caster, rules, candidate, origin, out blocker);
+
+	}
+
+	internal static bool AreProjectilePathsClearAfterFacing(
+		Unit caster, AbilityTargetRules rules, WorldTarget[] targets, MovementPlan projectedMove) {
+
+		if (targets.Length == 0 || !TryGetProjectileOrigin(caster, projectedMove, out Vector3 origin))
 			return false;
 
+		UnitMotor motor = caster.UnitMotor;
+		if (motor == null || motor.Controller == null || motor.IsFollowingPath)
+			return true;
+
+		Transform pivot = motor.Controller.transform;
+		if (!caster.ProjectileOrigin.IsChildOf(pivot))
+			return true;
+
+		Vector3 offset = caster.ProjectileOrigin.position - pivot.position;
+		Vector3 pivotPosition = origin - offset;
+		Vector3 facing = targets[targets.Length - 1].Position - pivotPosition;
+		facing.y = 0f;
+		if (facing.sqrMagnitude < 0.0001f)
+			return true;
+
+		Quaternion rotation = Quaternion.LookRotation(facing, Vector3.up);
+		Vector3 releaseOrigin = pivotPosition + rotation * (Quaternion.Inverse(pivot.rotation) * offset);
+		if (releaseOrigin.Equals(origin))
+			return true;
+
+		for (int i = 0; i < targets.Length; i++) {
+			WorldTarget target = targets[i];
+			if (i > 0 && target.Collider == targets[i - 1].Collider && target.Position.Equals(targets[i - 1].Position))
+				continue;
+
+			if (GetProjectilePathRejection(caster, rules, target, releaseOrigin, out _) != null)
+				return false;
+		}
+
+		return true;
+	}
+
+	private static string GetProjectilePathRejection(
+		Unit caster, AbilityTargetRules rules, WorldTarget candidate, Vector3 origin, out Collider blocker) {
+
+		blocker = null;
 		Vector3 direction = candidate.Position - origin;
 		float distance = direction.magnitude;
 		if (!(distance > Mathf.Epsilon) || float.IsInfinity(distance))
-			return false;
+			return "Invalid distance from projectile origin";
 
-		if (rules.RequireLineOfSight &&
-			!HasWorldTargetLineOfSight(caster, collider, origin, direction, distance,
-				rules.TargetLayers.value | rules.ObstacleLayers.value))
-			return false;
+		if (rules.RequireLineOfSight) {
+			blocker = FindWorldTargetBlocker(caster, candidate.Collider, origin, direction, distance,
+				rules.TargetLayers.value | rules.ObstacleLayers.value);
+			if (blocker != null)
+				return "Line of sight blocked";
+		}
 
-		return true;
+		return null;
 
 	}
 
@@ -575,7 +638,7 @@ public static class AbilityTargetValidator {
 		return !float.IsNaN(value) && !float.IsInfinity(value);
 	}
 
-	private static bool HasWorldTargetLineOfSight(
+	private static Collider FindWorldTargetBlocker(
 		Unit caster, 
 		Collider target, 
 		Vector3 origin, 
@@ -603,7 +666,14 @@ public static class AbilityTargetValidator {
 			nearestDistance = hit.distance;
 		}
 
-		return nearestCollider == null || nearestCollider == target;
+		if (nearestCollider == null || nearestCollider == target)
+			return null;
+
+		Unit targetUnit = target.GetComponentInParent<Unit>();
+		if (targetUnit != null && nearestCollider.GetComponentInParent<Unit>() == targetUnit)
+			return null;
+
+		return nearestCollider;
 
 	}
 
