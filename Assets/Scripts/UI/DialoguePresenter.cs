@@ -1,8 +1,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Sisus.Init;
 
-public sealed class DialoguePresenter : MonoBehaviour {
+public sealed class DialoguePresenter : MonoBehaviour<AudioManager> {
 
 	[SerializeField] private PanelRenderer m_panelRenderer;
 
@@ -13,6 +14,8 @@ public sealed class DialoguePresenter : MonoBehaviour {
 	private Action m_onCompleted;
 	private int m_lineIndex;
 
+	private const string m_dialogueContinueSFX = "Dialogue.Continue";
+
 	public bool IsReady => (
 		isActiveAndEnabled && 
 		m_root != null &&
@@ -21,6 +24,12 @@ public sealed class DialoguePresenter : MonoBehaviour {
 	);
 
 	public bool IsPlaying => m_sequence != null;
+
+	private AudioManager m_audioManager;
+
+	protected override void Init(AudioManager audioManager) {
+		m_audioManager = audioManager;
+	}
 
 	private void OnEnable() {
 		
@@ -120,6 +129,8 @@ public sealed class DialoguePresenter : MonoBehaviour {
 		
 		if (!IsPlaying)
 			return;
+
+		m_audioManager.Play(m_dialogueContinueSFX);
 
 		m_lineIndex++;
 		

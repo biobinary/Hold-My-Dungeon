@@ -29,3 +29,11 @@ MonoBehaviour:
     pitchMax: 1
     spatial: 0
     maxDistance: 0
+  - id: Dialogue.Continue
+    clips:
+    - {fileID: 8300000, guid: 6e0bb473d71ec6d4aba3ba408eb9600f, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 0.9
+    spatial: 0
+    maxDistance: 0
