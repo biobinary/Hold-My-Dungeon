@@ -4,12 +4,13 @@ using UnityEngine;
 
 [Service(LoadScene = "PreloadScene")]
 public class ActionExecutor : MonoBehaviour<
-	CombatManager, AbilityVFXController> {
+	CombatManager, AbilityVFXController, AbilitySFXController> {
 
 	public System.Action OnBusyChanged;
 
 	private CombatManager m_combatManager;
 	private AbilityVFXController m_abilityVFXController;
+	private AbilitySFXController m_abilitySFXController;
 	private Coroutine m_executionCoroutine;
 	private IEnumerator m_actionExecution;
 	private Unit m_actor;
@@ -23,10 +24,12 @@ public class ActionExecutor : MonoBehaviour<
 
 	protected override void Init(
 		CombatManager combatManager, 
-		AbilityVFXController abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		AbilitySFXController abilitySFXController) {
 		
 		m_combatManager = combatManager;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 
 	}
 
@@ -57,7 +60,8 @@ public class ActionExecutor : MonoBehaviour<
 			caster, 
 			target,
 			m_combatManager,
-			m_abilityVFXController
+			m_abilityVFXController,
+			m_abilitySFXController
 		);
 		
 		if (action == null || action.Actor != caster)

@@ -10,6 +10,7 @@ public class ProjectileAction : IUnitAction {
 	private readonly Projectile m_projectilePrefab;
 	private readonly ProjectileConfiguration m_projectileConfiguration;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 	private readonly UnitVFXAnchors m_unitVFXAnchors;
 
 	public Unit Actor => m_actor;
@@ -22,7 +23,8 @@ public class ProjectileAction : IUnitAction {
 		AbilityTarget abilityTarget, 
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration,
-		AbilityVFXController abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		AbilitySFXController abilitySFXController = null) {
 
 		m_actor = actor;
 		m_definition = definition;
@@ -30,6 +32,7 @@ public class ProjectileAction : IUnitAction {
 		m_projectilePrefab = projectilePrefab;
 		m_projectileConfiguration = projectileConfiguration;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 
 		m_unitVFXAnchors = 
 			m_actor.GetComponent<UnitVFXAnchors>();
@@ -160,7 +163,14 @@ public class ProjectileAction : IUnitAction {
 
 	private void HandleHit(Unit source, RaycastHit hit) {
 
-		Unit target = hit.collider.GetComponentInParent<Unit>();
+		Collider collider = hit.collider;
+		Transform impactAnchor = collider != null ? collider.transform : null;
+		m_abilitySFXController?.PlayImpact(m_definition.SFXProfile, hit.point, impactAnchor);
+
+		if (collider == null)
+			return;
+
+		Unit target = collider.GetComponentInParent<Unit>();
 		if (target == null)
 			return;
 

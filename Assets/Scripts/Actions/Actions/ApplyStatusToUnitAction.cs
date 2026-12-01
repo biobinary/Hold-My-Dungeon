@@ -8,6 +8,7 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 	private readonly StatusEffectDefinition m_statusEffect;
 	private readonly CombatManager m_combatManager;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 	private readonly List<Unit> m_allies = new();
 
 	public Unit Actor { get; }
@@ -19,7 +20,8 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 		AbilityTarget target,
 		StatusEffectDefinition statusEffect,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		AbilitySFXController abilitySFXController = null) {
 
 		Actor = actor;
 		m_definition = definition;
@@ -27,6 +29,7 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 		m_statusEffect = statusEffect;
 		m_combatManager = combatManager;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 
 	}
 
@@ -69,7 +72,12 @@ public sealed class ApplyStatusToUnitAction : IUnitAction {
 		
 		}
 
-		if (m_abilityVFXController == null || target == null)
+		if (target == null)
+			yield break;
+
+		m_abilitySFXController?.PlayImpact(m_definition.SFXProfile, target.transform);
+
+		if (m_abilityVFXController == null)
 			yield break;
 
 		UnitVFXAnchors targetAnchors = target.GetComponent<UnitVFXAnchors>();

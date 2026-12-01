@@ -23,7 +23,8 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 		Unit caster, 
 		AbilityTarget target, 
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 		
 		IUnitAction groundAreaAction = new GroundAreaAction(
 			caster, 
@@ -35,7 +36,8 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 			m_healAmount,
 			m_statusEffects,
 			abilityVFXController,
-			m_persistentAreaPrefab
+			m_persistentAreaPrefab,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
@@ -43,7 +45,8 @@ public sealed class GroundAreaAbilityDefinition : AbilityDefinition {
 			AnimationData,
 			abilityVFXController,
 			this,
-			facingTarget: target
+			facingTarget: target,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

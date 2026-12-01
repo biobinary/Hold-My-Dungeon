@@ -7,6 +7,7 @@ public sealed class MeleeAction : IUnitAction {
 	private readonly AbilityDefinition m_definition;
 	private readonly AbilityTarget m_target;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 	private readonly int m_damage;
 	private readonly DamageType m_damageType;
 	private readonly List<StatusEffectDefinition> m_statusEffects;
@@ -21,7 +22,8 @@ public sealed class MeleeAction : IUnitAction {
 		int damage,
 		DamageType damageType,
 		List<StatusEffectDefinition> statusEffects,
-		AbilityVFXController abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		AbilitySFXController abilitySFXController = null) {
 
 		m_actor = actor;
 		m_definition = definition;
@@ -29,6 +31,7 @@ public sealed class MeleeAction : IUnitAction {
 		m_damage = damage;
 		m_damageType = damageType;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 
 		m_statusEffects = new();
 		m_statusEffects.AddRange(statusEffects);
@@ -73,6 +76,9 @@ public sealed class MeleeAction : IUnitAction {
 			m_damage,
 			isProjectile: false
 		);
+
+		if (target != null)
+			m_abilitySFXController?.PlayImpact(m_definition.SFXProfile, target.transform);
 
 		DamageResolver.Resolve(damageContext);
 

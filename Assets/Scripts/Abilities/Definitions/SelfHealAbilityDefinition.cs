@@ -11,7 +11,8 @@ public sealed class SelfHealAbilityDefinition : AbilityDefinition {
 		Unit caster,
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		if (!TryGetEffect(out AbilityEffects effects))
 			return null;
@@ -21,14 +22,16 @@ public sealed class SelfHealAbilityDefinition : AbilityDefinition {
 			this,
 			target,
 			effects.HealAmount,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 		
 		return new CastAction(
 			action, 
 			AnimationData, 
 			abilityVFXController, 
-			this
+			this,
+			abilitySFXController: abilitySFXController
 		);
 	
 	}

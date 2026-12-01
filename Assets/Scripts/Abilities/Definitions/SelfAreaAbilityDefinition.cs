@@ -22,7 +22,8 @@ public class SelfAreaAbilityDefinition : AbilityDefinition {
 		Unit caster, 
 		AbilityTarget target, 
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		IUnitAction selfAreaAction = new SelfAreaAction(
 			caster, 
@@ -34,14 +35,16 @@ public class SelfAreaAbilityDefinition : AbilityDefinition {
 			m_healAmount, 
 			m_statusEffects, 
 			abilityVFXController, 
-			m_persistentAreaPrefab
+			m_persistentAreaPrefab,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
 			selfAreaAction, 
 			AnimationData, 
 			abilityVFXController, 
-			this
+			this,
+			abilitySFXController: abilitySFXController
 		);
 		
 	}

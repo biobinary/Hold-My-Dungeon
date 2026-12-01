@@ -7,20 +7,23 @@ public class TeleportAbilityDefinition : AbilityDefinition {
 		Unit caster, 
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		IUnitAction projectileAction = new TeleportationAction(
 			caster, 
 			this, 
 			target, 
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
 			projectileAction, 
 			AnimationData,
 			abilityVFXController,
-			this
+			this,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

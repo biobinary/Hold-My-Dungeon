@@ -50,7 +50,8 @@ public class DarkReaverAbilityDefinition : AbilityDefinition {
 		Unit caster,
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		IUnitAction action = new DarkReaverAction(
 			caster,
@@ -58,7 +59,8 @@ public class DarkReaverAbilityDefinition : AbilityDefinition {
 			target,
 			m_projectilePrefab,
 			m_projectileConfiguration,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
@@ -66,7 +68,8 @@ public class DarkReaverAbilityDefinition : AbilityDefinition {
 			AnimationData,
 			abilityVFXController,
 			this,
-			facingTarget: target
+			facingTarget: target,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

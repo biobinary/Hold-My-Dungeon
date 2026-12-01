@@ -12,7 +12,8 @@ public sealed class ApplyStatusToUnitAbilityDefinition : AbilityDefinition {
 		Unit caster,
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		IUnitAction action = new ApplyStatusToUnitAction(
 			caster,
@@ -20,7 +21,8 @@ public sealed class ApplyStatusToUnitAbilityDefinition : AbilityDefinition {
 			target,
 			m_statusEffect,
 			combatManager,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
@@ -28,7 +30,8 @@ public sealed class ApplyStatusToUnitAbilityDefinition : AbilityDefinition {
 			AnimationData,
 			abilityVFXController,
 			this,
-			facingTarget: target
+			facingTarget: target,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

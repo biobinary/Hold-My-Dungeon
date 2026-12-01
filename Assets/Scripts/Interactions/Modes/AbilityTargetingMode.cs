@@ -10,6 +10,7 @@ public class AbilityTargetingMode : IInteractionMode {
 	private readonly TargetingPreviewPresenter m_previewPresenter;
 	private readonly AbilityVFXController m_abilityVFXController;
 	private readonly AbilityInstance m_abilityInstance;
+	private readonly AbilitySFXController m_abilitySFXController;
 
 	private readonly UnitVFXAnchors m_vfxAnchors;
 	private VFXHandle m_prepareVFXHandle;
@@ -27,7 +28,8 @@ public class AbilityTargetingMode : IInteractionMode {
 		CombatManager combatManager,
 		TargetingPreviewPresenter previewPresenter, 
 		AbilityVFXController abilityVFXController,
-		AbilityInstance abilityInstance) {
+		AbilityInstance abilityInstance,
+		AbilitySFXController abilitySFXController) {
 		
 		m_caster = caster;
 		m_controller = controller;
@@ -36,6 +38,7 @@ public class AbilityTargetingMode : IInteractionMode {
 		m_previewPresenter = previewPresenter;
 		m_abilityVFXController = abilityVFXController;
 		m_abilityInstance = abilityInstance;
+		m_abilitySFXController = abilitySFXController;
 
 		m_vfxAnchors = caster != null
 			? caster.GetComponent<UnitVFXAnchors>() : null;
@@ -81,6 +84,7 @@ public class AbilityTargetingMode : IInteractionMode {
 
 		}
 
+		m_abilitySFXController?.Play(definition.SFXProfile, AbilitySFXPhase.Prepare, m_caster.transform);
 		m_targetingSession.OnEnter();
 
 	}

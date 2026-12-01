@@ -11,7 +11,8 @@ public sealed class HelpAbilityDefinition : AbilityDefinition {
 		Unit caster,
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		if (!TryGetEffect(out AbilityEffects effects))
 			return null;
@@ -21,7 +22,8 @@ public sealed class HelpAbilityDefinition : AbilityDefinition {
 			this,
 			target,
 			effects.HealAmount,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
@@ -29,7 +31,8 @@ public sealed class HelpAbilityDefinition : AbilityDefinition {
 			AnimationData,
 			abilityVFXController,
 			this,
-			facingTarget: target
+			facingTarget: target,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

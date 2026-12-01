@@ -16,7 +16,8 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 		Unit caster, 
 		AbilityTarget target, 
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 		
 		IUnitAction action = new MeleeAction(
 			caster,
@@ -25,7 +26,8 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 			m_baseDamage,
 			m_damageType,
 			m_statusEffects,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 	
 		return new CastAction(
@@ -33,7 +35,8 @@ public sealed class MeleeAbilityDefinition : AbilityDefinition {
 			AnimationData,
 			abilityVFXController,
 			this,
-			facingTarget: target
+			facingTarget: target,
+			abilitySFXController: abilitySFXController
 		);
 	
 	}

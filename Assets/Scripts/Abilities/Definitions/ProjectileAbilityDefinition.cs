@@ -46,7 +46,8 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 		Unit caster, 
 		AbilityTarget target, 
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 		
 		IUnitAction projectileAction = new ProjectileAction(
 			caster,
@@ -54,7 +55,8 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 			target,
 			m_projectilePrefab,
 			m_projectileConfiguration,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 		
 		return new CastAction(
@@ -62,7 +64,8 @@ public class ProjectileAbilityDefinition : AbilityDefinition {
 			AnimationData, 
 			abilityVFXController, 
 			this,
-			facingTarget: target
+			facingTarget: target,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

@@ -13,6 +13,7 @@ public sealed class GroundAreaAction : IUnitAction {
 	private readonly int m_healAmount;
 	private readonly List<StatusEffectDefinition> m_statusEffects;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 	private readonly PersistentArea m_persistentAreaPrefab;
 
 	public Unit Actor => m_actor;
@@ -28,7 +29,8 @@ public sealed class GroundAreaAction : IUnitAction {
 		int healAmount,
 		List<StatusEffectDefinition> statusEffects,
 		AbilityVFXController abilityVFXController,
-		PersistentArea persistentAreaPrefab = null) {
+		PersistentArea persistentAreaPrefab = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		m_actor = actor;
 		m_definition = definition;
@@ -39,6 +41,7 @@ public sealed class GroundAreaAction : IUnitAction {
 		m_healAmount = healAmount;
 		m_statusEffects = statusEffects;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 		m_persistentAreaPrefab = persistentAreaPrefab;
 
 	}
@@ -65,9 +68,14 @@ public sealed class GroundAreaAction : IUnitAction {
 
 		GridSystem grid = m_actor.GridSystem;
 		GridMap castMap = grid.GridMap;
+		AbilitySFXProfile sfxProfile = m_definition.SFXProfile;
+		bool hasImpactSFX = m_abilitySFXController != null &&
+			sfxProfile != null &&
+			sfxProfile.HasImpact;
+
 		List<Vector3> areaCenters = null;
 		
-		if (m_persistentAreaPrefab != null)
+		if (m_persistentAreaPrefab != null || hasImpactSFX)
 			areaCenters = new List<Vector3>(m_target.GroundPoints.Count);
 
 		bool useGridDistance =
@@ -117,7 +125,12 @@ public sealed class GroundAreaAction : IUnitAction {
 
 		ResolveDamageAndStatus();
 
-		if (areaCenters != null)
+		if (hasImpactSFX) {
+			foreach (Vector3 center in areaCenters)
+				m_abilitySFXController.PlayImpact(sfxProfile, center);
+		}
+
+		if (areaCenters != null && m_persistentAreaPrefab != null)
 			SpawnPersistentAreas(areaCenters, castMap, radiusWorld);
 	
 	}

@@ -11,7 +11,8 @@ public sealed class ApplyStatusToSelfAbilityDefinition : AbilityDefinition {
 		Unit caster,
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		if (!HasValidStatus())
 			return null;
@@ -21,14 +22,16 @@ public sealed class ApplyStatusToSelfAbilityDefinition : AbilityDefinition {
 			this, 
 			target, 
 			m_statusEffect,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
 			action, 
 			AnimationData, 
 			abilityVFXController, 
-			this
+			this,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

@@ -9,7 +9,8 @@ public sealed class PhaseBoltAbilityDefinition : ProjectileAbilityDefinition {
 		Unit caster,
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		if (!HasValidTargetingConfiguration() || !HasValidProjectileConfiguration)
 			return null;
@@ -20,7 +21,8 @@ public sealed class PhaseBoltAbilityDefinition : ProjectileAbilityDefinition {
 			target,
 			ProjectilePrefab,
 			FlightConfiguration,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 
 		return new CastAction(
@@ -28,7 +30,8 @@ public sealed class PhaseBoltAbilityDefinition : ProjectileAbilityDefinition {
 			AnimationData, 
 			abilityVFXController, 
 			this,
-			facingTarget: target
+			facingTarget: target,
+			abilitySFXController: abilitySFXController
 		);
 
 	}

@@ -10,6 +10,7 @@ public sealed class DarkReaverAction : IUnitAction {
 	private readonly Projectile m_projectilePrefab;
 	private readonly ProjectileConfiguration m_projectileConfiguration;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 
 	public Unit Actor => m_actor;
 	public int APCost => m_definition != null ? m_definition.APCost : 0;
@@ -20,7 +21,8 @@ public sealed class DarkReaverAction : IUnitAction {
 		AbilityTarget target,
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration,
-		AbilityVFXController abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		AbilitySFXController abilitySFXController = null) {
 
 		m_actor = actor;
 		m_definition = definition;
@@ -28,6 +30,7 @@ public sealed class DarkReaverAction : IUnitAction {
 		m_projectilePrefab = projectilePrefab;
 		m_projectileConfiguration = projectileConfiguration;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 	}
 
 	public bool TryPrepare() {
@@ -245,11 +248,13 @@ public sealed class DarkReaverAction : IUnitAction {
 
 	private void PlayImpact(Unit target, Vector3 hitPoint, Vector3 hitNormal) {
 
+		Transform fallbackAnchor = target.TargetPoint != null ? target.TargetPoint : target.transform;
+		m_abilitySFXController?.PlayImpact(m_definition.SFXProfile, hitPoint, fallbackAnchor);
+
 		if (m_abilityVFXController == null)
 			return;
 
 		UnitVFXAnchors anchors = target.GetComponent<UnitVFXAnchors>();
-		Transform fallbackAnchor = target.TargetPoint != null ? target.TargetPoint : target.transform;
 		AbilityVFXContext context = anchors != null
 			? anchors.CreateContext()
 			: new AbilityVFXContext(fallbackAnchor, fallbackAnchor, fallbackAnchor, null, fallbackAnchor);

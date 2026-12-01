@@ -14,20 +14,23 @@ public sealed class LightningEidolonAbilityDefinition : AbilityDefinition {
 		Unit caster,
 		AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null) {
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		IUnitAction summonAction = new SummonAction(
 			caster, 
 			this, 
 			target.GridCell,
-			abilityVFXController
+			abilityVFXController,
+			abilitySFXController: abilitySFXController
 		);
 		
 		return new CastAction(
 			summonAction, 
 			AnimationData, 
 			abilityVFXController, 
-			this
+			this,
+			abilitySFXController: abilitySFXController
 		);
 
 	}
@@ -42,6 +45,7 @@ public sealed class LightningEidolonAbilityDefinition : AbilityDefinition {
 		private readonly LightningEidolonAbilityDefinition m_definition;
 		private readonly GridObject m_cell;
 		private readonly AbilityVFXController m_abilityVFXController;
+		private readonly AbilitySFXController m_abilitySFXController;
 
 		public Unit Actor { get; }
 		public int APCost => m_definition.APCost;
@@ -50,11 +54,13 @@ public sealed class LightningEidolonAbilityDefinition : AbilityDefinition {
 			Unit actor, 
 			LightningEidolonAbilityDefinition definition, 
 			GridObject cell,
-			AbilityVFXController abilityVFXController = null) {
+			AbilityVFXController abilityVFXController = null,
+			AbilitySFXController abilitySFXController = null) {
 			
 			Actor = actor;
 			m_definition = definition;
 			m_abilityVFXController = abilityVFXController;
+			m_abilitySFXController = abilitySFXController;
 			m_cell = cell;
 		
 		}
@@ -125,6 +131,14 @@ public sealed class LightningEidolonAbilityDefinition : AbilityDefinition {
 				if (!initialized)
 					Destroy(area.gameObject);
 			
+			}
+
+			if (initialized) {
+				m_abilitySFXController?.PlayImpact(
+					m_definition.SFXProfile,
+					center,
+					area != null ? area.transform : null
+				);
 			}
 
 		}

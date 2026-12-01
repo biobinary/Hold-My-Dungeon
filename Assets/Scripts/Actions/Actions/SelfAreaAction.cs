@@ -13,6 +13,7 @@ public class SelfAreaAction : IUnitAction {
 	private readonly int m_healAmount;
 	private readonly List<StatusEffectDefinition> m_statusEffects;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 	private readonly PersistentArea m_persistentAreaPrefab;
 
 	public Unit Actor => m_actor;
@@ -28,7 +29,8 @@ public class SelfAreaAction : IUnitAction {
 		int healAmount,
 		List<StatusEffectDefinition> statusEffects,
 		AbilityVFXController abilityVFXController,
-		PersistentArea persistentAreaPrefab = null) {
+		PersistentArea persistentAreaPrefab = null,
+		AbilitySFXController abilitySFXController = null) {
 
 		m_actor = actor;
 		m_definition = definition;
@@ -39,6 +41,7 @@ public class SelfAreaAction : IUnitAction {
 		m_healAmount = healAmount;
 		m_statusEffects = statusEffects;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 		m_persistentAreaPrefab = persistentAreaPrefab;
 
 	}
@@ -76,6 +79,10 @@ public class SelfAreaAction : IUnitAction {
 			yield return new WaitForSeconds(m_impactDelay);
 
 		ResolveDamageAndStatus(center);
+
+		Transform impactAnchor = m_actor != null ? m_actor.transform : null;
+		m_abilitySFXController?.PlayImpact(m_definition.SFXProfile, center, impactAnchor);
+
 		SpawnPersistentArea(center, castMap, radiusWorld);
 
 	}

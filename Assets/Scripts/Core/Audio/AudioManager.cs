@@ -12,6 +12,7 @@ public class AudioManager : MonoBehaviour {
 	[SerializeField] private float m_musicFadeDuration = 1.5f;
 
 	private AudioSource[] m_pool;
+	private Transform[] m_followTargets;
 	private int m_poolIndex;
 
 	private AudioSource m_musicA, m_musicB;
@@ -44,6 +45,7 @@ public class AudioManager : MonoBehaviour {
 	void BuildPool() {
 
 		m_pool = new AudioSource[m_poolSize];
+		m_followTargets = new Transform[m_poolSize];
 
 		for (int i = 0; i < m_poolSize; i++) {
 
@@ -57,8 +59,9 @@ public class AudioManager : MonoBehaviour {
 
 	}
 
-	AudioSource GetSource() {
+	AudioSource GetSource(Transform followTarget = null) {
 		var src = m_pool[m_poolIndex];
+		m_followTargets[m_poolIndex] = followTarget;
 		m_poolIndex = (m_poolIndex + 1) % m_pool.Length;
 		return src;
 	}
@@ -113,7 +116,7 @@ public class AudioManager : MonoBehaviour {
 
 	public void PlayAttached(string id, Transform target) {
 
-		if (!m_sfxEnabled)
+		if (!m_sfxEnabled || target == null)
 			return;
 
 		if (m_library == null) {
@@ -125,21 +128,34 @@ public class AudioManager : MonoBehaviour {
 		if (!IsValidEntry(entry))
 			return;
 
-		var src = GetSource();
-		src.transform.SetParent(target);
-		src.transform.localPosition = Vector3.zero;
+		var src = GetSource(target);
+		Vector3 position = target.position;
+		src.transform.position = position;
 
-		Configure(src, entry, target.position);
+		Configure(src, entry, position);
 
 		src.Play();
 
-		StartCoroutine(DetachWhenDone(src, target));
-
 	}
 
-	IEnumerator DetachWhenDone(AudioSource src, Transform original) {
-		yield return new WaitForSeconds(src.clip.length / Mathf.Abs(src.pitch) + 0.1f);
-		src.transform.SetParent(transform);
+	private void LateUpdate() {
+
+		for (int i = 0; i < m_followTargets.Length; i++) {
+
+			Transform target = m_followTargets[i];
+			if (ReferenceEquals(target, null))
+				continue;
+
+			AudioSource source = m_pool[i];
+			if (target == null || !source.isPlaying) {
+				m_followTargets[i] = null;
+				continue;
+			}
+
+			source.transform.position = target.position;
+
+		}
+
 	}
 
 	bool IsValidEntry(SoundLibrary.SoundEntry entry) {
@@ -277,8 +293,10 @@ public class AudioManager : MonoBehaviour {
 
 			if (stopSFXImmediate) {
 
-				foreach (var src in m_pool)
-					src.Stop();
+				for (int i = 0; i < m_pool.Length; i++) {
+					m_pool[i].Stop();
+					m_followTargets[i] = null;
+				}
 
 			}
 

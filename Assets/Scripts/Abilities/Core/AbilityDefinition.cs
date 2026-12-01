@@ -47,6 +47,9 @@ public abstract class AbilityDefinition : ScriptableObject {
 	[Header("VFX Configuration")]
 	[SerializeField] private AbilityVFXProfile m_vfxProfile;
 
+	[Header("SFX Configuration")]
+	[SerializeField] private AbilitySFXProfile m_sfxProfile;
+
 
 	public string AbilityID => m_abilityID;
 	public string AbilityDescription => m_abilityDescription;
@@ -59,12 +62,14 @@ public abstract class AbilityDefinition : ScriptableObject {
     public int Cooldown => Mathf.Max(0, m_cooldown);
     public AbilityAnimationData AnimationData => m_animationData;
 	public AbilityVFXProfile VFXProfile => m_vfxProfile;
+	public AbilitySFXProfile SFXProfile => m_sfxProfile;
 
 	public abstract IUnitAction CreateAction(
         Unit caster,
         AbilityTarget target,
 		CombatManager combatManager,
-		AbilityVFXController abilityVFXController = null
+		AbilityVFXController abilityVFXController = null,
+		AbilitySFXController abilitySFXController = null
 	);
 
 	public abstract bool TryGetEffect(

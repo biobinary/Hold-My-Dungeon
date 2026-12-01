@@ -6,6 +6,7 @@ internal sealed class HelpAction : IUnitAction {
 	private readonly AbilityTarget m_target;
 	private readonly int m_healAmount;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 
 	public Unit Actor { get; }
 	public int APCost => m_definition.APCost;
@@ -15,13 +16,15 @@ internal sealed class HelpAction : IUnitAction {
 		HelpAbilityDefinition definition,
 		AbilityTarget target,
 		int healAmount,
-		AbilityVFXController abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		AbilitySFXController abilitySFXController = null) {
 
 		Actor = actor;
 		m_definition = definition;
 		m_target = target;
 		m_healAmount = healAmount;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 
 	}
 
@@ -35,7 +38,12 @@ internal sealed class HelpAction : IUnitAction {
 		targetHealth.Heal(m_healAmount);
 
 		Unit target = m_target.TargetUnit;
-		if (m_abilityVFXController == null || target == null)
+		if (target == null)
+			yield break;
+
+		m_abilitySFXController?.PlayImpact(m_definition.SFXProfile, target.transform);
+
+		if (m_abilityVFXController == null)
 			yield break;
 
 		if (!target.TryGetComponent(out UnitVFXAnchors targetAnchors))

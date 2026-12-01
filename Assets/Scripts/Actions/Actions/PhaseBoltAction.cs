@@ -6,8 +6,10 @@ public sealed class PhaseBoltAction : ProjectileAction {
 		AbilityTarget abilityTarget,
 		Projectile projectilePrefab,
 		ProjectileConfiguration projectileConfiguration,
-		AbilityVFXController abilityVFXController)
-		: base(actor, definition, abilityTarget, projectilePrefab, projectileConfiguration, abilityVFXController) {
+		AbilityVFXController abilityVFXController,
+		AbilitySFXController abilitySFXController = null)
+		: base(actor, definition, abilityTarget, projectilePrefab, projectileConfiguration, abilityVFXController,
+			abilitySFXController) {
 	}
 
 	protected override void OnUnitHit(Unit source, Unit target) {

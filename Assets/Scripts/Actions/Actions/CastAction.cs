@@ -10,6 +10,7 @@ public class CastAction : IUnitAction {
 	private readonly IUnitAction m_inner;
 	private readonly AbilityAnimationData m_animationData;
 	private readonly AbilityVFXController m_abilityVFXController;
+	private readonly AbilitySFXController m_abilitySFXController;
 	private readonly AbilityDefinition m_abilityDefinition;
 	private readonly AbilityTarget m_facingTarget;
 
@@ -22,11 +23,13 @@ public class CastAction : IUnitAction {
 		IUnitAction action, AbilityAnimationData animationData,
 		AbilityVFXController abilityVFXController = null,
 		AbilityDefinition abilityDefinition = null,
-		AbilityTarget facingTarget = default) {
+		AbilityTarget facingTarget = default,
+		AbilitySFXController abilitySFXController = null) {
 		
 		m_inner = action ?? throw new ArgumentNullException(nameof(action));
 		m_animationData = animationData;
 		m_abilityVFXController = abilityVFXController;
+		m_abilitySFXController = abilitySFXController;
 		m_abilityDefinition = abilityDefinition;
 		m_facingTarget = facingTarget;
 
@@ -116,6 +119,9 @@ public class CastAction : IUnitAction {
 
 		try {
 
+			if (m_abilityDefinition != null)
+				m_abilitySFXController?.Play(m_abilityDefinition.SFXProfile, AbilitySFXPhase.Cast, actor.transform);
+
 			double releaseDeadline = Time.timeAsDouble + AnimationEventTimeoutSeconds;
 			while (!released && !castEnded) {
 
@@ -141,6 +147,9 @@ public class CastAction : IUnitAction {
 
 			m_castVFXHandle?.Stop();
 			m_castVFXHandle = null;
+
+			if (m_abilityDefinition != null)
+				m_abilitySFXController?.Play(m_abilityDefinition.SFXProfile, AbilitySFXPhase.Release, actor.transform);
 
 			yield return m_inner.Execute();
 
