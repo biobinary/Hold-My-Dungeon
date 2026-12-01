@@ -200,3 +200,12 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
+  - id: Ability.GroundArea.Impact.Generic
+    clips:
+    - {fileID: 8300000, guid: 0a4f07f3c0c2f944984cd0c2cbbaa830, type: 3}
+    - {fileID: 8300000, guid: 8669adeea96b4bb43855bb0ffd886947, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60
