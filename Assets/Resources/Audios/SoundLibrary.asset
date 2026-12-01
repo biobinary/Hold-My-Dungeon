@@ -182,3 +182,12 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
+  - id: Ability.Heal.Impact
+    clips:
+    - {fileID: 8300000, guid: 379252a56b20abb4ab2adb8e8058f985, type: 3}
+    - {fileID: 8300000, guid: 8d3cf69c10c7d4f42a360e60e74896bf, type: 3}
+    volume: 0.6
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60

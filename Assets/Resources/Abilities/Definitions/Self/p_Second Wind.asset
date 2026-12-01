@@ -19,6 +19,7 @@ MonoBehaviour:
   m_targetRules:
     m_selection: 2
     m_relation: 1
+    m_requireKnockdown: 0
     m_rangeMode: 0
     m_targetCount: 1
     m_requireLineOfSight: 0
@@ -38,4 +39,5 @@ MonoBehaviour:
     prepareState: Magic_Prepare
     castState: Magic_Attack_02
   m_vfxProfile: {fileID: 11400000, guid: 8726c99226bd2024abde202c3b5c3a1b, type: 2}
+  m_sfxProfile: {fileID: 11400000, guid: 44ba404ce2176ed4683505b9f92f6324, type: 2}
   m_healAmount: 8
