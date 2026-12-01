@@ -1142,72 +1142,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameplayUIController
   m_panelRenderer: {fileID: 1048557813}
+  m_waveProgression: {fileID: 0}
   m_actionPointIndicatorTemplate: {fileID: 9197481963319205126, guid: dd64dabeca184a988e8c04288f6921a7, type: 3}
   m_statusEffectRowTemplate: {fileID: 9197481963319205126, guid: ef13d3fb8c784d68b6e3c55330b64c15, type: 3}
   m_turnPanelHoldDuration: 0.3
   m_scaleInDurationRatio: 0.2
   m_turnPanelSlideDuration: 0.45
---- !u!1001 &1232407876
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4046275261865999857, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_Name
-      value: Lightning Eidolon
-      objectReference: {fileID: 0}
-    - target: {fileID: 4046275261865999857, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 31.045551
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0.00000003307059
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 34.07044
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8678665843273467752, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: def2d1a0b6b042e4a983cd083b879bd9, type: 3}
 --- !u!1 &1284200114
 GameObject:
   m_ObjectHideFlags: 0
@@ -2234,4 +2174,3 @@ SceneRoots:
   - {fileID: 1048557814}
   - {fileID: 2039727240}
   - {fileID: 215531586}
-  - {fileID: 1232407876}

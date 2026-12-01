@@ -475,7 +475,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9101795745064744748, guid: 6e9357b150f670046a87c12104050bc8, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1156,8 +1156,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameplayUIController
   m_panelRenderer: {fileID: 1048557813}
+  m_waveProgression: {fileID: 0}
   m_actionPointIndicatorTemplate: {fileID: 9197481963319205126, guid: dd64dabeca184a988e8c04288f6921a7, type: 3}
   m_statusEffectRowTemplate: {fileID: 9197481963319205126, guid: ef13d3fb8c784d68b6e3c55330b64c15, type: 3}
+  m_turnPanelHoldDuration: 0.3
+  m_scaleInDurationRatio: 0.2
+  m_turnPanelSlideDuration: 0.45
 --- !u!1 &1284200114
 GameObject:
   m_ObjectHideFlags: 0

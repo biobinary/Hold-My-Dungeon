@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using Sisus.Init;
 
@@ -7,6 +7,9 @@ public class ShiftingStone : MonoBehaviour<VFXRuntime> {
 	[Header("References")]
 	[SerializeField] private Animator m_animator;
 	[SerializeField] private GameObject m_wallDustPrefab;
+
+	[Header("SFX")]
+	[SerializeField] private string m_stoneShiftSFXID;
 
 	private const string BuryStateName = "Bury";
 	private const string RiseStateName = "Rise";
@@ -94,6 +97,23 @@ public class ShiftingStone : MonoBehaviour<VFXRuntime> {
 
 	}
 
+	private void PlayStoneShiftSFX() {
+
+		if (string.IsNullOrWhiteSpace(m_stoneShiftSFXID))
+			return;
+
+		if (!Service.TryGetFor(this, out AudioManager audioManager))
+			return;
+
+		Random.State gameplayRandomState = Random.state;
+		try {
+			audioManager.PlayAt(m_stoneShiftSFXID, transform.position);
+		} finally {
+			Random.state = gameplayRandomState;
+		}
+
+	}
+
 	private IEnumerator PlayAndWait(
 		int triggerHash,
 		string stateName
@@ -107,7 +127,8 @@ public class ShiftingStone : MonoBehaviour<VFXRuntime> {
 		m_animator.ResetTrigger(RiseTrigger);
 
 		AnimatorStateInfo currentState = m_animator.GetCurrentAnimatorStateInfo(0);
-		if (!currentState.IsName(stateName))
+		bool startsNewMotion = !currentState.IsName(stateName);
+		if (startsNewMotion)
 			m_animator.SetTrigger(triggerHash);
 
 		bool enteredState = false;
@@ -126,6 +147,9 @@ public class ShiftingStone : MonoBehaviour<VFXRuntime> {
 			
 				if (state.normalizedTime >= 1f)
 					yield break;
+
+				if (startsNewMotion && !enteredState)
+					PlayStoneShiftSFX();
 
 				if (!enteredState || !Mathf.Approximately(state.normalizedTime, previousTime)) {
 					enteredState = true;

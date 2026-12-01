@@ -925,8 +925,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameplayUIController
   m_panelRenderer: {fileID: 1048557813}
+  m_waveProgression: {fileID: 0}
   m_actionPointIndicatorTemplate: {fileID: 9197481963319205126, guid: dd64dabeca184a988e8c04288f6921a7, type: 3}
   m_statusEffectRowTemplate: {fileID: 9197481963319205126, guid: ef13d3fb8c784d68b6e3c55330b64c15, type: 3}
+  m_turnPanelHoldDuration: 0.3
+  m_scaleInDurationRatio: 0.2
+  m_turnPanelSlideDuration: 0.45
 --- !u!1 &1284200114
 GameObject:
   m_ObjectHideFlags: 0
@@ -1175,6 +1179,10 @@ PrefabInstance:
       propertyPath: 'm_startingAbilities.Array.data[2]'
       value: 
       objectReference: {fileID: 11400000, guid: a8ddb19eb32a32f4fb91a3d520971982, type: 2}
+    - target: {fileID: 2868996187707452616, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
+      propertyPath: m_maxHealth
+      value: 1000
+      objectReference: {fileID: 0}
     - target: {fileID: 4588806606336484939, guid: 64fe85f3a3473794e888c739b4b6cc60, type: 3}
       propertyPath: m_Name
       value: Lator
