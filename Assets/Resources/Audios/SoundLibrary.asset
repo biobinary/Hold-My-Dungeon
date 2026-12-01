@@ -191,3 +191,12 @@ MonoBehaviour:
     pitchMax: 1.25
     spatial: 1
     maxDistance: 60
+  - id: Ability.FireSpiral.Release
+    clips:
+    - {fileID: 8300000, guid: 52fc58f9c345d674c98b7289b9465aeb, type: 3}
+    - {fileID: 8300000, guid: 2361b6e624fd3e746b11bde58dcc769a, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1.25
+    spatial: 1
+    maxDistance: 60

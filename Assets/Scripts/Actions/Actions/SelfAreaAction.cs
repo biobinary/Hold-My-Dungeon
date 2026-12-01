@@ -80,9 +80,6 @@ public class SelfAreaAction : IUnitAction {
 
 		ResolveDamageAndStatus(center);
 
-		Transform impactAnchor = m_actor != null ? m_actor.transform : null;
-		m_abilitySFXController?.PlayImpact(m_definition.SFXProfile, center, impactAnchor);
-
 		SpawnPersistentArea(center, castMap, radiusWorld);
 
 	}
@@ -166,6 +163,7 @@ public class SelfAreaAction : IUnitAction {
 			}
 
 			PlayImpactVFX(target);
+			PlayImpactSFX(target);
 
 		}
 
@@ -183,6 +181,22 @@ public class SelfAreaAction : IUnitAction {
 				m_definition.VFXProfile, 
 				anchors.CreateContext()
 			);
+
+	}
+
+	private void PlayImpactSFX(Unit target) {
+
+		if (m_abilitySFXController == null)
+			return;
+
+		UnitVFXAnchors anchors = target.GetComponent<UnitVFXAnchors>();
+		Transform impactAnchor = anchors != null ? anchors.Caster : null;
+		
+		m_abilitySFXController?.PlayImpact(
+			m_definition.SFXProfile, 
+			impactAnchor.position, 
+			impactAnchor
+		);
 
 	}
 

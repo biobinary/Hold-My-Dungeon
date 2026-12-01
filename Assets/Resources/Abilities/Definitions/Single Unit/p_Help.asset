@@ -39,4 +39,5 @@ MonoBehaviour:
     prepareState: Magic_Prepare
     castState: Help
   m_vfxProfile: {fileID: 11400000, guid: 8726c99226bd2024abde202c3b5c3a1b, type: 2}
+  m_sfxProfile: {fileID: 11400000, guid: ee6a4cb3763f7034188bdb245e11b641, type: 2}
   m_healAmount: 1
