@@ -16,27 +16,24 @@ public class SoundLibrary : ScriptableObject {
 
 	public SoundEntry[] sounds;
 
-	private System.Collections.Generic.Dictionary<string, SoundEntry> _map;
-
 	public SoundEntry Get(string id) {
 
-		if (_map == null) {
-			_map = new();
-			if (sounds == null) {
-				return null;
-			}
+		if (sounds == null)
+			return null;
 
-			foreach (var s in sounds) {
-				if (s == null || string.IsNullOrWhiteSpace(s.id)) {
-					continue;
-				}
+		if (string.IsNullOrWhiteSpace(id))
+			return null;
 
-				_map[s.id] = s;
-			}
+		for (int index = sounds.Length - 1; index >= 0; index--) {
+			var entry = sounds[index];
+			if (entry == null)
+				continue;
+
+			if (entry.id == id)
+				return entry;
 		}
 
-		_map.TryGetValue(id, out var entry);
-		return entry;
+		return null;
 
 	}
 
